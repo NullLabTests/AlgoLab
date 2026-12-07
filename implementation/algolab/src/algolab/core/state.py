@@ -52,8 +52,8 @@ RUN_STATUSES: Final[tuple[str, ...]] = (
 RUN_TRANSITIONS: Final[Mapping[str, frozenset[str]]] = {
     "CREATED": frozenset({"QUEUED"}),
     "QUEUED": frozenset({"CLAIMED", "CANCELLED"}),
-    "CLAIMED": frozenset({"STARTING", "FAILED", "CANCELLED"}),
-    "STARTING": frozenset({"RUNNING", "FAILED", "CANCELLED"}),
+    "CLAIMED": frozenset({"STARTING", "FAILED", "CANCELLED", "ORPHANED"}),
+    "STARTING": frozenset({"RUNNING", "FAILED", "CANCELLED", "ORPHANED"}),
     "RUNNING": frozenset({"SUCCEEDED", "FAILED", "CANCELLED", "ORPHANED"}),
     # Recovery may requeue, fail, or finalize a verified completion.
     "ORPHANED": frozenset({"QUEUED", "FAILED", "SUCCEEDED"}),

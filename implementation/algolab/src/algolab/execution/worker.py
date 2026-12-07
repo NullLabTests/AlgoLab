@@ -25,6 +25,7 @@ from typing import Any
 
 from algolab.control.budget import BudgetError, BudgetLedger
 from algolab.control.config import AlgolabConfig
+from algolab.distributed.coordinator import Coordinator
 from algolab.execution.artifacts import RunArtifacts
 from algolab.execution.errors import ErrorCode
 from algolab.execution.logging import log_event
@@ -57,9 +58,12 @@ class Worker:
                  worker_id: str | None = None) -> None:
         self._conn = conn
         self._config = config
-        self._worker_id = worker_id or (
-            f"worker-{socket.gethostname()}-{os.getpid()}"
+        self._coordinator = Coordinator(conn, producer=config.producer)
+        identity = self._coordinator.register_worker(
+            worker_id=worker_id or f"worker-{socket.gethostname()}-{os.getpid()}",
+            worker_kind="local_process",
         )
+        self._worker_id = identity.worker_id
         self._queue = RunQueue(conn, config)
 
     # -- public API -------------------------------------------------------
@@ -376,6 +380,25 @@ class Worker:
                   status=final_status,
                   error_code=error_code.value if error_code else None,
                   exit_code=exit_code, credits=credits)
+        # Record an append-only task submission for the distributed protocol.
+        try:
+            artifact_manifest_hash = None
+            manifest_path = artifacts.dir / "artifact_manifest.json"
+            if manifest_path.is_file():
+                from algolab.execution.artifacts import hash_file
+                artifact_manifest_hash = hash_file(manifest_path)
+            self._coordinator.record_submission(
+                task_id=run.run_id,
+                experiment_id=run.experiment_id,
+                worker_id=self._worker_id,
+                status=final_status,
+                metrics=metrics,
+                artifact_manifest_hash=artifact_manifest_hash,
+                error_code=error_code.value if error_code else None,
+                payload={"exit_code": exit_code, "credits": credits, "cost": cost},
+            )
+        except Exception as exc:  # noqa: BLE001 - submission record must not corrupt run
+            log_event(logger, "submission_record_failed", run_id=run.run_id, error=str(exc))
 
     # -- helpers ----------------------------------------------------------
 
@@ -414,6 +437,16 @@ class Worker:
         for key in self._config.execution.env_allowlist:
             value = os.environ.get(key)
             if value is not None:
+                if key == "PYTHONPATH":
+                    # Resolve relative entries: workers execute with cwd=run_dir,
+                    # so a relative PYTHONPATH would silently break imports.
+                    parts = []
+                    for part in value.split(os.pathsep):
+                        if not part:
+                            continue
+                        p = Path(part)
+                        parts.append(str(p.resolve()))
+                    value = os.pathsep.join(parts)
                 env[key] = value
         env.update({
             "ALGOLAB_RUN_ID": run.run_id,

@@ -56,6 +56,11 @@ from algolab.validation.schema_validator import (
     validate_manifest,
 )
 
+from algolab.distributed.coordinator import Coordinator
+from algolab.distributed.verification import replay_task, verify_task_artifacts, list_verifications
+from algolab.evidence.package import build_package, list_packages, transition as evidence_transition, verify_package
+
+
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -224,6 +229,65 @@ def _build_parser() -> argparse.ArgumentParser:
         "meta-verify", help="independently verify a sealed meta-search bundle")
     p_mverify.add_argument("--dir", type=Path, required=True)
     p_mverify.add_argument("--json", action="store_true")
+
+    p_wreg = sub.add_parser("worker-register", help="register this worker with the coordinator")
+    p_wreg.add_argument("--worker-id", default=None)
+    p_wreg.add_argument("--kind", default="local_process")
+    p_wreg.add_argument("--json", action="store_true")
+
+    p_wls = sub.add_parser("worker-list", help="list registered workers")
+    p_wls.add_argument("--json", action="store_true")
+
+    p_wstatus = sub.add_parser("worker-status", help="show worker counts and active tasks")
+    p_wstatus.add_argument("--json", action="store_true")
+
+    p_tasks = sub.add_parser("task-list", help="list distributed tasks (runs)")
+    p_tasks.add_argument("--experiment", default=None)
+    p_tasks.add_argument("--json", action="store_true")
+
+    p_task = sub.add_parser("task-inspect", help="inspect one task")
+    p_task.add_argument("task_id")
+    p_task.add_argument("--json", action="store_true")
+
+    p_sub = sub.add_parser("submission-list", help="list task submissions")
+    p_sub.add_argument("--task", default=None)
+    p_sub.add_argument("--experiment", default=None)
+    p_sub.add_argument("--json", action="store_true")
+
+    p_v = sub.add_parser("verify-task", help="independently verify a task's artifacts (and optionally replay)")
+    p_v.add_argument("task_id")
+    p_v.add_argument("--submission", default=None)
+    p_v.add_argument("--replay", action="store_true")
+    p_v.add_argument("--json", action="store_true")
+
+    p_vls = sub.add_parser("verification-list", help="list verification records")
+    p_vls.add_argument("--task", default=None)
+    p_vls.add_argument("--experiment", default=None)
+    p_vls.add_argument("--json", action="store_true")
+
+    p_eb = sub.add_parser("evidence-build", help="build an evidence package for an experiment")
+    p_eb.add_argument("experiment_id")
+    p_eb.add_argument("--status", default="COMPLETED")
+    p_eb.add_argument("--json", action="store_true")
+
+    p_ev = sub.add_parser("evidence-verify", help="verify an evidence package against local artifacts")
+    p_ev.add_argument("evidence_id")
+    p_ev.add_argument("--json", action="store_true")
+
+    p_et = sub.add_parser("evidence-transition", help="transition evidence package status (guarded)")
+    p_et.add_argument("evidence_id")
+    p_et.add_argument("--to", required=True)
+    p_et.add_argument("--reason", required=True)
+    p_et.add_argument("--json", action="store_true")
+
+    p_els = sub.add_parser("evidence-list", help="list evidence packages")
+    p_els.add_argument("--experiment", default=None)
+    p_els.add_argument("--json", action="store_true")
+
+    p_demo = sub.add_parser("demo-distributed", help="run a local two-worker distributed demo")
+    p_demo.add_argument("--workdir", type=Path, default=Path("artifacts/demo-distributed"))
+    p_demo.add_argument("--json", action="store_true")
+
 
     return parser
 
@@ -702,6 +766,110 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_meta_transfer_run(args)
     if command == "meta-verify":
         return cmd_meta_verify(args)
+    if command == "worker-register":
+        conn, config = _open(args.config, None)
+        ident = Coordinator(conn, producer=config.producer).register_worker(worker_id=args.worker_id, worker_kind=args.kind)
+        conn.close(); print(json.dumps(ident.to_dict(), indent=2)); return 0
+    if command == "worker-list":
+        conn, config = _open(args.config, None)
+        rows = Coordinator(conn, producer=config.producer).list_workers(); conn.close()
+        print(json.dumps(rows, indent=2) if args.json else "\n".join(f"{r['worker_id']}\t{r['status']}\t{r['worker_kind']}" for r in rows) or "(no workers)"); return 0
+    if command == "worker-status":
+        conn, config = _open(args.config, None)
+        workers = Coordinator(conn, producer=config.producer).list_workers()
+        runs = RunRepository(conn, producer=config.producer).list_runs(); conn.close()
+        out={"workers_total":len(workers),"workers_active":sum(1 for w in workers if w['status']=='active'),"tasks_running":sum(1 for r in runs if r.status in ('CLAIMED','STARTING','RUNNING')),"tasks_queued":sum(1 for r in runs if r.status=='QUEUED'),"tasks_total":len(runs)}
+        print(json.dumps(out, indent=2) if args.json else "\n".join(f"{k}: {v}" for k,v in out.items())); return 0
+    if command == "task-list":
+        conn, config = _open(args.config, None)
+        rows = Coordinator(conn, producer=config.producer).list_tasks(experiment_id=args.experiment); conn.close()
+        print(json.dumps(rows, indent=2) if args.json else "\n".join(f"{r['task_id']}\t{r['status']}\t{r.get('worker_id') or '-'}\t{r['experiment_id']}" for r in rows) or "(no tasks)"); return 0
+    if command == "task-inspect":
+        conn, config = _open(args.config, None)
+        try:
+            row = Coordinator(conn, producer=config.producer).get_task(args.task_id)
+        except Exception as exc:
+            conn.close(); return _error(str(exc))
+        conn.close(); print(json.dumps(row, indent=2)); return 0
+    if command == "submission-list":
+        conn, config = _open(args.config, None)
+        rows = Coordinator(conn, producer=config.producer).list_submissions(task_id=args.task, experiment_id=args.experiment); conn.close()
+        print(json.dumps(rows, indent=2) if args.json else "\n".join(f"{r['submission_id']}\t{r['task_id']}\t{r['worker_id']}\t{r['status']}" for r in rows) or "(no submissions)"); return 0
+    if command == "verify-task":
+        conn, config = _open(args.config, None)
+        rec = verify_task_artifacts(conn, task_id=args.task_id, submission_id=args.submission, artifacts_dir=config.storage.artifacts_dir)
+        replay = replay_task(conn, task_id=args.task_id, artifacts_dir=config.storage.artifacts_dir, submission_id=args.submission) if args.replay else None
+        conn.close(); out={"artifact_verification":rec.to_dict(),"replay":replay.to_dict() if replay else None}
+        print(json.dumps(out, indent=2)); return 0 if rec.verdict=='VERIFIED' and (replay is None or replay.verdict=='VERIFIED') else 1
+    if command == "verification-list":
+        conn, config = _open(args.config, None)
+        rows = list_verifications(conn, task_id=args.task, experiment_id=args.experiment); conn.close()
+        print(json.dumps(rows, indent=2) if args.json else "\n".join(f"{r['verification_id']}\t{r['task_id']}\t{r['verdict']}" for r in rows) or "(no verifications)"); return 0
+    if command == "evidence-build":
+        conn, config = _open(args.config, None)
+        try:
+            manifest = build_package(conn, experiment_id=args.experiment_id, artifacts_dir=config.storage.artifacts_dir, status=args.status)
+        except Exception as exc:
+            conn.close(); return _error(str(exc))
+        conn.close(); print(json.dumps(manifest, indent=2)); return 0
+    if command == "evidence-verify":
+        conn, config = _open(args.config, None)
+        out = verify_package(conn, args.evidence_id, artifacts_dir=config.storage.artifacts_dir); conn.close()
+        print(json.dumps(out, indent=2)); return 0 if out['ok'] else 1
+    if command == "evidence-transition":
+        conn, config = _open(args.config, None)
+        try:
+            manifest = evidence_transition(conn, evidence_id=args.evidence_id, target=args.to, reason=args.reason)
+        except Exception as exc:
+            conn.close(); return _error(str(exc))
+        conn.close(); print(json.dumps({"evidence_id":args.evidence_id,"status":manifest['status'],"package_hash":manifest['package_hash']}, indent=2)); return 0
+    if command == "evidence-list":
+        conn, config = _open(args.config, None)
+        rows = list_packages(conn, experiment_id=args.experiment); conn.close()
+        print(json.dumps(rows, indent=2) if args.json else "\n".join(f"{r['evidence_id']}\t{r['experiment_id']}\t{r['status']}" for r in rows) or "(no evidence packages)"); return 0
+    if command == "demo-distributed":
+        import os as _os, shutil, subprocess
+        workdir = args.workdir.resolve()
+        if workdir.exists():
+            shutil.rmtree(workdir)
+        (workdir / "configs").mkdir(parents=True)
+        db_path = workdir / "demo.sqlite3"; artifacts_dir = workdir / "artifacts"
+        config_path = workdir / "configs" / "algolab.yaml"
+        config_path.write_text("storage:\n  path: " + str(db_path) + "\n  artifacts_dir: " + str(artifacts_dir) + "\n"
+            "budget:\n  weekly_credits: 500\n  lifetime_cap_credits: 5000\n  max_run_credits: 500\n  max_cost: 500\n", encoding="utf-8")
+        env = _os.environ.copy(); src = str(Path(__file__).resolve().parents[2])
+        env["PYTHONPATH"] = src + (_os.pathsep + env.get("PYTHONPATH","") if env.get("PYTHONPATH") else "")
+        def run_cli2(*cmd):
+            p = subprocess.run([sys.executable, "-m", "algolab.cli", "--config", str(config_path), *cmd], capture_output=True, text=True, env=env)
+            if p.returncode != 0:
+                raise RuntimeError(f"command failed: {' '.join(cmd)}\n{p.stdout}\n{p.stderr}")
+            return p.stdout.strip()
+        run_cli2("init-db"); run_cli2("budget-grant", "--credits","500","--cost","500","--key","demo-grant")
+        import uuid
+        hyp_id=f"HYP-{uuid.uuid4().hex[:24]}"; cand_id=f"CAND-{uuid.uuid4().hex[:24]}"; exp_id=f"EXP-{uuid.uuid4().hex[:24]}"
+        hyp=workdir/"hyp.json"; cand=workdir/"cand.json"; exp=workdir/"exp.json"
+        hyp.write_text(json.dumps({"id":hyp_id,"schema_version":"1.0.0","statement":"A deterministic optimizer config can be evaluated by independent workers and verified reproducibly.","mechanism":"Queue leases, artifact manifests, and replay verification allow independent workers to contribute safely.","baseline":"quadratic_optimizer/default","primary_metric":"final_objective","predicted_effect":{"direction":"decrease","minimum_relative_change":0.0},"disconfirmation":"Metrics differ on replay or artifacts fail hash verification.","confounders":["seed"],"status":"draft","parent_ids":[]}), encoding="utf-8")
+        cand.write_text(json.dumps({"id":cand_id,"schema_version":"1.0.0","hypothesis_ids":[hyp_id],"parent_ids":[],"kind":"optimizer","changes":[{"max_iterations":200,"dim":8}],"expected_mechanism":"Smaller problem for fast deterministic demo.","resource_delta":{},"validators":["static_validation"],"risks":[]}), encoding="utf-8")
+        exp.write_text(json.dumps({"id":exp_id,"schema_version":"1.0.0","hypothesis_ids":[hyp_id],"candidate_ids":[cand_id],"baseline_ids":["quadratic_optimizer/default"],"primary_metric":"final_objective","secondary_metrics":[],"seeds":[11,23,37,41],"budget":{"max_compute_credits":500.0,"max_cost":500.0},"stages":["screening"],"stop_conditions":["budget_exceeded"],"status":"planned"}), encoding="utf-8")
+        run_cli2("create-hypothesis","--file",str(hyp)); run_cli2("create-candidate","--file",str(cand)); run_cli2("create-experiment","--file",str(exp))
+        run_cli2("approve-experiment",exp_id); run_cli2("expand-experiment",exp_id,"--key","demo-expand-1")
+        # two workers in parallel
+        p1=subprocess.Popen([sys.executable,"-m","algolab.cli","--config",str(config_path),"worker","--once"], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        p2=subprocess.Popen([sys.executable,"-m","algolab.cli","--config",str(config_path),"worker","--once"], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        w1=p1.communicate(); w2=p2.communicate()
+        # drain
+        subprocess.run([sys.executable,"-m","algolab.cli","--config",str(config_path),"worker"], env=env, capture_output=True, text=True)
+        runs=json.loads(run_cli2("list-runs","--experiment",exp_id,"--json"))
+        submissions=json.loads(run_cli2("submission-list","--experiment",exp_id,"--json"))
+        verifications=[]
+        for r in runs:
+            if r["status"]=="SUCCEEDED":
+                v=subprocess.run([sys.executable,"-m","algolab.cli","--config",str(config_path),"verify-task",r["run_id"],"--replay","--json"], env=env, capture_output=True, text=True)
+                verifications.append({"run_id":r["run_id"],"ok":v.returncode==0})
+        ev=json.loads(run_cli2("evidence-build",exp_id,"--json"))
+        result={"ok":all(r["status"]=="SUCCEEDED" for r in runs) and len(verifications)==len(runs),"experiment_id":exp_id,"runs_total":len(runs),"runs_succeeded":sum(1 for r in runs if r['status']=='SUCCEEDED'),"submissions":len(submissions),"verifications_ok":sum(1 for v in verifications if v['ok']),"evidence_id":ev["evidence_id"],"evidence_status":ev["status"],"workdir":str(workdir)}
+        print(json.dumps(result, indent=2)); return 0
+
     parser.print_help()
     return 2
 

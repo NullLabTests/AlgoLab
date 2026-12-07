@@ -12,7 +12,7 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS events (
@@ -289,9 +289,127 @@ BEGIN
 END;
 """
 
+# Schema v4 (distributed/verifiable evolution): workers, task submissions,
+# verification records, and evidence packages. Scientific/audit records are
+# append-only; worker heartbeats are mutable liveness state.
+_V4_MIGRATION = """
+CREATE TABLE IF NOT EXISTS workers (
+    worker_id TEXT PRIMARY KEY,
+    worker_kind TEXT NOT NULL,
+    hostname TEXT NOT NULL,
+    pid INTEGER,
+    capabilities TEXT NOT NULL,
+    protocol_version TEXT NOT NULL,
+    status TEXT NOT NULL,
+    registered_at TEXT NOT NULL,
+    last_heartbeat_at TEXT NOT NULL,
+    revoked_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_workers_status ON workers(status, last_heartbeat_at);
+
+CREATE TABLE IF NOT EXISTS task_submissions (
+    submission_id TEXT PRIMARY KEY,
+    task_id TEXT NOT NULL,
+    experiment_id TEXT NOT NULL,
+    worker_id TEXT NOT NULL REFERENCES workers(worker_id),
+    status TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,
+    metrics TEXT,
+    artifact_manifest_hash TEXT,
+    error_code TEXT,
+    payload TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    UNIQUE(task_id, fingerprint)
+);
+CREATE INDEX IF NOT EXISTS idx_task_submissions_task ON task_submissions(task_id, created_at);
+
+CREATE TABLE IF NOT EXISTS verifications (
+    verification_id TEXT PRIMARY KEY,
+    task_id TEXT NOT NULL,
+    experiment_id TEXT NOT NULL,
+    submission_id TEXT,
+    verifier TEXT NOT NULL,
+    verdict TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    observed_hash TEXT,
+    expected_hash TEXT,
+    payload TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_verifications_task ON verifications(task_id, created_at);
+
+CREATE TABLE IF NOT EXISTS evidence_packages (
+    evidence_id TEXT PRIMARY KEY,
+    experiment_id TEXT NOT NULL,
+    task_id TEXT,
+    status TEXT NOT NULL,
+    manifest TEXT NOT NULL,
+    package_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_evidence_packages_exp ON evidence_packages(experiment_id, created_at);
+
+CREATE TABLE IF NOT EXISTS resource_records (
+    resource_id TEXT PRIMARY KEY,
+    task_id TEXT,
+    experiment_id TEXT,
+    worker_id TEXT,
+    cpu_seconds REAL,
+    wall_seconds REAL,
+    max_rss_bytes INTEGER,
+    stdout_bytes INTEGER,
+    stderr_bytes INTEGER,
+    artifact_bytes INTEGER,
+    compute_units REAL,
+    cost REAL,
+    energy_joules REAL,
+    metadata TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_resource_records_exp ON resource_records(experiment_id, created_at);
+CREATE TRIGGER IF NOT EXISTS resource_records_no_update
+BEFORE UPDATE ON resource_records
+BEGIN
+    SELECT RAISE(ABORT, 'append-only violation: UPDATE on resource_records is forbidden');
+END;
+CREATE TRIGGER IF NOT EXISTS resource_records_no_delete
+BEFORE DELETE ON resource_records
+BEGIN
+    SELECT RAISE(ABORT, 'append-only violation: DELETE on resource_records is forbidden');
+END;
+
+CREATE TRIGGER IF NOT EXISTS task_submissions_no_update
+BEFORE UPDATE ON task_submissions
+BEGIN
+    SELECT RAISE(ABORT, 'append-only violation: UPDATE on task_submissions is forbidden');
+END;
+CREATE TRIGGER IF NOT EXISTS task_submissions_no_delete
+BEFORE DELETE ON task_submissions
+BEGIN
+    SELECT RAISE(ABORT, 'append-only violation: DELETE on task_submissions is forbidden');
+END;
+CREATE TRIGGER IF NOT EXISTS verifications_no_update
+BEFORE UPDATE ON verifications
+BEGIN
+    SELECT RAISE(ABORT, 'append-only violation: UPDATE on verifications is forbidden');
+END;
+CREATE TRIGGER IF NOT EXISTS verifications_no_delete
+BEFORE DELETE ON verifications
+BEGIN
+    SELECT RAISE(ABORT, 'append-only violation: DELETE on verifications is forbidden');
+END;
+CREATE TRIGGER IF NOT EXISTS evidence_packages_no_delete
+BEFORE DELETE ON evidence_packages
+BEGIN
+    SELECT RAISE(ABORT, 'append-only violation: DELETE on evidence_packages is forbidden');
+END;
+"""
+
 _MIGRATIONS: dict[int, str] = {
     2: _V2_MIGRATION,
     3: _V3_MIGRATION,
+    4: _V4_MIGRATION,
 }
 
 
