@@ -192,3 +192,11 @@ no policy source is self-modified and no paid API is required.
 - [Protocol Template](protocol_template.md) - Template for pre-registering new experiments
 - [API Documentation](docs/api/README.md) - Module and API overview
 - [Examples](examples/) - Quickstart scripts and usage examples
+
+## Related NullLabTests work
+
+- [ProofBench](https://github.com/NullLabTests/ProofBench) — sibling research-grade benchmarking harness for long-horizon improvement claims (preregistered hypotheses, bounded self-modification, verifiable evidence bundles).
+- [jlens-workspace](https://github.com/NullLabTests/jlens-workspace) — minimal J-lens/global-workspace interpretability toy (reading/perturbing internal directions).
+- [Neuralese](https://github.com/NullLabTests/Neuralese) — externalizes latent representations as inspectable RVQ code artifacts for monitorability/red-teaming.
+
+These projects share a common bar: make capability/emergence claims measurable, bounded, and auditable (especially relevant as systems move toward AGI/ASI-scale and multi-agent swarms; see arXiv:2606.12683, arXiv:2612.07908, arXiv:2611.39412).
