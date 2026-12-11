@@ -230,6 +230,20 @@ def _build_parser() -> argparse.ArgumentParser:
     p_mverify.add_argument("--dir", type=Path, required=True)
     p_mverify.add_argument("--json", action="store_true")
 
+    p_collab = sub.add_parser(
+        "collab-run",
+        help="run Protocol 245 collaborative iterative strategy optimization")
+    p_collab.add_argument("--out", type=Path, required=True,
+                          help="output directory (must not already exist unless --force)")
+    p_collab.add_argument("--seeds", type=int, nargs="+", default=None,
+                          help="trial seeds (default: frozen prereg seeds)")
+    p_collab.add_argument("--force", action="store_true")
+
+    p_cverify = sub.add_parser(
+        "collab-verify", help="verify a Protocol 245 sealed bundle")
+    p_cverify.add_argument("--dir", type=Path, required=True)
+    p_cverify.add_argument("--json", action="store_true")
+
     p_wreg = sub.add_parser("worker-register", help="register this worker with the coordinator")
     p_wreg.add_argument("--worker-id", default=None)
     p_wreg.add_argument("--kind", default="local_process")
@@ -726,6 +740,35 @@ def cmd_meta_verify(args: argparse.Namespace) -> int:
     return 0 if verdict["verified"] else 1
 
 
+
+def cmd_collab_run(args: argparse.Namespace) -> int:
+    """Run Protocol 245 collaborative iterative strategy optimization."""
+    import shutil
+    from algolab.collab.runner import run_protocol_245
+
+    out = args.out
+    if out.exists() and not args.force:
+        return _error(f"{out} already exists; refusing to overwrite (use --force)")
+    if out.exists() and args.force:
+        shutil.rmtree(out)
+    result = run_protocol_245(out_dir=out, trial_seeds=args.seeds, rounds=4)
+    n = len(result["results"])
+    print(f"collab run complete: {out} ({n} result rows)")
+    return 0
+
+
+def cmd_collab_verify(args: argparse.Namespace) -> int:
+    """Verify a Protocol 245 bundle."""
+    from algolab.collab.bundle import verify_bundle
+
+    report = verify_bundle(args.dir)
+    if args.json:
+        return _emit(report, True)
+    status = "VERIFIED" if report["verified"] else "FAILED"
+    print(f"{status} {args.dir}")
+    for err in report.get("errors", []):
+        print(f"  - {err}")
+    return 0 if report["verified"] else 1
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -766,6 +809,10 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_meta_transfer_run(args)
     if command == "meta-verify":
         return cmd_meta_verify(args)
+    if command == "collab-run":
+        return cmd_collab_run(args)
+    if command == "collab-verify":
+        return cmd_collab_verify(args)
     if command == "worker-register":
         conn, config = _open(args.config, None)
         ident = Coordinator(conn, producer=config.producer).register_worker(worker_id=args.worker_id, worker_kind=args.kind)
