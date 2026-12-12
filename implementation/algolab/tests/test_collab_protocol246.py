@@ -63,3 +63,97 @@ def test_protocol246_holdout_not_in_dev_evals(tmp_path: Path):
         assert "holdout_tasks" not in blob
         # disallow actual holdout eval records/payloads, but allow rule text mentioning holdout
         assert '"type": "holdout_eval"' not in blob
+
+def test_protocol246_d2_non_binding_d3_binding_constructed():
+    from algolab.collab_p246.agents import SelectorAgent
+
+    selector = SelectorAgent()
+    # Critique would reject (hard fail)
+    critique = {"recommendation": "reject", "hard_fails": ["R0"], "soft_fails": []}
+    proposal = {"candidate_policy_checksum": "abc"}
+    current = {"solved_per_100_evals": 1.0, "solved_rate": 0.2}
+    candidate = {"solved_per_100_evals": 2.0, "solved_rate": 0.4}  # better on dev
+    d2 = selector.decide(proposal=proposal, critique=critique, current_dev=current, candidate_dev=candidate, binding=False)
+    assert d2["decision"] == "accept"
+    assert d2["binding"] is False
+    assert d2["ignored_critique_recommendation"] == "reject"
+
+    d3 = selector.decide(proposal=proposal, critique=critique, current_dev=current, candidate_dev=candidate, binding=True)
+    assert d3["decision"] == "reject"
+    assert d3["binding"] is True
+    assert d3["reason"].startswith("hard_fail")
+
+
+def test_protocol246_critic_rules_and_revision_request_constructed():
+    from algolab.collab_p246.agents import CriticAgent, SelectorAgent
+
+    critic = CriticAgent()
+    selector = SelectorAgent()
+    current = {"solved_per_100_evals": 1.0, "solved_rate": 0.2}
+    baseline = {"solved_per_100_evals": 1.0, "solved_rate": 0.2}
+    # R4 soft fail: tiny delta, no solved_rate gain => revise
+    candidate = {"solved_per_100_evals": 1.01, "solved_rate": 0.2, "evals_used": 120}
+    proposal = {
+        "evidence_refs": ["dev_eval:x:current"],
+        "used_dev_only": True,
+        "diff": {"beam_width": {"before": 4, "after": 4}},
+        "candidate_policy": {"exploration_epsilon": 0.1, "beam_width": 4},
+        "candidate_policy_checksum": "cand1",
+    }
+    crit = critic.critique(family="arith_compose", proposal=proposal, current_dev=current, candidate_dev=candidate, baseline_dev=baseline, history=[], min_delta=0.05)
+    assert "R4" in crit["soft_fails"]
+    assert crit["recommendation"] == "revise"
+    decision = selector.decide(proposal=proposal, critique=crit, current_dev=current, candidate_dev=candidate, binding=True, min_delta=0.05, revision_available=True)
+    assert decision["decision"] == "revise"
+
+    # R3 regression => reject
+    regressed = {"solved_per_100_evals": 0.5, "solved_rate": 0.1, "evals_used": 120}
+    crit2 = critic.critique(family="arith_compose", proposal=proposal, current_dev=current, candidate_dev=regressed, baseline_dev=baseline, history=[], min_delta=0.05)
+    assert "R3" in crit2["soft_fails"]
+    assert crit2["recommendation"] == "reject"
+    decision2 = selector.decide(proposal=proposal, critique=crit2, current_dev=current, candidate_dev=regressed, binding=True, min_delta=0.05, revision_available=True)
+    assert decision2["decision"] == "reject"
+
+    # R7 repeated fingerprint => reject
+    history = [{"candidate_policy_checksum": "cand1"}]
+    crit3 = critic.critique(family="arith_compose", proposal=proposal, current_dev=current, candidate_dev=candidate, baseline_dev=baseline, history=history, min_delta=0.05)
+    assert "R7" in crit3["soft_fails"]
+
+
+def test_protocol246_analysis_gates_inconclusive_and_min_effect():
+    from algolab.collab_p246.analysis import evaluate_hypotheses
+
+    def row(cond, fam, seed, val):
+        return {
+            "condition": cond, "family": fam, "seed": seed,
+            "dev_evals_used": 600, "holdout_evals_used": 600, "total_evals_used": 1200,
+            "holdout_eval": {"solved_per_100_evals": val},
+        }
+    # Missing seed => INCONCLUSIVE
+    results = [row("D0_static_baseline","arith_compose",101,1.0), row("D1_single_iterative","arith_compose",101,1.1)]
+    out = evaluate_hypotheses(results, required_families=["arith_compose"], expected_seeds=[101,103])
+    assert out["tests"]["H3_D1_gt_D0"]["gate"] == "INCONCLUSIVE"
+
+    # Practically trivial but positive => should not PASS (min effect 0.2)
+    results2 = []
+    for fam in ["arith_compose","list_transform","token_rewrite"]:
+        for seed in [101,103,107,109,113]:
+            results2.append(row("D1_single_iterative", fam, seed, 1.0))
+            results2.append(row("D3_consequential_critic", fam, seed, 1.01))  # tiny delta
+            results2.append(row("D2_non_consequential_control", fam, seed, 1.0))
+            results2.append(row("D0_static_baseline", fam, seed, 1.0))
+    out2 = evaluate_hypotheses(results2, required_families=["arith_compose","list_transform","token_rewrite"], expected_seeds=[101,103,107,109,113], bootstrap_iterations=200)
+    assert out2["tests"]["H1_D3_gt_D1"]["gate"] != "PASS"
+
+
+def test_protocol246_calibration_dev_only(tmp_path: Path):
+    from algolab.collab_p246.calibration import run_dev_calibration
+    out = tmp_path / "calib.json"
+    report = run_dev_calibration(out_path=out, seeds=[101,103,107], budget_evals=60)
+    assert out.exists()
+    assert report["uses_dev_only"] is True
+    assert report["holdout_used"] is False
+    assert set(report["families"].keys()) == {"arith_compose","list_transform","token_rewrite"}
+    # no holdout field used in per-seed records
+    blob = out.read_text().lower()
+    assert 'holdout_eval' not in blob

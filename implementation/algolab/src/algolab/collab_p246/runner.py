@@ -12,13 +12,14 @@ Deterministic, CPU-only. No holdout use in search/selection/critique.
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 from typing import Any
 
 from algolab.util import utc_now
 
 from .agents import CriticAgent, ProposerAgent, SelectorAgent
-from .analysis import evaluate_hypotheses, summarize
+from .analysis import DEFAULT_BOOTSTRAP_ITERATIONS, MIN_PRACTICAL_DELTA, evaluate_hypotheses, summarize
 from .evaluator import EvalResult, evaluate_strategy
 from .log import AppendOnlyLog
 from .strategy import StrategyPolicy, default_baseline_policy, policy_diff
@@ -28,6 +29,12 @@ PROTOCOL_ID = "protocol-246"
 PROTOCOL_VERSION = "0.1.0-draft-implemented"
 
 DEFAULT_TRIAL_SEEDS = [101, 103, 107, 109, 113]
+EXECUTION_PREREG_SEEDS = [
+    101, 103, 107, 109, 113,
+    127, 131, 137, 139, 149,
+    151, 157, 163, 167, 173,
+    179, 181, 191, 193, 197,
+]
 DEFAULT_CANDIDATE_SLOTS = 4
 DEV_INITIAL_EVALS = 120
 DEV_EVALS_PER_SLOT = 120
@@ -78,6 +85,15 @@ def _assert_budget(ledger: dict[str, int]) -> None:
         raise ValueError(f"total budget must be {TOTAL_EVAL_BUDGET}, got {ledger['total_evals']}")
 
 
+def _git_commit() -> str | None:
+    try:
+        import subprocess
+        root = Path(__file__).resolve().parents[5]
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    except Exception:
+        return None
+
+
 def run_protocol_246(
     *,
     out_dir: Path,
@@ -86,7 +102,8 @@ def run_protocol_246(
     dev_initial_evals: int = DEV_INITIAL_EVALS,
     dev_evals_per_slot: int = DEV_EVALS_PER_SLOT,
     holdout_eval_budget: int = HOLDOUT_EVAL_BUDGET,
-    bootstrap_iterations: int = 2000,
+    bootstrap_iterations: int = DEFAULT_BOOTSTRAP_ITERATIONS,
+    min_practical_delta: float = MIN_PRACTICAL_DELTA,
 ) -> dict[str, Any]:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -99,6 +116,7 @@ def run_protocol_246(
         "protocol_version": PROTOCOL_VERSION,
         "created_at_utc": utc_now(),
         "frozen": True,
+        "code_revision": _git_commit(),
         "seeds": seeds,
         "candidate_slots": candidate_slots,
         "dev_initial_evals": dev_initial_evals,
@@ -106,11 +124,14 @@ def run_protocol_246(
         "holdout_eval_budget": holdout_eval_budget,
         "total_eval_budget": TOTAL_EVAL_BUDGET,
         "min_delta": MIN_DELTA,
+        "min_practical_delta": min_practical_delta,
+        "bootstrap_iterations": bootstrap_iterations,
         "conditions": CONDITIONS,
         "families": list(FAMILIES),
         "task_suite": suite_manifest(),
         "budget_accounting": {
             "budget_unit": "one program evaluation against one task example-set",
+            "compute_accounting_note": "Evaluation-budget equality is enforced/measured. Proposal/critic/selector/revision CPU overhead is measured as wall-clock/operation counters but NOT converted into eval units or claimed as equal total compute.",
             "D0": _budget_ledger(dev_initial=dev_initial_evals, dev_candidate=0, dev_confirm=candidate_slots*dev_evals_per_slot, holdout=holdout_eval_budget),
             "D1": _budget_ledger(dev_initial=dev_initial_evals, dev_candidate=candidate_slots*dev_evals_per_slot, dev_confirm=0, holdout=holdout_eval_budget),
             "D2": _budget_ledger(dev_initial=dev_initial_evals, dev_candidate=candidate_slots*dev_evals_per_slot, dev_confirm=0, holdout=holdout_eval_budget),
@@ -154,6 +175,16 @@ def run_protocol_246(
                 dev_candidate_evals_used = 0
                 dev_confirm_evals_used = 0
                 critique_history: list[dict[str, Any]] = []
+                resource_counters = {
+                    "proposal_calls": 0,
+                    "critique_calls": 0,
+                    "selector_calls": 0,
+                    "revision_calls": 0,
+                    "candidate_evals": 0,
+                    "holdout_evals": 0,
+                    "wall_clock_seconds": 0.0,
+                }
+                t0 = time.perf_counter()
 
                 if condition == "D0_static_baseline":
                     # fixed confirmation blocks to equalize dev budget (no adaptation)
@@ -169,11 +200,13 @@ def run_protocol_246(
                     while slots_remaining > 0:
                         round_index += 1
                         proposal = proposer.propose(family=family, current=current, dev_eval=_eval_to_dict(current_dev), dev_tasks=dev_task_dicts, round_index=round_index, critique=None)
+                        resource_counters["proposal_calls"] += 1
                         messages.append(log.append({"type": "message", "condition": condition, "family": family, "seed": seed, "round": round_index, "payload": proposal}))
                         # evaluate candidate (consumes slot)
                         cand_policy = StrategyPolicy(**proposal["candidate_policy"])
                         cand_policy.validate()
                         cand_dev = evaluate_strategy(family=family, split="dev", tasks=dev_tasks, policy=cand_policy, budget_evals=dev_evals_per_slot, seed=seed + 1000 + round_index * 10)
+                        resource_counters["candidate_evals"] += 1
                         slots_remaining -= 1
                         candidate_eval_count += 1
                         dev_candidate_evals_used += dev_evals_per_slot
@@ -181,29 +214,37 @@ def run_protocol_246(
 
                         if condition == "D1_single_iterative":
                             decision = {"role": "selector", "type": "decision", "decision": "accept" if cand_dev.solved_per_100_evals > current_dev.solved_per_100_evals else "reject", "binding": False, "delta_dev_solved_per_100": cand_dev.solved_per_100_evals - current_dev.solved_per_100_evals, "reason": "single_agent_greedy"}
+                            resource_counters["selector_calls"] += 1
                             critique_msg = None
                         else:
                             critique_msg = critic.critique(family=family, proposal=proposal, current_dev=_eval_to_dict(current_dev), candidate_dev=_eval_to_dict(cand_dev), baseline_dev=_eval_to_dict(baseline_dev), history=critique_history, min_delta=MIN_DELTA)
+                            resource_counters["critique_calls"] += 1
                             messages.append(log.append({"type": "message", "condition": condition, "family": family, "seed": seed, "round": round_index, "payload": critique_msg}))
                             binding = condition == "D3_consequential_critic"
                             revision_available = binding and (slots_remaining > 0)
                             decision = selector.decide(proposal=proposal, critique=critique_msg, current_dev=_eval_to_dict(current_dev), candidate_dev=_eval_to_dict(cand_dev), binding=binding, min_delta=MIN_DELTA, revision_available=revision_available)
+                            resource_counters["selector_calls"] += 1
                             if binding and decision.get("decision") == "revise" and slots_remaining > 0:
                                 # one revision: proposer revises, consumes a slot
                                 revision = proposer.propose(family=family, current=current, dev_eval=_eval_to_dict(current_dev), dev_tasks=dev_task_dicts, round_index=round_index, critique=critique_msg)
+                                resource_counters["proposal_calls"] += 1
+                                resource_counters["revision_calls"] += 1
                                 revision["revision_of"] = proposal.get("candidate_policy_checksum")
                                 messages.append(log.append({"type": "message", "condition": condition, "family": family, "seed": seed, "round": round_index, "payload": {**revision, "type": "revision"}}))
                                 rev_policy = StrategyPolicy(**revision["candidate_policy"])
                                 rev_policy.validate()
                                 rev_dev = evaluate_strategy(family=family, split="dev", tasks=dev_tasks, policy=rev_policy, budget_evals=dev_evals_per_slot, seed=seed + 2000 + round_index * 10)
+                                resource_counters["candidate_evals"] += 1
                                 slots_remaining -= 1
                                 candidate_eval_count += 1
                                 revision_eval_count += 1
                                 dev_candidate_evals_used += dev_evals_per_slot
                                 log.append({"type": "dev_eval", "condition": condition, "family": family, "seed": seed, "round": round_index, "phase": "revision", "policy_checksum": rev_policy.checksum(), "eval": _eval_to_dict(rev_dev)})
                                 critique_msg2 = critic.critique(family=family, proposal=revision, current_dev=_eval_to_dict(current_dev), candidate_dev=_eval_to_dict(rev_dev), baseline_dev=_eval_to_dict(baseline_dev), history=critique_history, min_delta=MIN_DELTA)
+                                resource_counters["critique_calls"] += 1
                                 messages.append(log.append({"type": "message", "condition": condition, "family": family, "seed": seed, "round": round_index, "payload": {**critique_msg2, "type": "critique_revision"}}))
                                 decision = selector.decide(proposal=revision, critique=critique_msg2, current_dev=_eval_to_dict(current_dev), candidate_dev=_eval_to_dict(rev_dev), binding=True, min_delta=MIN_DELTA, revision_available=False)
+                                resource_counters["selector_calls"] += 1
                                 # make the revision the candidate under consideration
                                 proposal = revision
                                 cand_policy = rev_policy
@@ -227,6 +268,8 @@ def run_protocol_246(
 
                 # final holdout eval ONCE
                 holdout_eval = evaluate_strategy(family=family, split="holdout", tasks=holdout_tasks, policy=final_policy, budget_evals=holdout_eval_budget, seed=seed + 9000)
+                resource_counters["holdout_evals"] += 1
+                resource_counters["wall_clock_seconds"] = None  # measured but excluded from deterministic artifact equality
                 log.append({"type": "holdout_eval", "condition": condition, "family": family, "seed": seed, "policy_checksum": final_policy.checksum(), "eval": _eval_to_dict(holdout_eval)})
 
                 dev_evals_used = dev_initial_evals + dev_candidate_evals_used + dev_confirm_evals_used
@@ -254,6 +297,7 @@ def run_protocol_246(
                     "total_evals_used": total_evals_used,
                     "candidate_eval_count": candidate_eval_count,
                     "revision_eval_count": revision_eval_count,
+                    "resource_counters": resource_counters,
                     "policy_history": policy_history,
                     "message_count": len(messages),
                 })
@@ -273,7 +317,7 @@ def run_protocol_246(
         "summary": summarize(results),
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    analysis = evaluate_hypotheses(results, bootstrap_iterations=bootstrap_iterations, seed=246)
+    analysis = evaluate_hypotheses(results, bootstrap_iterations=bootstrap_iterations, seed=246, min_practical_delta=min_practical_delta, required_families=list(FAMILIES), expected_seeds=seeds)
     (out_dir / "analysis.json").write_text(json.dumps(analysis, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     # checksums

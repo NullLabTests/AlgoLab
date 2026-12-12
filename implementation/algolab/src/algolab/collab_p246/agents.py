@@ -112,7 +112,7 @@ class CriticAgent:
 
         # R2 no holdout reference (structural)
         blob = str(proposal).lower()
-        mark("R2", "holdout" not in blob, "hard", "no holdout reference in proposal")
+        mark("R2", "holdout" not in blob, "hard", "no holdout reference in proposal", ["proposal"])
 
         # Numeric rules only if candidate eval exists
         if cand_ok:

@@ -1,0 +1,111 @@
+{
+  "protocol_id": "protocol-246",
+  "protocol_version": "1.0.0-exec-prereg-draft",
+  "status": "DRAFT_NOT_APPROVED_NOT_EXECUTED",
+  "created_utc": "2026-12-12",
+  "based_on_design_commit": "96c8400",
+  "amendment": "spec/research/246_CONSEQUENTIAL_CRITICISM_AMENDMENT_A.md",
+  "code_revision_required": "MUST_BE_PINNED_AT_EXECUTION_TIME",
+  "seeds": [
+    101,
+    103,
+    107,
+    109,
+    113,
+    127,
+    131,
+    137,
+    139,
+    149,
+    151,
+    157,
+    163,
+    167,
+    173,
+    179,
+    181,
+    191,
+    193,
+    197
+  ],
+  "conditions": [
+    "D0_static_baseline",
+    "D1_single_iterative",
+    "D2_non_consequential_control",
+    "D3_consequential_critic"
+  ],
+  "families": [
+    "arith_compose",
+    "list_transform",
+    "token_rewrite"
+  ],
+  "task_suite_version": "246.1.0",
+  "budgets": {
+    "budget_unit": "one program evaluation against one task example-set",
+    "dev_initial_evals": 120,
+    "candidate_slots": 4,
+    "dev_evals_per_slot": 120,
+    "dev_total_evals": 600,
+    "holdout_eval_budget": 600,
+    "total_eval_budget": 1200,
+    "revision_policy": "D3 only; max 1 revision per critique decision; revision consumes candidate slot; no extra eval budget"
+  },
+  "metrics": {
+    "primary": "holdout_solved_per_100_evals",
+    "secondary": [
+      "holdout_solved_rate",
+      "dev_solved_per_100_evals",
+      "dev_holdout_gap",
+      "accepted_count",
+      "rejected_count",
+      "revision_count",
+      "rule_trigger_counts"
+    ]
+  },
+  "statistics": {
+    "bootstrap_iterations": 5000,
+    "bootstrap_seed": 246,
+    "alpha": 0.05,
+    "min_practical_delta_solved_per_100_evals": 0.2,
+    "multiple_comparison": "Benjamini-Hochberg FDR across 3 families per hypothesis",
+    "gate_rule": "PASS if >=2/3 eligible families have CI_low>0 AND q<=alpha AND delta_mean>=min_practical_delta; FAIL if no pass and no inconclusive/missing/invalid; INCONCLUSIVE otherwise or on any invalid/missing/integrity failure"
+  },
+  "hypotheses": {
+    "H1_D3_gt_D1": {
+      "baseline": "D1_single_iterative",
+      "candidate": "D3_consequential_critic"
+    },
+    "H2_D3_gt_D2": {
+      "baseline": "D2_non_consequential_control",
+      "candidate": "D3_consequential_critic"
+    },
+    "H3_D1_gt_D0": {
+      "baseline": "D0_static_baseline",
+      "candidate": "D1_single_iterative"
+    }
+  },
+  "calibration": {
+    "required": true,
+    "dev_only": true,
+    "command": "PYTHONPATH=src python3 -m algolab.cli.main collab-p246-calibrate --out <path> --seeds 101 103 107 --budget-evals 120",
+    "eligibility_policy": "All 3 families must pass dev-only calibration; if any family ineligible stop and require new documented pre-execution decision (no holdout use)."
+  },
+  "missing_data_policy": {
+    "invalid_row": "INCONCLUSIVE fail-closed; no silent drop",
+    "missing_row": "INCONCLUSIVE fail-closed",
+    "tie": "non-pass (delta 0)",
+    "crash": "fail closed; preserve partial logs"
+  },
+  "provenance": {
+    "append_only_hash_chained_log": true,
+    "checksums_sha256": true,
+    "bundle_verifier": "collab-p246-verify",
+    "holdout_eval_once_per_row": true,
+    "no_holdout_in_search_or_critique": true
+  },
+  "notes": [
+    "This artifact is a draft execution-preregistration template produced during remediation; it is NOT approved and NOT executed.",
+    "The 5-seed draft pilot remains unpromoted and was not used for tuning.",
+    "Full experiment must not start until blocking audit findings are resolved and independently reviewed/approved."
+  ]
+}

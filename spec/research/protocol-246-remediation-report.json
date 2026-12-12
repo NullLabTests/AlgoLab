@@ -1,0 +1,185 @@
+{
+  "protocol": "protocol-246",
+  "date_utc": "2026-12-12",
+  "audit_commit": "1156f85",
+  "implementation_commit": "ef466e9",
+  "design_commit": "96c8400",
+  "remediation_scope": "implementation-remediation only; no full 20-seed experiment; no draft pilot promotion",
+  "draft_pilot_preserved": true,
+  "draft_pilot_checksums_verified": true,
+  "overall_status": "NOT READY FOR PREREGISTERED EXECUTION",
+  "overall_reason": "Core blocking code/test/reporting gaps were partially addressed (stats gate semantics, calibration command/artifact, verifier hardening, consequence tests, code-revision pin, resource counters, execution-prereg draft). Remaining blockers: no executed dev-only calibration artifact for the frozen execution config, no independently reviewed/approved frozen execution prereg with pinned commit hash for the run, no full preregistered 20-seed run, full-suite still has 25 ResourceWarning warnings and prior 5 failures were environment-caused by missing PYTHONPATH in test subprocesses (now pass under PYTHONPATH=src) but should be made robust in tests; evaluation-budget equality is enforced but total compute equality is not claimed/measured as equal.",
+  "findings": [
+    {
+      "id": "D1",
+      "original": "Analysis returns only PASS/FAIL; no INCONCLUSIVE/min practical effect/invalid handling",
+      "disposition": "PARTIALLY_RESOLVED",
+      "changes": [
+        "collab_p246/analysis.py: added PASS/FAIL/INCONCLUSIVE, MIN_PRACTICAL_DELTA=0.20, bootstrap default 5000, missing/misaligned/invalid-row fail-closed handling, gate reason fields, paired seed alignment checks"
+      ],
+      "tests": [
+        "tests/test_collab_protocol246.py::test_protocol246_analysis_gates_inconclusive_and_min_effect"
+      ],
+      "remaining": "Need independent review of gate semantics and execution prereg freeze; no full-run statistical report produced."
+    },
+    {
+      "id": "D2",
+      "original": "Dev-only calibration gate missing",
+      "disposition": "PARTIALLY_RESOLVED",
+      "changes": [
+        "collab_p246/calibration.py added; CLI collab-p246-calibrate added; execution prereg draft requires calibration"
+      ],
+      "tests": [
+        "tests/test_collab_protocol246.py::test_protocol246_calibration_dev_only"
+      ],
+      "remaining": "Calibration artifact not executed/frozen for approved execution config; verifier does not yet require calibration artifact presence for run bundles."
+    },
+    {
+      "id": "D3",
+      "original": "Manifest missing code revision pin and frozen 20-seed execution config",
+      "disposition": "PARTIALLY_RESOLVED",
+      "changes": [
+        "runner.py adds code_revision (_git_commit), min_practical_delta/bootstrap_iterations in manifest; EXECUTION_PREREG_SEEDS list added; spec/research/246_EXECUTION_PREREGISTRATION_DRAFT.json added"
+      ],
+      "tests": [
+        "bundle verify checks code_revision presence; existing determinism/budget tests still pass"
+      ],
+      "remaining": "Execution prereg is draft/unapproved and code_revision_required placeholder must be pinned to actual run commit; 20-seed freeze not yet approved."
+    },
+    {
+      "id": "D4",
+      "original": "Verifier incomplete",
+      "disposition": "PARTIALLY_RESOLVED",
+      "changes": [
+        "collab_p246/bundle.py now fail-closed for missing manifest fields/code_revision/protocol_id mismatch, holdout leak scan in non-holdout log records, row coverage vs manifest, duplicate/missing/extra rows, holdout split/budget checks, revision count sanity"
+      ],
+      "tests": [
+        "existing bundle verify used in determinism test; manual smoke verify passed"
+      ],
+      "remaining": "No schema JSON validation, no calibration artifact checksum linkage check, no explicit holdout_eval_count==1 field check beyond row structure, no statistical-report consistency checks."
+    },
+    {
+      "id": "D5",
+      "original": "Tests do not demonstrate consequential critic behavior/revision",
+      "disposition": "PARTIALLY_RESOLVED",
+      "changes": [
+        "Added constructed deterministic tests for D2 non-binding vs D3 binding hard-fail reject, D3 revise on soft fail R4, reject on R3, R7 repeat detection"
+      ],
+      "tests": [
+        "tests/test_collab_protocol246.py::test_protocol246_d2_non_binding_d3_binding_constructed",
+        "tests/test_collab_protocol246.py::test_protocol246_critic_rules_and_revision_request_constructed"
+      ],
+      "remaining": "No end-to-end runner test forcing actual D3 revision execution path in a real run; proposer/critic interaction under revision path not yet integration-tested."
+    },
+    {
+      "id": "P1",
+      "original": "Eval budgets equalized but total compute not measured/accounted; may be misclaimed",
+      "disposition": "PARTIALLY_RESOLVED",
+      "changes": [
+        "runner records resource_counters per row (proposal/critique/selector/revision/holdout calls; wall_clock_seconds recorded as null in deterministic artifact) and manifest notes eval-budget equality only; amendment documents limitation"
+      ],
+      "tests": [
+        "existing tests pass; counters present in row schema by construction"
+      ],
+      "remaining": "Wall-clock excluded from deterministic artifacts and not independently validated; no CPU-time/RSS measurement; cannot claim equal total compute."
+    },
+    {
+      "id": "P2",
+      "original": "Selector may accept small positive deltas when no soft fails",
+      "disposition": "NOT_RESOLVED",
+      "changes": [],
+      "tests": [],
+      "remaining": "Current selector still accepts delta>0 with no soft fails; may conflict with min practical effect intent. Needs design decision (amendment) + code/test update."
+    },
+    {
+      "id": "P3",
+      "original": "Analysis missing min effect/inconclusive/missing handling/bootstrap 5000",
+      "disposition": "PARTIALLY_RESOLVED",
+      "changes": [
+        "analysis.py updated as in D1; runner passes min_practical_delta/bootstrap defaults"
+      ],
+      "tests": [
+        "test_protocol246_analysis_gates_inconclusive_and_min_effect"
+      ],
+      "remaining": "No rule-trigger/consequence-rate/dev-holdout gap report; no invalid-row report in bundle outputs beyond analysis invalid_rows."
+    },
+    {
+      "id": "P4",
+      "original": "Benchmark headroom/calibration unproven",
+      "disposition": "PARTIALLY_RESOLVED",
+      "changes": [
+        "calibration module/CLI added"
+      ],
+      "tests": [
+        "test_protocol246_calibration_dev_only"
+      ],
+      "remaining": "No executed calibration artifact reviewed; family eligibility still unknown for frozen execution config."
+    },
+    {
+      "id": "P5",
+      "original": "R2 holdout check only scans proposal string",
+      "disposition": "PARTIALLY_RESOLVED",
+      "changes": [
+        "R2 evidence ref added; bundle verifier scans logs for holdout leaks in non-holdout records; tests/checks remain"
+      ],
+      "tests": [
+        "test_protocol246_holdout_not_in_dev_evals"
+      ],
+      "remaining": "R2 is still lexical; no deep schema-level enforcement across all inputs."
+    }
+  ],
+  "test_results": {
+    "protocol_245": {
+      "command": "cd implementation/algolab && PYTHONPATH=$(pwd)/src python3 -m pytest -q tests/test_collab_protocol245.py --tb=no",
+      "exit_code": 0,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "protocol_246": {
+      "command": "cd implementation/algolab && PYTHONPATH=$(pwd)/src python3 -m pytest -q tests/test_collab_protocol246.py --tb=no",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cli_workloads_targeted": {
+      "command": "cd implementation/algolab && PYTHONPATH=$(pwd)/src python3 -m pytest -q tests/test_cli_execution.py::test_full_cli_workflow tests/test_cli_execution.py::test_cli_cancel_and_recovery tests/test_cli_execution.py::test_worker_is_deterministic_across_cli_invocations tests/test_workloads.py::test_script_is_deterministic_per_seed tests/test_workloads.py::test_script_multimetric_and_pass_fail --tb=no",
+      "exit_code": 0,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "note": "These 5 previously failed in audit when run without PYTHONPATH=src; failures reproduced as environment/import-path (ModuleNotFoundError: algolab). Not caused by Protocol 246."
+    },
+    "full_suite": {
+      "command": "cd implementation/algolab && PYTHONPATH=$(pwd)/src python3 -m pytest --tb=no",
+      "exit_code": 0,
+      "passed": 499,
+      "failed": 0,
+      "skipped": 1,
+      "warnings": 25,
+      "duration": "387.95s (0:06:27)"
+    }
+  },
+  "files_changed_for_remediation": [
+    "implementation/algolab/src/algolab/collab_p246/analysis.py",
+    "implementation/algolab/src/algolab/collab_p246/runner.py",
+    "implementation/algolab/src/algolab/collab_p246/bundle.py",
+    "implementation/algolab/src/algolab/collab_p246/agents.py",
+    "implementation/algolab/src/algolab/collab_p246/calibration.py",
+    "implementation/algolab/src/algolab/cli/main.py",
+    "implementation/algolab/tests/test_collab_protocol246.py",
+    "spec/research/246_CONSEQUENTIAL_CRITICISM_AMENDMENT_A.md",
+    "spec/research/246_EXECUTION_PREREGISTRATION_DRAFT.json",
+    "spec/research/PROTOCOL_246_REMEDIATION_REPORT.md",
+    "spec/research/protocol-246-remediation-report.json"
+  ],
+  "remaining_blockers": [
+    "Approve/freeze execution preregistration with pinned code revision and 20 seeds (draft only).",
+    "Run and review dev-only calibration artifact for frozen config; handle any ineligible family via documented prereg decision (no holdout).",
+    "Resolve selector/min-effect semantic mismatch (P2) with versioned amendment + tests.",
+    "Add integration test proving D3 revision path executes end-to-end and is reconstructable from logs.",
+    "Strengthen verifier for calibration linkage, schema validation, and analysis consistency.",
+    "Obtain independent review after these fixes before any full 20-seed preregistered run."
+  ]
+}

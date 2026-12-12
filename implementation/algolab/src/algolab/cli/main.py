@@ -256,6 +256,13 @@ def _build_parser() -> argparse.ArgumentParser:
     p_c246v.add_argument("--dir", type=Path, required=True)
     p_c246v.add_argument("--json", action="store_true")
 
+    p_c246c = sub.add_parser(
+        "collab-p246-calibrate", help="run Protocol 246 dev-only calibration gate")
+    p_c246c.add_argument("--out", type=Path, required=True)
+    p_c246c.add_argument("--seeds", type=int, nargs="+", default=None)
+    p_c246c.add_argument("--budget-evals", type=int, default=120)
+    p_c246c.add_argument("--json", action="store_true")
+
     p_wreg = sub.add_parser("worker-register", help="register this worker with the coordinator")
     p_wreg.add_argument("--worker-id", default=None)
     p_wreg.add_argument("--kind", default="local_process")
@@ -805,6 +812,14 @@ def cmd_collab_p246_verify(args: argparse.Namespace) -> int:
         for err in report.get(k, []):
             print(f"  - {err}")
     return 0 if report.get("ok") else 1
+
+def cmd_collab_p246_calibrate(args: argparse.Namespace) -> int:
+    from algolab.collab_p246.calibration import run_dev_calibration
+    report = run_dev_calibration(out_path=args.out, seeds=args.seeds, budget_evals=args.budget_evals)
+    if args.json:
+        return _emit(report, True)
+    print(json.dumps({"out": str(args.out), "gate_pass": report["gate_pass"], "eligible_families": report["eligible_families"], "ineligible_families": report["ineligible_families"]}, indent=2, sort_keys=True))
+    return 0 if report["gate_pass"] else 1
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -853,6 +868,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_collab_p246_run(args)
     if command == "collab-p246-verify":
         return cmd_collab_p246_verify(args)
+    if command == "collab-p246-calibrate":
+        return cmd_collab_p246_calibrate(args)
     if command == "worker-register":
         conn, config = _open(args.config, None)
         ident = Coordinator(conn, producer=config.producer).register_worker(worker_id=args.worker_id, worker_kind=args.kind)
