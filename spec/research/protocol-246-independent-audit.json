@@ -1,0 +1,366 @@
+{
+  "audit_type": "independent_read_only_implementation_audit",
+  "protocol": "protocol-246",
+  "date_utc": "2026-12-12",
+  "auditor_mode": "read-only; no implementation changes; no full experiment",
+  "repo_head": "ef466e9",
+  "branch": "main",
+  "design_commit": "96c8400",
+  "implementation_commit": "ef466e9",
+  "git_status_at_audit_start": [
+    "?? implementation/algolab/experiments/protocol-246-draft-pilot-v1/"
+  ],
+  "draft_pilot": {
+    "path": "implementation/algolab/experiments/protocol-246-draft-pilot-v1",
+    "status": "untracked_preserved_not_promoted_not_used_for_tuning",
+    "checksums_sha256": [
+      "be433a1175887d766d7527e86a068947f5c34c11785c2773982de1f07382b3f7  ./analysis.json",
+      "357e4904fe447c4226a8e63bd9080b76cfbc2a4811899b2efc2da54acbe585e7  ./checksums.sha256",
+      "998bd62e357b7c3f68bbf8d84e81e4b2a4af1ac89edefb4dfb9b7630bef72beb  ./communication.jsonl",
+      "832cb8e1eaadb1346638544bd38f090510933e35b3488e1ae4d4d1bc220b1f75  ./manifest.json",
+      "ea4245647d98d9f41f3fcbee1926c61971f8aa100a94330b001113a1c03efdf0  ./raw_results.json",
+      "a455b2fb4341fe8cab8a90067db5f501bfa60f8aca0dd0a8184e87e67c4f49c5  ./summary.json"
+    ],
+    "manifest_seeds": [
+      101,
+      103,
+      107,
+      109,
+      113
+    ],
+    "manifest_n_rows_expected": 60,
+    "summary_n_rows": 60,
+    "analysis_gates": {
+      "H1_D3_gt_D1": "FAIL",
+      "H2_D3_gt_D2": "FAIL",
+      "H3_D1_gt_D0": "FAIL"
+    },
+    "note": "Draft pilot (5 seeds) is not preregistered evidence; not used to tune implementation/design/thresholds; preserved only."
+  },
+  "overall_classification": "C",
+  "overall_classification_label": "NOT READY \u2014 DESIGN OR IMPLEMENTATION REQUIRES REVISION",
+  "overall_rationale": "Core D0-D3 control flow, eval-before-critique, binding D3 selector, D2 non-binding control, bounded revision consuming candidate slots, equal eval-budget ledger, append-only hash-chained log, dev/holdout split, deterministic generation, and bundle checksum/log/budget verification are present. However, several prereg/design requirements are missing or mismatched: no dev-only calibration gate, no 20-seed frozen execution config, no code-revision pin in manifest, no holdout-isolation/schema/invariant checks in verifier beyond basic budgets, no INCONCLUSIVE/PASS/FAIL decision logic or minimum-practically-meaningful effect enforcement, no missing-run/tie/invalid-row handling policy, budget equality is eval-unit only (not total compute including proposal/critic overhead), and tests do not demonstrate actual D3 consequential rule triggering/revision behavior. Full test suite also shows 5 unrelated failures (not in changed files) that must be dispositioned before claiming green baseline.",
+  "traceability": [
+    {
+      "requirement": "D0 static baseline",
+      "implementation": "implementation/algolab/src/algolab/collab_p246/runner.py: D0 branch runs fixed confirmation blocks (no adaptation), then one final holdout eval",
+      "evidence": "run_protocol_246() creates baseline_policy/default; D0 loop evaluates DEV_CONFIRM_BLOCK 4x and does not propose/critique/select; final_policy=current",
+      "status": "PARTIAL",
+      "notes": "Eval-budget equalized via confirmation evals; no proposal/critic compute so total compute differs (see budget section)."
+    },
+    {
+      "requirement": "D1 single-agent iterative",
+      "implementation": "runner.py D1 branch; agents unused except proposer/selector logic inline",
+      "evidence": "propose -> evaluate candidate (dev slot) -> greedy accept if cand_dev.solved_per_100_evals > current_dev.solved_per_100_evals; no critic/selector messages",
+      "status": "PASS"
+    },
+    {
+      "requirement": "D2 multi-role non-consequential critic",
+      "implementation": "runner.py D2 branch + agents.py CriticAgent/SelectorAgent(binding=False)",
+      "evidence": "D2 computes critique_msg, logs it, calls selector.decide(binding=False); selector ignores critique and uses greedy delta>0; no revision path because binding False => revision_available False",
+      "status": "PASS"
+    },
+    {
+      "requirement": "D3 evidence-grounded consequential critic",
+      "implementation": "runner.py D3 branch + agents.py SelectorAgent(binding=True)",
+      "evidence": "D3 sets binding=True, revision_available=binding and slots_remaining>0; selector rejects on hard fails/R3/R7, can return revise when soft fails and revision_available; runner performs one revision consuming slot then re-critiques and decides with revision_available False",
+      "status": "PARTIAL",
+      "notes": "Mechanism exists structurally; no test demonstrates an actual triggered rule causing revision/reject in D3. Draft pilot was not used as evidence."
+    },
+    {
+      "requirement": "Candidate evaluation before criticism",
+      "implementation": "runner.py",
+      "evidence": "For D2/D3: proposal logged -> cand_dev = evaluate_strategy(...) -> dev_candidate_evals_used incremented -> critique.critique(...) receives candidate_dev",
+      "status": "PASS"
+    },
+    {
+      "requirement": "Critic access to actual candidate evidence",
+      "implementation": "agents.py CriticAgent.critique()",
+      "evidence": "Signature requires current_dev, candidate_dev, baseline_dev; rules R3-R8 use candidate/current/baseline metrics; evidence refs include dev_eval candidate/current/baseline",
+      "status": "PASS"
+    },
+    {
+      "requirement": "Machine-checkable criticism rules R0-R8",
+      "implementation": "agents.py CriticAgent.critique()",
+      "evidence": "R0 schema/evidence/diff; R1 candidate eval present; R2 'holdout' string absent from proposal blob; R3 regression; R4 min_delta/noise guard; R5 solved_rate collapse; R6 churn (weight changes/epsilon/beam delta); R7 repeated fingerprint; R8 weak-vs-baseline. Returns checks/hard_fails/soft_fails/recommendation.",
+      "status": "PARTIAL",
+      "notes": "Rules are machine-checkable but some differ from design text: R1 checks presence not budget mismatch; R2 is substring scan over proposal only; R4/R5/R8 semantics simplified; no rule enforces holdout absence in all inputs/logs."
+    },
+    {
+      "requirement": "Binding selector decisions in D3",
+      "implementation": "agents.py SelectorAgent.decide(binding=True)",
+      "evidence": "Hard fail => reject; R3/R7 => reject; revise only when revision_available and soft fails; accept only for strong delta>=2*min_delta and no R5, or delta>0 and no soft fails; else reject",
+      "status": "PASS"
+    },
+    {
+      "requirement": "Non-binding critic control in D2",
+      "implementation": "agents.py SelectorAgent.decide(binding=False); runner.py D2",
+      "evidence": "binding False returns greedy accept/reject by delta>0 and records ignored_critique_recommendation; runner never revises D2",
+      "status": "PASS"
+    },
+    {
+      "requirement": "Bounded revision mechanism",
+      "implementation": "runner.py D3 revision block",
+      "evidence": "On binding revise decision and slots_remaining>0: one revision proposal evaluated (slot consumed), re-critiqued, final selector decide with revision_available=False; no second revision. candidate slots capped at 4.",
+      "status": "PASS",
+      "notes": "Bounded by structure and slot budget; no explicit max_revisions_per_round counter but structurally one."
+    },
+    {
+      "requirement": "Policy versioning and decision provenance",
+      "implementation": "strategy.py, runner.py, log.py",
+      "evidence": "StrategyPolicy has version/parent_id/checksum/content/with_updates; runner stores policy_history with accepted/rejected entries, diffs, checksums; messages logged append-only with proposals/critiques/decisions/revisions",
+      "status": "PASS"
+    },
+    {
+      "requirement": "Append-only hash-chained communication logs",
+      "implementation": "collab_p246/log.py",
+      "evidence": "AppendOnlyLog appends seq/prev_hash/entry_hash over canonical JSON; verify() checks seq continuity, prev_hash linkage, recomputed hash",
+      "status": "PASS"
+    },
+    {
+      "requirement": "Development/holdout isolation",
+      "implementation": "tasks.py, runner.py, agents.py",
+      "evidence": "generate_task uses disjoint seed ranges (holdout offset 1000); runner passes dev_tasks/dev_task_dicts to proposer/critic only; holdout evaluated once via evaluate_strategy(... split='holdout' ...) after final selection; critic rule R2 rejects proposal containing 'holdout' string",
+      "status": "PARTIAL",
+      "notes": "Structural isolation present; no runtime guard preventing accidental future misuse; verifier does not scan for holdout leakage; test only checks log payload strings superficially."
+    },
+    {
+      "requirement": "Deterministic task generation",
+      "implementation": "tasks.py, evaluator.py, runner.py",
+      "evidence": "Pure seeded RNG generation; fixed suite manifest; deterministic evaluator ordering with fixed seed and program_key tie-break; tests confirm deterministic raw results",
+      "status": "PASS"
+    },
+    {
+      "requirement": "Independent bundle verification",
+      "implementation": "collab_p246/bundle.py + CLI collab-p246-verify",
+      "evidence": "verify_bundle checks required files, checksums.sha256 entries, log hash chain, and basic budget/slot invariants from raw_results",
+      "status": "PARTIAL",
+      "notes": "Independent verifier exists but incomplete vs design: no holdout-isolation scan, no schema validation, no manifest/code-revision check, no check for holdout_eval_count==1, no check revision_eval_count<=2 for D3, no check calibration gate artifact, no check seed/protocol freeze metadata."
+    },
+    {
+      "requirement": "D0-D3 equal total evaluation budgets (1200)",
+      "implementation": "runner.py, bundle.py, tests",
+      "evidence": "Budget ledger constants 120 initial + 4*120 slots/confirm + 600 holdout = 1200; runner asserts dev==600 holdout==600 total==1200; bundle verifies; tests assert invariants",
+      "status": "PASS",
+      "notes": "Equal evaluation-unit budget is enforced."
+    },
+    {
+      "requirement": "Equal total computational budgets (proposal/critic/selector/revision overhead)",
+      "implementation": "not implemented as measurement/enforcement",
+      "evidence": "No wall-clock/CPU accounting; D0 does no proposal/critique/selection; D1 proposes only; D2/D3 propose+critique (+selector logic) and D3 may revise (extra proposal+critique+eval slot consumed). Proposal brute-forces program space over dev tasks.",
+      "status": "FAIL",
+      "notes": "Design text emphasized equal eval budgets and stated message overhead separated; user audit requirement asks for total compute accounting. Current implementation accounts only for evaluator-call budgets, not total compute."
+    },
+    {
+      "requirement": "Dev-only calibration gate",
+      "implementation": "not found",
+      "evidence": "No calibration command/function/artifact in collab_p246 runner/CLI/tests; design section 4.4 requires dev-only D0 baseline calibration before full run",
+      "status": "FAIL"
+    },
+    {
+      "requirement": "20 paired seeds frozen list / power rationale execution config",
+      "implementation": "runner.py default seeds [101,103,107,109,113]; CLI accepts --seeds",
+      "evidence": "DEFAULT_TRIAL_SEEDS has 5 seeds; no frozen 20-seed list; no manifest field for power rationale/min meaningful effect",
+      "status": "FAIL"
+    },
+    {
+      "requirement": "Statistical analysis per design (primary metric, CI, BH-FDR, min meaningful effect, PASS/FAIL/INCONCLUSIVE, missing/ties/invalid handling)",
+      "implementation": "collab_p246/analysis.py using algolab.statistics.analyze/benjamini_hochberg",
+      "evidence": "Uses holdout_solved_per_100_evals, paired bootstrap CI and permutation p-value via analyze(), BH across 3 families per hypothesis; gates PASS if >=2 families with CI low>0 and q<=0.05 else FAIL",
+      "status": "PARTIAL",
+      "notes": "Core metric/CI/BH present. Missing: INCONCLUSIVE state, minimum practically meaningful effect (+0.20), handling of missing/invalid rows/ties/crashes, no calibration eligibility logic, no rule-trigger/consequence-rate analysis, no dev-holdout gap reporting, bootstrap iterations default 2000 not 5000."
+    },
+    {
+      "requirement": "Benchmark families arith_compose/list_transform/token_rewrite with headroom and no ceiling/floor",
+      "implementation": "collab_p246/tasks.py and programs.py",
+      "evidence": "Families exist with disjoint dev/holdout seed ranges and deterministic generators; token_rewrite replaces 245 string ceiling. Headroom not empirically calibrated by committed calibration artifact.",
+      "status": "PARTIAL",
+      "notes": "Structural replacement present. No dev-only calibration evidence/artifact; draft pilot indicates possible floor behavior in some cells but draft pilot not used as tuning evidence."
+    },
+    {
+      "requirement": "Tests for rule triggering, revision loop, budget equality, holdout isolation, D2 non-binding/D3 binding behavior, determinism",
+      "implementation": "tests/test_collab_protocol246.py",
+      "evidence": "3 tests: determinism+budget invariants+bundle verify; structural D2/D3 revision field/non-D3 no revisions; log holdout leak scan. Existing 245 tests still pass.",
+      "status": "PARTIAL",
+      "notes": "Missing direct tests for actual R0-R8 triggering, actual D3 revision acceptance/rejection path, D2 non-binding when critique would reject, holdout isolation at agent boundary, and calibration gate."
+    }
+  ],
+  "confirmed_defects": [
+    {
+      "id": "D1",
+      "severity": "high",
+      "area": "statistics/gating",
+      "description": "Analysis returns only PASS/FAIL; design requires PASS/FAIL/INCONCLUSIVE (including insufficient eligible families, integrity failure, wide CI around meaningful threshold).",
+      "evidence": "collab_p246/analysis.py sets gate PASS/FAIL only; no INCONCLUSIVE path or minimum meaningful effect."
+    },
+    {
+      "id": "D2",
+      "severity": "high",
+      "area": "experiment preconditions",
+      "description": "Dev-only calibration gate required by design is not implemented.",
+      "evidence": "No calibration function/CLI/artifact in collab_p246; design section 4.4 mandates calibration before full run."
+    },
+    {
+      "id": "D3",
+      "severity": "high",
+      "area": "provenance/freeze",
+      "description": "Manifest does not pin code revision/commit hash and defaults are not the preregistered 20-seed frozen execution config.",
+      "evidence": "runner.py manifest includes protocol/version/seeds/budgets but no git commit/code revision; DEFAULT_TRIAL_SEEDS=[101,103,107,109,113]."
+    },
+    {
+      "id": "D4",
+      "severity": "medium",
+      "area": "verifier completeness",
+      "description": "Bundle verifier does not enforce several design invariants (holdout isolation scan, schema validation, holdout_eval_count==1, D3 revision_eval_count<=2, code revision/freeze metadata).",
+      "evidence": "collab_p246/bundle.py checks files/checksums/log hash/budget counts and non-D3 revision==0 only."
+    },
+    {
+      "id": "D5",
+      "severity": "medium",
+      "area": "test adequacy",
+      "description": "Protocol 246 tests do not demonstrate consequential critic behavior (actual rule-triggered reject/revise) or revision-loop execution.",
+      "evidence": "test_collab_protocol246.py has no assertion that D3 emits revise/reject due to a rule or that a revision is performed; it only checks structural fields/invariants."
+    }
+  ],
+  "potential_defects": [
+    {
+      "id": "P1",
+      "severity": "medium",
+      "area": "budget fairness",
+      "description": "Only evaluation-unit budgets are equalized; total compute is not measured/accounted (proposal/critic/selector overhead differs by condition).",
+      "evidence": "runner counts eval calls only; D0 has no proposer/critic loops, D1 no critic, D2/D3 run critic and D3 may run extra revision logic. Design text says eval budget identical and revision cost paid as evals."
+    },
+    {
+      "id": "P2",
+      "severity": "medium",
+      "area": "selector semantics",
+      "description": "D3 selector can accept small positive deltas (<2*MIN_DELTA) when there are no soft fails, which may weaken overfit/noise guard relative to design intent.",
+      "evidence": "agents.py: after revise path, accepts if delta >= 2*MIN_DELTA and no R5 OR if delta > 0 and not soft; R4 only flags when delta < MIN_DELTA and no solved_rate gain."
+    },
+    {
+      "id": "P3",
+      "severity": "medium",
+      "area": "analysis completeness",
+      "description": "Minimum practically meaningful effect (+0.20 solved/100 evals), rule-trigger/consequence rates, dev-holdout gap reporting, invalid/missing-row handling, and 5000 bootstrap default are not implemented.",
+      "evidence": "analysis.py only computes BH over CI>0/q<=0.05; default bootstrap_iterations=2000 in runner/analysis."
+    },
+    {
+      "id": "P4",
+      "severity": "low",
+      "area": "benchmark calibration",
+      "description": "New task families may still have floor/ceiling/headroom issues; no calibration artifact exists.",
+      "evidence": "No calibration run; draft pilot not used as evidence."
+    },
+    {
+      "id": "P5",
+      "severity": "low",
+      "area": "verifier rule",
+      "description": "R2 checks only proposal string for 'holdout'; it does not inspect all agent inputs/outputs or structured fields deeply.",
+      "evidence": "agents.py R2 uses blob=str(proposal).lower()."
+    }
+  ],
+  "budget_fairness_assessment": {
+    "evaluation_budget_equalized": true,
+    "evaluation_budget_evidence": "Manifest/runner enforce dev_initial 120 + 4*120 candidate/confirm slots + 600 holdout = 1200 for all conditions; bundle and tests verify.",
+    "total_compute_equalized": false,
+    "total_compute_evidence": "No runtime/CPU accounting. D0 performs no propose/critique/decision loops; D1 performs proposal+evaluation; D2 performs proposal+evaluation+critique+selector logging; D3 adds binding selection and possible revision (extra proposal+critique+evaluation slot). Proposal generation brute-forces program space over dev tasks.",
+    "accounts_for_candidate_evaluations": true,
+    "accounts_for_proposal_generation": false,
+    "accounts_for_critic_analysis": false,
+    "accounts_for_selector_decisions": false,
+    "accounts_for_revision_attempts": "Partially: revision eval slot is budgeted; revision proposal/critique compute is not.",
+    "accounts_for_failed_or_rejected_proposals": "Evaluation cost yes (slot consumed); agent compute no.",
+    "measures_equal_evaluation_budgets": true,
+    "measures_equal_total_computational_budgets": false,
+    "measures_both": false,
+    "conclusion": "The implementation equalizes evaluator-call budgets only. It must not be described as equal total computational budget without additional measurement."
+  },
+  "statistical_correctness_assessment": {
+    "twenty_paired_seeds_supported": "Technically supported via --seeds argument, but not frozen/defaulted to 20.",
+    "pairing_implemented": true,
+    "pairing_evidence": "analysis.py groups by condition/family and sorts by seed before analyze(); evaluate_hypotheses compares same family/seed series.",
+    "primary_metric_matches_design": true,
+    "primary_metric": "holdout_solved_per_100_evals (holdout_eval.solved_per_100_evals)",
+    "confidence_intervals": "Bootstrap percentile CI via algolab.statistics.analyze/bootstrap_ci; deterministic seed passed.",
+    "multiple_comparison_correction": "BH-FDR applied per hypothesis across 3 family p-values (separately per hypothesis).",
+    "effect_size": "Cohen's d from analyze(); reported.",
+    "minimum_practically_meaningful_improvement_enforced": false,
+    "pass_fail_inconclusive_distinct": false,
+    "missing_runs_ties_failed_evaluations_handling": false,
+    "power_rationale_defensible": "Design document gives rationale; implementation does not enforce/encode it.",
+    "issues": [
+      "No INCONCLUSIVE state.",
+      "No +0.20 solved/100 eval minimum effect gate.",
+      "No invalid/missing-row policy enforcement.",
+      "Default bootstrap iterations 2000 (design text states 5000).",
+      "No eligibility/calibration exclusion logic."
+    ]
+  },
+  "benchmark_assessment": {
+    "families_present": [
+      "arith_compose",
+      "list_transform",
+      "token_rewrite"
+    ],
+    "dev_holdout_split": true,
+    "deterministic_generation": true,
+    "independent_dev_holdout_instances": "By disjoint seed ranges (offset 1000) and deterministic generation; task IDs include family/split/seed.",
+    "meaningful_headroom": "Unknown/not calibrated by committed artifact.",
+    "non_trivial_difficulty": "Unknown/not calibrated by committed artifact.",
+    "adequate_variation": "Structurally varied parameter spaces; empirical variation not calibrated.",
+    "meaningful_differences_between_candidate_strategies": "Possible via operator weights/beam/epsilon affecting program ordering/window, but not demonstrated by audited tests.",
+    "accidental_duplicates_or_trivial_equivalence": "No obvious duplicate task IDs by construction; no uniqueness audit beyond construction.",
+    "calibration_uses_dev_only": "No calibration implemented.",
+    "notes": "Draft pilot exists but is untracked and was not used for tuning; it must not be treated as benchmark validation evidence."
+  },
+  "test_results": {
+    "command": "cd implementation/algolab && PYTHONPATH=src python3 -m pytest -q --tb=no",
+    "exit_status": 1,
+    "passed": 490,
+    "failed": 5,
+    "skipped": 1,
+    "warnings": 16,
+    "duration": "356.15s (0:05:56)",
+    "failing_tests": [
+      "tests/test_cli_execution.py::test_full_cli_workflow",
+      "tests/test_cli_execution.py::test_cli_cancel_and_recovery",
+      "tests/test_cli_execution.py::test_worker_is_deterministic_across_cli_invocations",
+      "tests/test_workloads.py::test_script_is_deterministic_per_seed",
+      "tests/test_workloads.py::test_script_multimetric_and_pass_fail"
+    ],
+    "protocol_245_tests": {
+      "command": "cd implementation/algolab && PYTHONPATH=src python3 -m pytest -q tests/test_collab_protocol245.py --tb=no",
+      "result": "9 passed"
+    },
+    "protocol_246_tests": {
+      "command": "cd implementation/algolab && PYTHONPATH=src python3 -m pytest -q tests/test_collab_protocol246.py --tb=no",
+      "result": "3 passed"
+    },
+    "regressions_observed": "5 full-suite failures observed; all are outside files changed by Protocol 246 commits (changed: collab_p246/*, tests/test_collab_protocol246.py, cli/main.py). Causality not fully isolated in this audit, but no evidence they are caused by Protocol 246 changes."
+  },
+  "reproducibility_assessment": {
+    "deterministic_unit_test": "Protocol 246 determinism test passes (same raw_results for same seeds).",
+    "bundle_checksums": "Draft pilot includes checksums.sha256; verify_bundle validates checksums/log/budgets.",
+    "code_revision_pinned": false,
+    "frozen_execution_config": false,
+    "full_rerun_performed": false,
+    "assessment": "Limited reproducibility signals present (deterministic test, checksums, hash-chained log). Not sufficient for preregistered execution without code-revision pin, frozen seed/config manifest, calibration artifact, and full-suite green baseline disposition."
+  },
+  "unresolved_questions": [
+    "Should 'equal total evaluation budgets' be the preregistered fairness claim, or must total compute be equalized/measured including proposer/critic overhead?",
+    "What are the frozen 20 seeds and exact calibration thresholds/eligible-family policy for execution?",
+    "Should minimum practically meaningful effect (+0.20 solved/100 evals) be enforced in code gates or only in analysis report?",
+    "Is a D3 revision/critique-consequence demonstration required in tests before execution?",
+    "Are the 5 full-suite failures pre-existing/environmental, and if so how will they be dispositioned without modifying unrelated code?",
+    "Should bundle verification enforce holdout isolation and schema/manifest freeze fields?"
+  ],
+  "exact_prerequisites_for_valid_full_experiment": [
+    "Freeze execution preregistration (separate from design draft): 20 seeds, families, budgets, rules, min effect, hypotheses, PASS/FAIL/INCONCLUSIVE rules, calibration procedure, and code revision/commit hash.",
+    "Implement and run dev-only calibration gate; record artifact; do not use holdout.",
+    "Add verifier checks for holdout isolation, holdout_eval_count==1, revision pairing/count constraints, manifest/code revision/frozen config, and schema/required fields.",
+    "Add tests proving D3 critic can trigger reject/revise and that revision loop executes and consumes slots; add D2 non-binding counterfactual test.",
+    "Resolve or formally disposition the 5 existing full-suite failures with evidence (without weakening tests).",
+    "Define and document compute-budget claim precisely (eval-budget equality vs total compute equality) and instrument if total compute is claimed.",
+    "Run full preregistered experiment only after independent review approves the corrected prereg; seal bundle and verify independently."
+  ]
+}
