@@ -1,0 +1,81 @@
+{
+  "protocol": "protocol-245",
+  "source_bundle": "/tmp/opencode/p245_full (preserved copy: /tmp/opencode/p245_full_preserved)",
+  "commit": "883e9f6",
+  "generated_utc": "2026-12-12T00:00:00Z",
+  "evidence_preservation": {
+    "preserved_copy": "/tmp/opencode/p245_full_preserved",
+    "sha256sum_file": "/tmp/opencode/p245_full_preserved/SHA256SUMS.txt",
+    "original_not_modified": true
+  },
+  "integrity_audit": {
+    "collab_verify": {"verified": true, "errors": [], "log_verified": true, "checksums_checked": 6},
+    "budget_violations": 0,
+    "rows": 60,
+    "expected_rows": 60,
+    "holdout_contamination_messages": [],
+    "message_holdout_mentions": 0
+  },
+  "hypotheses": {
+    "H1": {"claim": "C3 > C0 on >=2/3 families (95% bootstrap CI lower>0 and BH-FDR q<=0.05)", "gate": "FAIL", "families_passed": 0},
+    "H2": {"claim": "C3 > C1 on >=2/3 families", "gate": "FAIL", "families_passed": 0},
+    "H3": {"claim": "C3 > C2 on >=2/3 families", "gate": "FAIL", "families_passed": 0}
+  },
+  "communication_summary": {
+    "total_entries": 684,
+    "types": {"manifest": 1, "condition_start": 60, "dev_eval": 195, "holdout_eval": 60, "message": 345, "policy_accepted": 23},
+    "roles": {"proposer": 135, "selector": 135, "critic": 75},
+    "decisions_accept": 23,
+    "decisions_reject": 112,
+    "critic_recommendations": {"C2_multi_non_iterative": {"accept": 15}, "C3_multi_iterative": {"accept": 60}},
+    "policy_accepted_total": 23,
+    "policy_accepted_by_condition_family": {
+      "C1_single_iterative::arith": 3,
+      "C1_single_iterative::list": 6,
+      "C2_multi_non_iterative::list": 5,
+      "C3_multi_iterative::arith": 3,
+      "C3_multi_iterative::list": 6
+    }
+  },
+  "family_results": {
+    "arith": {
+      "n_seeds": 5,
+      "seeds": [101,103,107,109,113],
+      "notes": "Low solved rates; high variance; no ceiling. Iterative conditions changed policies (3 accepts) but mean holdout decreased vs C0.",
+      "C0_conventional_static": {"holdout_solved_per_100_evals": {"mean": 0.5, "sd": 0.0, "values": [0.5,0.5,0.5,0.5,0.5]}, "dev_solved_per_100_evals": {"mean": 0.666667, "sd": 0.0, "values": [0.666667,0.666667,0.666667,0.666667,0.666667]}, "holdout_tasks_solved": [3,3,3,3,3], "dev_tasks_solved": [4,4,4,4,4], "accepted_proposals": [0,0,0,0,0]},
+      "C1_single_iterative": {"holdout_solved_per_100_evals": {"mean": 0.366667, "sd": 0.278887, "values": [0.5,0.5,0.0,0.666667,0.166667]}, "dev_solved_per_100_evals": {"mean": 1.333333, "sd": 0.456435, "values": [0.833333,0.833333,1.666667,1.666667,1.666667]}, "holdout_tasks_solved": [3,3,0,4,1], "dev_tasks_solved": [1,1,2,2,2], "accepted_proposals": [0,0,1,1,1]},
+      "C2_multi_non_iterative": {"holdout_solved_per_100_evals": {"mean": 0.5, "sd": 0.0, "values": [0.5,0.5,0.5,0.5,0.5]}, "dev_solved_per_100_evals": {"mean": 1.0, "sd": 0.0, "values": [1.0,1.0,1.0,1.0,1.0]}, "holdout_tasks_solved": [3,3,3,3,3], "dev_tasks_solved": [3,3,3,3,3], "accepted_proposals": [0,0,0,0,0]},
+      "C3_multi_iterative": {"holdout_solved_per_100_evals": {"mean": 0.366667, "sd": 0.278887, "values": [0.5,0.5,0.0,0.666667,0.166667]}, "dev_solved_per_100_evals": {"mean": 1.333333, "sd": 0.456435, "values": [0.833333,0.833333,1.666667,1.666667,1.666667]}, "holdout_tasks_solved": [3,3,0,4,1], "dev_tasks_solved": [1,1,2,2,2], "accepted_proposals": [0,0,1,1,1]}
+    },
+    "list": {
+      "n_seeds": 5,
+      "seeds": [101,103,107,109,113],
+      "notes": "Partial solves (no floor/ceiling). Small positive holdout mean for iterative/multi conditions but CIs cross zero / q not significant under prereg gate; underpowered.",
+      "C0_conventional_static": {"holdout_solved_per_100_evals": {"mean": 2.166667, "sd": 0.0, "values": [2.166667,2.166667,2.166667,2.166667,2.166667]}, "dev_solved_per_100_evals": {"mean": 1.166667, "sd": 0.0, "values": [1.166667,1.166667,1.166667,1.166667,1.166667]}, "holdout_tasks_solved": [13,13,13,13,13], "dev_tasks_solved": [7,7,7,7,7], "accepted_proposals": [0,0,0,0,0]},
+      "C1_single_iterative": {"holdout_solved_per_100_evals": {"mean": 2.5, "sd": 0.166667, "values": [2.333333,2.333333,2.666667,2.5,2.666667]}, "dev_solved_per_100_evals": {"mean": 3.0, "sd": 2.236068, "values": [1.666667,1.666667,3.333333,1.666667,6.666667]}, "holdout_tasks_solved": [14,14,16,15,16], "dev_tasks_solved": [2,2,4,2,8], "accepted_proposals": [1,1,1,1,2]},
+      "C2_multi_non_iterative": {"holdout_solved_per_100_evals": {"mean": 2.533333, "sd": 0.217306, "values": [2.333333,2.333333,2.666667,2.5,2.833333]}, "dev_solved_per_100_evals": {"mean": 2.733333, "sd": 0.547723, "values": [2.333333,2.333333,2.666667,2.666667,3.666667]}, "holdout_tasks_solved": [14,14,16,15,17], "dev_tasks_solved": [7,7,8,8,11], "accepted_proposals": [1,1,1,1,1]},
+      "C3_multi_iterative": {"holdout_solved_per_100_evals": {"mean": 2.5, "sd": 0.166667, "values": [2.333333,2.333333,2.666667,2.5,2.666667]}, "dev_solved_per_100_evals": {"mean": 3.0, "sd": 2.236068, "values": [1.666667,1.666667,3.333333,1.666667,6.666667]}, "holdout_tasks_solved": [14,14,16,15,16], "dev_tasks_solved": [2,2,4,2,8], "accepted_proposals": [1,1,1,1,2]}
+    },
+    "string": {
+      "n_seeds": 5,
+      "seeds": [101,103,107,109,113],
+      "notes": "Ceiling on holdout (24/24 solved for all conditions). Dev metric differs due to final-dev-confirm budget slice/reporting, but no accepted proposals and no holdout difference. Not diagnostic for improvement.",
+      "C0_conventional_static": {"holdout_solved_per_100_evals": {"mean": 4.0, "sd": 0.0, "values": [4.0,4.0,4.0,4.0,4.0]}, "dev_solved_per_100_evals": {"mean": 4.0, "sd": 0.0, "values": [4.0,4.0,4.0,4.0,4.0]}, "holdout_tasks_solved": [24,24,24,24,24], "dev_tasks_solved": [24,24,24,24,24], "accepted_proposals": [0,0,0,0,0]},
+      "C1_single_iterative": {"holdout_solved_per_100_evals": {"mean": 4.0, "sd": 0.0, "values": [4.0,4.0,4.0,4.0,4.0]}, "dev_solved_per_100_evals": {"mean": 13.333333, "sd": 0.0, "values": [13.333333,13.333333,13.333333,13.333333,13.333333]}, "holdout_tasks_solved": [24,24,24,24,24], "dev_tasks_solved": [16,16,16,16,16], "accepted_proposals": [0,0,0,0,0]},
+      "C2_multi_non_iterative": {"holdout_solved_per_100_evals": {"mean": 4.0, "sd": 0.0, "values": [4.0,4.0,4.0,4.0,4.0]}, "dev_solved_per_100_evals": {"mean": 8.0, "sd": 0.0, "values": [8.0,8.0,8.0,8.0,8.0]}, "holdout_tasks_solved": [24,24,24,24,24], "dev_tasks_solved": [24,24,24,24,24], "accepted_proposals": [0,0,0,0,0]},
+      "C3_multi_iterative": {"holdout_solved_per_100_evals": {"mean": 4.0, "sd": 0.0, "values": [4.0,4.0,4.0,4.0,4.0]}, "dev_solved_per_100_evals": {"mean": 13.333333, "sd": 0.0, "values": [13.333333,13.333333,13.333333,13.333333,13.333333]}, "holdout_tasks_solved": [24,24,24,24,24], "dev_tasks_solved": [16,16,16,16,16], "accepted_proposals": [0,0,0,0,0]}
+    }
+  },
+  "key_observations": [
+    "All preregistered gates failed (H1/H2/H3 FAIL, 0/3 families passed).",
+    "Budgets equal and verified (600 dev + 600 holdout = 1200 per row).",
+    "No holdout contamination evidence in message payloads; verifier passed.",
+    "Iterative policy modification occurred (23 accepted proposals total), but only in arith/list for C1/C3 and list for C2.",
+    "Critic recommended accept in all recorded critiques (75/75); no revise/reject critiques observed.",
+    "C1 and C3 produced identical per-seed outcomes on all families, indicating collaboration messages did not change selection outcomes.",
+    "String family shows holdout ceiling (24/24 solved by all conditions) and is non-diagnostic.",
+    "Arith shows possible harmful transfer / high variance: accepted dev-improvement moves led to worse or equal mean holdout.",
+    "List shows small positive mean holdout delta but insufficient evidence under prereg gate (CI/q).",
+    "Dev metric is confounded by reporting semantics (final dev confirmation slice) and is not directly comparable as 'improvement during development' without round-level trace."
+  ]
+}
