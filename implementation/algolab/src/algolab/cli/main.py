@@ -244,6 +244,18 @@ def _build_parser() -> argparse.ArgumentParser:
     p_cverify.add_argument("--dir", type=Path, required=True)
     p_cverify.add_argument("--json", action="store_true")
 
+    p_c246 = sub.add_parser(
+        "collab-p246-run",
+        help="run Protocol 246 consequential-criticism harness (design-implemented)")
+    p_c246.add_argument("--out", type=Path, required=True)
+    p_c246.add_argument("--seeds", type=int, nargs="+", default=None)
+    p_c246.add_argument("--force", action="store_true")
+
+    p_c246v = sub.add_parser(
+        "collab-p246-verify", help="verify a Protocol 246 bundle")
+    p_c246v.add_argument("--dir", type=Path, required=True)
+    p_c246v.add_argument("--json", action="store_true")
+
     p_wreg = sub.add_parser("worker-register", help="register this worker with the coordinator")
     p_wreg.add_argument("--worker-id", default=None)
     p_wreg.add_argument("--kind", default="local_process")
@@ -769,6 +781,30 @@ def cmd_collab_verify(args: argparse.Namespace) -> int:
     for err in report.get("errors", []):
         print(f"  - {err}")
     return 0 if report["verified"] else 1
+
+def cmd_collab_p246_run(args: argparse.Namespace) -> int:
+    from algolab.collab_p246.runner import run_protocol_246
+    out = args.out
+    if out.exists() and not args.force:
+        return _error(f"{out} already exists; refusing to overwrite (use --force)")
+    if out.exists() and args.force:
+        shutil.rmtree(out)
+    result = run_protocol_246(out_dir=out, seeds=args.seeds)
+    print(json.dumps({"out_dir": str(out), "n_rows": result["n_rows"]}, indent=2, sort_keys=True))
+    return 0
+
+
+def cmd_collab_p246_verify(args: argparse.Namespace) -> int:
+    from algolab.collab_p246.bundle import verify_bundle
+    report = verify_bundle(args.dir)
+    if args.json:
+        return _emit(report, True)
+    status = "VERIFIED" if report.get("ok") else "FAILED"
+    print(f"{status} {args.dir}")
+    for k in ("errors","checksum_errors","log_errors","budget_errors"):
+        for err in report.get(k, []):
+            print(f"  - {err}")
+    return 0 if report.get("ok") else 1
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -813,6 +849,10 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_collab_run(args)
     if command == "collab-verify":
         return cmd_collab_verify(args)
+    if command == "collab-p246-run":
+        return cmd_collab_p246_run(args)
+    if command == "collab-p246-verify":
+        return cmd_collab_p246_verify(args)
     if command == "worker-register":
         conn, config = _open(args.config, None)
         ident = Coordinator(conn, producer=config.producer).register_worker(worker_id=args.worker_id, worker_kind=args.kind)
