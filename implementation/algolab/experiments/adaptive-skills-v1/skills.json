@@ -1,0 +1,3942 @@
+{
+  "skills": [
+    {
+      "applicability": {
+        "algorithm_classes": [
+          "program_synthesis"
+        ],
+        "features": {},
+        "tags": [],
+        "task_families": [
+          "arith_compose"
+        ]
+      },
+      "change_summary": "composition of validated skills with provenance",
+      "composition": {
+        "components": [
+          {
+            "evidence_refs": [
+              "dev:trial:arith_compose:affine_constraint_search"
+            ],
+            "revision_checksum": "751252a6aa55f13fe0c5fe5e476769e5e1d771a0a48497f06c8cf54aad78c988",
+            "role": "positive",
+            "skill_id": "skill-arith-affine-constraint-search",
+            "skill_kind": "technique",
+            "version": 1
+          },
+          {
+            "evidence_refs": [
+              "dev:failure-probe:arith_compose:naive_enumeration"
+            ],
+            "revision_checksum": "276e811b2348dec4a393c6ba9cd4f3e4102129b84d45376bffb65eaa19c48600",
+            "role": "negative",
+            "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+            "skill_kind": "negative_knowledge",
+            "version": 1
+          }
+        ],
+        "dependency_closure": [
+          {
+            "skill_id": "skill-arith-affine-constraint-search",
+            "version": 1
+          },
+          {
+            "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+            "version": 1
+          }
+        ],
+        "depth_limit": 8,
+        "input_refs": [
+          {
+            "skill_id": "skill-arith-affine-constraint-search",
+            "version": 1
+          },
+          {
+            "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+            "version": 1
+          }
+        ],
+        "merge_decisions": [
+          {
+            "decision": "retain_constraint_search",
+            "detail": "constraint candidates ordered before priority/base enumeration",
+            "skill_id": "skill-arith-affine-constraint-search",
+            "version": 1
+          },
+          {
+            "decision": "retain_negative_guard",
+            "detail": "guard forbids naive_enumeration",
+            "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+            "version": 1
+          }
+        ],
+        "node_limit": 32,
+        "retrieval_id": "ret_bfe636fd86d8dfa9"
+      },
+      "created_at": "2026-12-19T00:00:00+00:00",
+      "dependencies": [
+        {
+          "skill_id": "skill-arith-affine-constraint-search",
+          "version": 1
+        },
+        {
+          "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+          "version": 1
+        }
+      ],
+      "description": "Independently validated composition for arith_compose search guidance.",
+      "evidence_refs": [
+        "dev:failure-probe:arith_compose:naive_enumeration",
+        "dev:trial:arith_compose:affine_constraint_search",
+        "validation:skill-arith-affine-constraint-search:v1:budget=20",
+        "validation:skill-negative-avoid-naive-arith-bruteforce:v1:negative-probe=naive_enumeration",
+        "validation:tsk246_040bec4e6e2b05a7",
+        "validation:tsk246_040bec4e6e2b05a7:negative-probe",
+        "validation:tsk246_16d9829bcce0ca32",
+        "validation:tsk246_16d9829bcce0ca32:negative-probe",
+        "validation:tsk246_252301635dc0a14a",
+        "validation:tsk246_252301635dc0a14a:negative-probe",
+        "validation:tsk246_2f3deb01d7917e48",
+        "validation:tsk246_2f3deb01d7917e48:negative-probe",
+        "validation:tsk246_39b4c6180174b8de",
+        "validation:tsk246_39b4c6180174b8de:negative-probe",
+        "validation:tsk246_47611a354b40615b",
+        "validation:tsk246_47611a354b40615b:negative-probe",
+        "validation:tsk246_56c7eeee0f4b1d3d",
+        "validation:tsk246_56c7eeee0f4b1d3d:negative-probe",
+        "validation:tsk246_5d82677844ee9157",
+        "validation:tsk246_5d82677844ee9157:negative-probe",
+        "validation:tsk246_7968d6786845becb",
+        "validation:tsk246_7968d6786845becb:negative-probe",
+        "validation:tsk246_81ba15793e8358d4",
+        "validation:tsk246_81ba15793e8358d4:negative-probe",
+        "validation:tsk246_841fa591fd30a6b8",
+        "validation:tsk246_841fa591fd30a6b8:negative-probe",
+        "validation:tsk246_8751b5f30066d044",
+        "validation:tsk246_8751b5f30066d044:negative-probe",
+        "validation:tsk246_8a99dfa42e2204a4",
+        "validation:tsk246_8a99dfa42e2204a4:negative-probe",
+        "validation:tsk246_9202dea1e4092259",
+        "validation:tsk246_9202dea1e4092259:negative-probe",
+        "validation:tsk246_927b7c1b9acd4a5a",
+        "validation:tsk246_927b7c1b9acd4a5a:negative-probe",
+        "validation:tsk246_a070f05b6babc8ca",
+        "validation:tsk246_a070f05b6babc8ca:negative-probe",
+        "validation:tsk246_c2202bea00507a71",
+        "validation:tsk246_c2202bea00507a71:negative-probe",
+        "validation:tsk246_c5e3036f0a3b0481",
+        "validation:tsk246_c5e3036f0a3b0481:negative-probe",
+        "validation:tsk246_d6cb39f1b6df0d78",
+        "validation:tsk246_d6cb39f1b6df0d78:negative-probe",
+        "validation:tsk246_d86d382784ef1166",
+        "validation:tsk246_d86d382784ef1166:negative-probe",
+        "validation:tsk246_e9bd598dd4095472",
+        "validation:tsk246_e9bd598dd4095472:negative-probe",
+        "validation:tsk246_f154d6c55a621cda",
+        "validation:tsk246_f154d6c55a621cda:negative-probe",
+        "validation:tsk246_f1d0d51b7d266058",
+        "validation:tsk246_f1d0d51b7d266058:negative-probe",
+        "validation:tsk246_fd410833fd0bb444",
+        "validation:tsk246_fd410833fd0bb444:negative-probe"
+      ],
+      "expected_benefits": [
+        "Avoid wasting the small eval budget on an ineffective naive axis order.",
+        "Prevent repeating an observed low-yield strategy."
+      ],
+      "failure_conditions": [
+        {
+          "field": "task_family",
+          "op": "ne",
+          "value": "arith_compose"
+        },
+        {
+          "field": "features.examples_count",
+          "op": "lt",
+          "value": 2
+        }
+      ],
+      "generation": {
+        "composed_from": [
+          {
+            "skill_id": "skill-arith-affine-constraint-search",
+            "version": 1
+          },
+          {
+            "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+            "version": 1
+          }
+        ],
+        "generated_at": "2026-12-19T00:00:00+00:00",
+        "generation_evidence_refs": [
+          "dev:failure-probe:arith_compose:naive_enumeration",
+          "dev:trial:arith_compose:affine_constraint_search",
+          "validation:skill-arith-affine-constraint-search:v1:budget=20",
+          "validation:skill-negative-avoid-naive-arith-bruteforce:v1:negative-probe=naive_enumeration",
+          "validation:tsk246_040bec4e6e2b05a7",
+          "validation:tsk246_040bec4e6e2b05a7:negative-probe",
+          "validation:tsk246_16d9829bcce0ca32",
+          "validation:tsk246_16d9829bcce0ca32:negative-probe",
+          "validation:tsk246_252301635dc0a14a",
+          "validation:tsk246_252301635dc0a14a:negative-probe",
+          "validation:tsk246_2f3deb01d7917e48",
+          "validation:tsk246_2f3deb01d7917e48:negative-probe",
+          "validation:tsk246_39b4c6180174b8de",
+          "validation:tsk246_39b4c6180174b8de:negative-probe",
+          "validation:tsk246_47611a354b40615b",
+          "validation:tsk246_47611a354b40615b:negative-probe",
+          "validation:tsk246_56c7eeee0f4b1d3d",
+          "validation:tsk246_56c7eeee0f4b1d3d:negative-probe",
+          "validation:tsk246_5d82677844ee9157",
+          "validation:tsk246_5d82677844ee9157:negative-probe",
+          "validation:tsk246_7968d6786845becb",
+          "validation:tsk246_7968d6786845becb:negative-probe",
+          "validation:tsk246_81ba15793e8358d4",
+          "validation:tsk246_81ba15793e8358d4:negative-probe",
+          "validation:tsk246_841fa591fd30a6b8",
+          "validation:tsk246_841fa591fd30a6b8:negative-probe",
+          "validation:tsk246_8751b5f30066d044",
+          "validation:tsk246_8751b5f30066d044:negative-probe",
+          "validation:tsk246_8a99dfa42e2204a4",
+          "validation:tsk246_8a99dfa42e2204a4:negative-probe",
+          "validation:tsk246_9202dea1e4092259",
+          "validation:tsk246_9202dea1e4092259:negative-probe",
+          "validation:tsk246_927b7c1b9acd4a5a",
+          "validation:tsk246_927b7c1b9acd4a5a:negative-probe",
+          "validation:tsk246_a070f05b6babc8ca",
+          "validation:tsk246_a070f05b6babc8ca:negative-probe",
+          "validation:tsk246_c2202bea00507a71",
+          "validation:tsk246_c2202bea00507a71:negative-probe",
+          "validation:tsk246_c5e3036f0a3b0481",
+          "validation:tsk246_c5e3036f0a3b0481:negative-probe",
+          "validation:tsk246_d6cb39f1b6df0d78",
+          "validation:tsk246_d6cb39f1b6df0d78:negative-probe",
+          "validation:tsk246_d86d382784ef1166",
+          "validation:tsk246_d86d382784ef1166:negative-probe",
+          "validation:tsk246_e9bd598dd4095472",
+          "validation:tsk246_e9bd598dd4095472:negative-probe",
+          "validation:tsk246_f154d6c55a621cda",
+          "validation:tsk246_f154d6c55a621cda:negative-probe",
+          "validation:tsk246_f1d0d51b7d266058",
+          "validation:tsk246_f1d0d51b7d266058:negative-probe",
+          "validation:tsk246_fd410833fd0bb444",
+          "validation:tsk246_fd410833fd0bb444:negative-probe"
+        ],
+        "generator": "composer/1.0",
+        "observed_vs_inferred_separated": true
+      },
+      "implementation": {
+        "components": [
+          {
+            "implementation": {
+              "family": "arith_compose",
+              "kind": "affine_constraint_search"
+            },
+            "revision_checksum": "751252a6aa55f13fe0c5fe5e476769e5e1d771a0a48497f06c8cf54aad78c988",
+            "role": "positive",
+            "skill_id": "skill-arith-affine-constraint-search",
+            "version": 1
+          },
+          {
+            "implementation": {
+              "family": "arith_compose",
+              "forbidden_technique": "naive_enumeration",
+              "kind": "negative_guard"
+            },
+            "revision_checksum": "276e811b2348dec4a393c6ba9cd4f3e4102129b84d45376bffb65eaa19c48600",
+            "role": "negative",
+            "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+            "version": 1
+          }
+        ],
+        "family": "arith_compose",
+        "guards": [],
+        "kind": "composed_plan"
+      },
+      "inferred_explanations": [
+        "Composed skill combines independently validated components; the expected benefit of the combination is inferred and must be independently validated on a fresh split."
+      ],
+      "instructions": [
+        "[skill-arith-affine-constraint-search v1] Use task examples to derive consistent affine_mod_offset parameter candidates.",
+        "[skill-arith-affine-constraint-search v1] Test generated candidates first, then fall back to lower-cost canonical enumeration.",
+        "[skill-arith-affine-constraint-search v1] Every candidate test consumes one eval-budget unit; inference ops are counted separately.",
+        "[skill-negative-avoid-naive-arith-bruteforce v1] Do not rely on naive enumeration alone for arith_compose; use a targeted procedure or explicit guard."
+      ],
+      "lifecycle_history": [
+        {
+          "actor": "validator.composition/1.0",
+          "event_seq": 32,
+          "evidence_refs": [
+            "composition_validation:composed_arith_compose_def25a4bb7f7:v1:budget=20",
+            "composition_validation:tsk246_a87f6767df347870",
+            "composition_validation:tsk246_021a242dd7f7646a",
+            "composition_validation:tsk246_e995832b605c91c7",
+            "composition_validation:tsk246_35b9ca30a5ae50dc",
+            "composition_validation:tsk246_80168011e9c9d877",
+            "composition_validation:tsk246_58a11c1c572e9053",
+            "composition_validation:tsk246_4201ca93b8581387",
+            "composition_validation:tsk246_b5735617fa2c0049",
+            "composition_validation:tsk246_d1df1379daddf4b5",
+            "composition_validation:tsk246_1b6609b879c71a93",
+            "composition_validation:tsk246_3924ac7a89b62ac9",
+            "composition_validation:tsk246_50f4daa6f5cf0edf",
+            "composition_validation:tsk246_27ee10c76d6cf8a2",
+            "composition_validation:tsk246_e0b10f2a302222bf",
+            "composition_validation:tsk246_ddcc2f67d6e08c52",
+            "composition_validation:tsk246_8fd97002ac304c97",
+            "composition_validation:tsk246_18f7122c1dd3b32c",
+            "composition_validation:tsk246_c9aff225c83935f7",
+            "composition_validation:tsk246_3c6b758e13f6d0f3",
+            "composition_validation:tsk246_900ef9a33a4f9f6f",
+            "composition_validation:tsk246_670eb62b10955d4d",
+            "composition_validation:tsk246_495b51e1e237a272",
+            "composition_validation:tsk246_ec0817676de8aafd",
+            "composition_validation:tsk246_b67270f1f4b20990"
+          ],
+          "from": "PROPOSED",
+          "reason": "independent validation started",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATING"
+        },
+        {
+          "actor": "validator.composition/1.0",
+          "event_seq": 34,
+          "evidence_refs": [
+            "composition_validation:composed_arith_compose_def25a4bb7f7:v1:budget=20",
+            "composition_validation:tsk246_021a242dd7f7646a",
+            "composition_validation:tsk246_18f7122c1dd3b32c",
+            "composition_validation:tsk246_1b6609b879c71a93",
+            "composition_validation:tsk246_27ee10c76d6cf8a2",
+            "composition_validation:tsk246_35b9ca30a5ae50dc",
+            "composition_validation:tsk246_3924ac7a89b62ac9",
+            "composition_validation:tsk246_3c6b758e13f6d0f3",
+            "composition_validation:tsk246_4201ca93b8581387",
+            "composition_validation:tsk246_495b51e1e237a272",
+            "composition_validation:tsk246_50f4daa6f5cf0edf",
+            "composition_validation:tsk246_58a11c1c572e9053",
+            "composition_validation:tsk246_670eb62b10955d4d",
+            "composition_validation:tsk246_80168011e9c9d877",
+            "composition_validation:tsk246_8fd97002ac304c97",
+            "composition_validation:tsk246_900ef9a33a4f9f6f",
+            "composition_validation:tsk246_a87f6767df347870",
+            "composition_validation:tsk246_b5735617fa2c0049",
+            "composition_validation:tsk246_b67270f1f4b20990",
+            "composition_validation:tsk246_c9aff225c83935f7",
+            "composition_validation:tsk246_d1df1379daddf4b5",
+            "composition_validation:tsk246_ddcc2f67d6e08c52",
+            "composition_validation:tsk246_e0b10f2a302222bf",
+            "composition_validation:tsk246_e995832b605c91c7",
+            "composition_validation:tsk246_ec0817676de8aafd"
+          ],
+          "from": "VALIDATING",
+          "reason": "independent validation passed",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATED"
+        }
+      ],
+      "limitations": [
+        "Assumes integer affine task family and sufficiently informative examples.",
+        "Failure evidence is specific to the frozen grammar and small budget.",
+        "Composed skill requires independent validation on a fresh split before deployment."
+      ],
+      "name": "composed-arith_compose-validated-plan",
+      "negative_knowledge": null,
+      "observed_outcomes": [
+        {
+          "component": {
+            "skill_id": "skill-arith-affine-constraint-search",
+            "version": 1
+          },
+          "metrics": {
+            "baseline_evals_used": 450,
+            "baseline_solved": 2,
+            "baseline_solved_per_100_evals": 0.4444444444444444,
+            "budget_per_task": 20,
+            "evals_saved": 426,
+            "guards_applied": 0,
+            "prevented_attempts": 0,
+            "regression_tasks": [],
+            "skill_evals_used": 24,
+            "skill_ops": 20432,
+            "skill_solved": 24,
+            "skill_solved_per_100_evals": 100.0,
+            "solved_delta": 22,
+            "tasks_total": 24,
+            "verification_success_rate": 1.0
+          },
+          "validation_id": "val_aacdeff3a4770d14"
+        },
+        {
+          "component": {
+            "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+            "version": 1
+          },
+          "metrics": {
+            "forbidden_technique": "naive_enumeration",
+            "max_allowed_solved_rate": 0.25,
+            "observed_failure_rate": 0.9166666666666666,
+            "observed_solved": 2,
+            "observed_solved_rate": 0.08333333333333333,
+            "prevented_attempts": 24,
+            "prevention_measured": true,
+            "probe_evals": 450,
+            "probe_ops": 0,
+            "tasks_attempted": 24,
+            "tasks_total": 24
+          },
+          "validation_id": "val_02b008fe5cf56e32"
+        }
+      ],
+      "preconditions": [],
+      "revision_checksum": "1dbd673ec317bed5281136f5cbdbdfc65179935e7725e568dd51cced6e39d8b1",
+      "schema_version": "adaptive-skill/1.0",
+      "skill_id": "composed_arith_compose_def25a4bb7f7",
+      "skill_kind": "composed",
+      "source_experiment_ids": [
+        "EXP-AKS-DEV-ARITH-CONSTRAINT",
+        "EXP-AKS-DEV-NEG-ARITH"
+      ],
+      "source_protocol_ids": [
+        "adaptive-skills-v1"
+      ],
+      "status": "VALIDATED",
+      "updated_at": "2026-12-19T00:00:00+00:00",
+      "validation_history": [
+        {
+          "evidence_refs": [
+            "composition_validation:composed_arith_compose_def25a4bb7f7:v1:budget=20",
+            "composition_validation:tsk246_021a242dd7f7646a",
+            "composition_validation:tsk246_18f7122c1dd3b32c",
+            "composition_validation:tsk246_1b6609b879c71a93",
+            "composition_validation:tsk246_27ee10c76d6cf8a2",
+            "composition_validation:tsk246_35b9ca30a5ae50dc",
+            "composition_validation:tsk246_3924ac7a89b62ac9",
+            "composition_validation:tsk246_3c6b758e13f6d0f3",
+            "composition_validation:tsk246_4201ca93b8581387",
+            "composition_validation:tsk246_495b51e1e237a272",
+            "composition_validation:tsk246_50f4daa6f5cf0edf",
+            "composition_validation:tsk246_58a11c1c572e9053",
+            "composition_validation:tsk246_670eb62b10955d4d",
+            "composition_validation:tsk246_80168011e9c9d877",
+            "composition_validation:tsk246_8fd97002ac304c97",
+            "composition_validation:tsk246_900ef9a33a4f9f6f",
+            "composition_validation:tsk246_a87f6767df347870",
+            "composition_validation:tsk246_b5735617fa2c0049",
+            "composition_validation:tsk246_b67270f1f4b20990",
+            "composition_validation:tsk246_c9aff225c83935f7",
+            "composition_validation:tsk246_d1df1379daddf4b5",
+            "composition_validation:tsk246_ddcc2f67d6e08c52",
+            "composition_validation:tsk246_e0b10f2a302222bf",
+            "composition_validation:tsk246_e995832b605c91c7",
+            "composition_validation:tsk246_ec0817676de8aafd"
+          ],
+          "independent": true,
+          "metrics": {
+            "baseline_evals_used": 480,
+            "baseline_solved": 0,
+            "baseline_solved_per_100_evals": 0.0,
+            "budget_per_task": 20,
+            "evals_saved": 456,
+            "guards_applied": 1,
+            "prevented_attempts": 0,
+            "regression_tasks": [],
+            "skill_evals_used": 24,
+            "skill_ops": 19724,
+            "skill_solved": 24,
+            "skill_solved_per_100_evals": 100.0,
+            "solved_delta": 24,
+            "tasks_total": 24,
+            "verification_success_rate": 1.0
+          },
+          "notes": "Independent composed-skill validation on 24 tasks; baseline=0/24 composed=24/24.",
+          "stage": "validation",
+          "status": "VALIDATED",
+          "tests": [
+            {
+              "detail": "n=24",
+              "name": "validation_tasks_present",
+              "passed": true
+            },
+            {
+              "detail": "label=composition_validation; fresh validation seeds; disjoint from generation tasks",
+              "name": "disjoint_validation_split",
+              "passed": true
+            },
+            {
+              "name": "components_validated_and_unchanged",
+              "passed": true
+            },
+            {
+              "baseline": 0,
+              "candidate": 24,
+              "name": "no_regression",
+              "passed": true
+            },
+            {
+              "evals_saved": 456,
+              "material_cost_threshold_fraction": 0.1,
+              "name": "improvement_or_material_cost_reduction",
+              "passed": true,
+              "solved_delta": 24
+            },
+            {
+              "max_evals": 480,
+              "name": "budget_respected",
+              "passed": true,
+              "skill_evals_used": 24
+            }
+          ],
+          "validated_at": "2026-12-19T00:00:00+00:00",
+          "validation_id": "val_461464269277e5d9",
+          "validation_tasks": [
+            "tsk246_a87f6767df347870",
+            "tsk246_021a242dd7f7646a",
+            "tsk246_e995832b605c91c7",
+            "tsk246_35b9ca30a5ae50dc",
+            "tsk246_80168011e9c9d877",
+            "tsk246_58a11c1c572e9053",
+            "tsk246_4201ca93b8581387",
+            "tsk246_b5735617fa2c0049",
+            "tsk246_d1df1379daddf4b5",
+            "tsk246_1b6609b879c71a93",
+            "tsk246_3924ac7a89b62ac9",
+            "tsk246_50f4daa6f5cf0edf",
+            "tsk246_27ee10c76d6cf8a2",
+            "tsk246_e0b10f2a302222bf",
+            "tsk246_ddcc2f67d6e08c52",
+            "tsk246_8fd97002ac304c97",
+            "tsk246_18f7122c1dd3b32c",
+            "tsk246_c9aff225c83935f7",
+            "tsk246_3c6b758e13f6d0f3",
+            "tsk246_900ef9a33a4f9f6f",
+            "tsk246_670eb62b10955d4d",
+            "tsk246_495b51e1e237a272",
+            "tsk246_ec0817676de8aafd",
+            "tsk246_b67270f1f4b20990"
+          ],
+          "validator": "validator.composition/1.0"
+        }
+      ],
+      "version": 1,
+      "version_history": [
+        {
+          "change_summary": "composition of validated skills with provenance",
+          "created_at": "2026-12-19T00:00:00+00:00",
+          "revision_checksum": "1dbd673ec317bed5281136f5cbdbdfc65179935e7725e568dd51cced6e39d8b1",
+          "status": "VALIDATED",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "applicability": {
+        "algorithm_classes": [
+          "program_synthesis"
+        ],
+        "features": {},
+        "tags": [],
+        "task_families": [
+          "list_transform"
+        ]
+      },
+      "change_summary": "composition of validated skills with provenance",
+      "composition": {
+        "components": [
+          {
+            "evidence_refs": [
+              "dev:grammar-sweep:list_transform"
+            ],
+            "revision_checksum": "8c3a8319d72941471b23e8bdf8efb5dc5a94ddae3a1558a3462bb1a7b94c98ef",
+            "role": "positive",
+            "skill_id": "skill-list-feature-priority",
+            "skill_kind": "technique",
+            "version": 1
+          }
+        ],
+        "dependency_closure": [
+          {
+            "skill_id": "skill-list-feature-priority",
+            "version": 1
+          }
+        ],
+        "depth_limit": 8,
+        "input_refs": [
+          {
+            "skill_id": "skill-list-feature-priority",
+            "version": 1
+          }
+        ],
+        "merge_decisions": [
+          {
+            "decision": "retain_priority",
+            "detail": "feature_priority weights merged additively",
+            "skill_id": "skill-list-feature-priority",
+            "version": 1
+          }
+        ],
+        "node_limit": 32,
+        "retrieval_id": "ret_6ba855e8e3d5ef42"
+      },
+      "created_at": "2026-12-19T00:00:00+00:00",
+      "dependencies": [
+        {
+          "skill_id": "skill-list-feature-priority",
+          "version": 1
+        }
+      ],
+      "description": "Independently validated composition for list_transform search guidance.",
+      "evidence_refs": [
+        "dev:grammar-sweep:list_transform",
+        "validation:skill-list-feature-priority:v1:budget=20",
+        "validation:tsk246_34013976d41679f2",
+        "validation:tsk246_35ab9b588db8056b",
+        "validation:tsk246_384534c09737ee15",
+        "validation:tsk246_44d4e9c0563b3a4a",
+        "validation:tsk246_462a69ea37d33f15",
+        "validation:tsk246_468f61a1d93da0e0",
+        "validation:tsk246_4abc5d578baf5f5c",
+        "validation:tsk246_4d09ae5de215aff5",
+        "validation:tsk246_680e5023edc2f7d8",
+        "validation:tsk246_7efc9b778c568ab8",
+        "validation:tsk246_8539ea5531ebd1d0",
+        "validation:tsk246_87193ba0400c8aa7",
+        "validation:tsk246_88946c2b53982fb1",
+        "validation:tsk246_93b72b369ddf5f0c",
+        "validation:tsk246_9f2b37ab267e86bd",
+        "validation:tsk246_bddef7cc4dd00a17",
+        "validation:tsk246_c93bb6ccb23ddf3d",
+        "validation:tsk246_ccdee88e6740fc1c",
+        "validation:tsk246_d1284d126d4b938f",
+        "validation:tsk246_d7e5633497731619",
+        "validation:tsk246_d80fc66c10b0c627",
+        "validation:tsk246_db14de9348ee17e2",
+        "validation:tsk246_e51ef09850c348ef",
+        "validation:tsk246_f11151c6786ce413"
+      ],
+      "expected_benefits": [
+        "Find satisfying programs in fewer evaluations on the frozen grammar."
+      ],
+      "failure_conditions": [
+        {
+          "field": "task_family",
+          "op": "ne",
+          "value": "list_transform"
+        }
+      ],
+      "generation": {
+        "composed_from": [
+          {
+            "skill_id": "skill-list-feature-priority",
+            "version": 1
+          }
+        ],
+        "generated_at": "2026-12-19T00:00:00+00:00",
+        "generation_evidence_refs": [
+          "dev:grammar-sweep:list_transform",
+          "validation:skill-list-feature-priority:v1:budget=20",
+          "validation:tsk246_34013976d41679f2",
+          "validation:tsk246_35ab9b588db8056b",
+          "validation:tsk246_384534c09737ee15",
+          "validation:tsk246_44d4e9c0563b3a4a",
+          "validation:tsk246_462a69ea37d33f15",
+          "validation:tsk246_468f61a1d93da0e0",
+          "validation:tsk246_4abc5d578baf5f5c",
+          "validation:tsk246_4d09ae5de215aff5",
+          "validation:tsk246_680e5023edc2f7d8",
+          "validation:tsk246_7efc9b778c568ab8",
+          "validation:tsk246_8539ea5531ebd1d0",
+          "validation:tsk246_87193ba0400c8aa7",
+          "validation:tsk246_88946c2b53982fb1",
+          "validation:tsk246_93b72b369ddf5f0c",
+          "validation:tsk246_9f2b37ab267e86bd",
+          "validation:tsk246_bddef7cc4dd00a17",
+          "validation:tsk246_c93bb6ccb23ddf3d",
+          "validation:tsk246_ccdee88e6740fc1c",
+          "validation:tsk246_d1284d126d4b938f",
+          "validation:tsk246_d7e5633497731619",
+          "validation:tsk246_d80fc66c10b0c627",
+          "validation:tsk246_db14de9348ee17e2",
+          "validation:tsk246_e51ef09850c348ef",
+          "validation:tsk246_f11151c6786ce413"
+        ],
+        "generator": "composer/1.0",
+        "observed_vs_inferred_separated": true
+      },
+      "implementation": {
+        "components": [
+          {
+            "implementation": {
+              "derived_from": "frequency_of_observed_successful_programs",
+              "family": "list_transform",
+              "kind": "feature_priority",
+              "weights": {
+                "agg=count_pos": 4,
+                "agg=max": 5,
+                "agg=min": 4,
+                "agg=sum": 8,
+                "agg=sum_absdiff": 3,
+                "k=-1": 5,
+                "k=-3": 5,
+                "k=0": 11,
+                "k=2": 2,
+                "k=3": 1,
+                "map_op=abs": 3,
+                "map_op=add": 4,
+                "map_op=identity": 3,
+                "map_op=mul": 11,
+                "map_op=square": 3
+              }
+            },
+            "revision_checksum": "8c3a8319d72941471b23e8bdf8efb5dc5a94ddae3a1558a3462bb1a7b94c98ef",
+            "role": "positive",
+            "skill_id": "skill-list-feature-priority",
+            "version": 1
+          }
+        ],
+        "family": "list_transform",
+        "guards": [],
+        "kind": "composed_plan"
+      },
+      "inferred_explanations": [
+        "Composed skill combines independently validated components; the expected benefit of the combination is inferred and must be independently validated on a fresh split."
+      ],
+      "instructions": [
+        "[skill-list-feature-priority v1] Order list_transform candidates by learned feature weights (descending), then lower cost and canonical key.",
+        "[skill-list-feature-priority v1] Use only as a search ordering; every candidate still consumes one eval-budget unit."
+      ],
+      "lifecycle_history": [
+        {
+          "actor": "validator.composition/1.0",
+          "event_seq": 36,
+          "evidence_refs": [
+            "composition_validation:composed_list_transform_1f1622c3f250:v1:budget=20",
+            "composition_validation:tsk246_a651ed60262e278a",
+            "composition_validation:tsk246_639ad1712844ec8e",
+            "composition_validation:tsk246_31f91fbac90985f8",
+            "composition_validation:tsk246_bae02b70d3d2e2d7",
+            "composition_validation:tsk246_44469d97b2fd3feb",
+            "composition_validation:tsk246_3ffd2bfd5d8ec192",
+            "composition_validation:tsk246_c8019a252715d8a8",
+            "composition_validation:tsk246_a6f0f1b92b36d185",
+            "composition_validation:tsk246_f798707d88c58519",
+            "composition_validation:tsk246_e86bcb20e5bfdafd",
+            "composition_validation:tsk246_205fba330588eef6",
+            "composition_validation:tsk246_6275a88f027ab370",
+            "composition_validation:tsk246_1fd8d9c0b50873fc",
+            "composition_validation:tsk246_5c77199952aefe9e",
+            "composition_validation:tsk246_06bceb8c41536c63",
+            "composition_validation:tsk246_a1d605afe944721b",
+            "composition_validation:tsk246_ef1dde48546dee45",
+            "composition_validation:tsk246_f333ec06adb58430",
+            "composition_validation:tsk246_90375bcf26c8bb86",
+            "composition_validation:tsk246_59f80b9a35f5c69f",
+            "composition_validation:tsk246_43be124b95a5c7dd",
+            "composition_validation:tsk246_7e764f1082929155",
+            "composition_validation:tsk246_1705724861ddbfcf",
+            "composition_validation:tsk246_ceae8597b364f812"
+          ],
+          "from": "PROPOSED",
+          "reason": "independent validation started",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATING"
+        },
+        {
+          "actor": "validator.composition/1.0",
+          "event_seq": 38,
+          "evidence_refs": [
+            "composition_validation:composed_list_transform_1f1622c3f250:v1:budget=20",
+            "composition_validation:tsk246_06bceb8c41536c63",
+            "composition_validation:tsk246_1705724861ddbfcf",
+            "composition_validation:tsk246_1fd8d9c0b50873fc",
+            "composition_validation:tsk246_205fba330588eef6",
+            "composition_validation:tsk246_31f91fbac90985f8",
+            "composition_validation:tsk246_3ffd2bfd5d8ec192",
+            "composition_validation:tsk246_43be124b95a5c7dd",
+            "composition_validation:tsk246_44469d97b2fd3feb",
+            "composition_validation:tsk246_59f80b9a35f5c69f",
+            "composition_validation:tsk246_5c77199952aefe9e",
+            "composition_validation:tsk246_6275a88f027ab370",
+            "composition_validation:tsk246_639ad1712844ec8e",
+            "composition_validation:tsk246_7e764f1082929155",
+            "composition_validation:tsk246_90375bcf26c8bb86",
+            "composition_validation:tsk246_a1d605afe944721b",
+            "composition_validation:tsk246_a651ed60262e278a",
+            "composition_validation:tsk246_a6f0f1b92b36d185",
+            "composition_validation:tsk246_bae02b70d3d2e2d7",
+            "composition_validation:tsk246_c8019a252715d8a8",
+            "composition_validation:tsk246_ceae8597b364f812",
+            "composition_validation:tsk246_e86bcb20e5bfdafd",
+            "composition_validation:tsk246_ef1dde48546dee45",
+            "composition_validation:tsk246_f333ec06adb58430",
+            "composition_validation:tsk246_f798707d88c58519"
+          ],
+          "from": "VALIDATING",
+          "reason": "independent validation passed",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATED"
+        }
+      ],
+      "limitations": [
+        "Feature-frequency association can overfit the dev subset; validate independently.",
+        "Composed skill requires independent validation on a fresh split before deployment."
+      ],
+      "name": "composed-list_transform-validated-plan",
+      "negative_knowledge": null,
+      "observed_outcomes": [
+        {
+          "component": {
+            "skill_id": "skill-list-feature-priority",
+            "version": 1
+          },
+          "metrics": {
+            "baseline_evals_used": 426,
+            "baseline_solved": 4,
+            "baseline_solved_per_100_evals": 0.9389671361502347,
+            "budget_per_task": 20,
+            "evals_saved": 0,
+            "guards_applied": 0,
+            "prevented_attempts": 0,
+            "regression_tasks": [
+              "tsk246_87193ba0400c8aa7"
+            ],
+            "skill_evals_used": 426,
+            "skill_ops": 0,
+            "skill_solved": 8,
+            "skill_solved_per_100_evals": 1.8779342723004695,
+            "solved_delta": 4,
+            "tasks_total": 24,
+            "verification_success_rate": 1.0
+          },
+          "validation_id": "val_9458e05eee6c2b0c"
+        }
+      ],
+      "preconditions": [],
+      "revision_checksum": "a8aba118c81ed3d0a9571eb60d7fddedbc8208f4c2fc0331febf42b803296095",
+      "schema_version": "adaptive-skill/1.0",
+      "skill_id": "composed_list_transform_1f1622c3f250",
+      "skill_kind": "composed",
+      "source_experiment_ids": [
+        "EXP-AKS-DEV-SWEEP-LIST_TRANSFORM"
+      ],
+      "source_protocol_ids": [
+        "adaptive-skills-v1"
+      ],
+      "status": "VALIDATED",
+      "updated_at": "2026-12-19T00:00:00+00:00",
+      "validation_history": [
+        {
+          "evidence_refs": [
+            "composition_validation:composed_list_transform_1f1622c3f250:v1:budget=20",
+            "composition_validation:tsk246_06bceb8c41536c63",
+            "composition_validation:tsk246_1705724861ddbfcf",
+            "composition_validation:tsk246_1fd8d9c0b50873fc",
+            "composition_validation:tsk246_205fba330588eef6",
+            "composition_validation:tsk246_31f91fbac90985f8",
+            "composition_validation:tsk246_3ffd2bfd5d8ec192",
+            "composition_validation:tsk246_43be124b95a5c7dd",
+            "composition_validation:tsk246_44469d97b2fd3feb",
+            "composition_validation:tsk246_59f80b9a35f5c69f",
+            "composition_validation:tsk246_5c77199952aefe9e",
+            "composition_validation:tsk246_6275a88f027ab370",
+            "composition_validation:tsk246_639ad1712844ec8e",
+            "composition_validation:tsk246_7e764f1082929155",
+            "composition_validation:tsk246_90375bcf26c8bb86",
+            "composition_validation:tsk246_a1d605afe944721b",
+            "composition_validation:tsk246_a651ed60262e278a",
+            "composition_validation:tsk246_a6f0f1b92b36d185",
+            "composition_validation:tsk246_bae02b70d3d2e2d7",
+            "composition_validation:tsk246_c8019a252715d8a8",
+            "composition_validation:tsk246_ceae8597b364f812",
+            "composition_validation:tsk246_e86bcb20e5bfdafd",
+            "composition_validation:tsk246_ef1dde48546dee45",
+            "composition_validation:tsk246_f333ec06adb58430",
+            "composition_validation:tsk246_f798707d88c58519"
+          ],
+          "independent": true,
+          "metrics": {
+            "baseline_evals_used": 414,
+            "baseline_solved": 7,
+            "baseline_solved_per_100_evals": 1.6908212560386473,
+            "budget_per_task": 20,
+            "evals_saved": 48,
+            "guards_applied": 0,
+            "prevented_attempts": 0,
+            "regression_tasks": [
+              "tsk246_a651ed60262e278a",
+              "tsk246_44469d97b2fd3feb",
+              "tsk246_06bceb8c41536c63",
+              "tsk246_43be124b95a5c7dd",
+              "tsk246_1705724861ddbfcf"
+            ],
+            "skill_evals_used": 366,
+            "skill_ops": 0,
+            "skill_solved": 11,
+            "skill_solved_per_100_evals": 3.0054644808743167,
+            "solved_delta": 4,
+            "tasks_total": 24,
+            "verification_success_rate": 1.0
+          },
+          "notes": "Independent composed-skill validation on 24 tasks; baseline=7/24 composed=11/24.",
+          "stage": "validation",
+          "status": "VALIDATED",
+          "tests": [
+            {
+              "detail": "n=24",
+              "name": "validation_tasks_present",
+              "passed": true
+            },
+            {
+              "detail": "label=composition_validation; fresh validation seeds; disjoint from generation tasks",
+              "name": "disjoint_validation_split",
+              "passed": true
+            },
+            {
+              "name": "components_validated_and_unchanged",
+              "passed": true
+            },
+            {
+              "baseline": 7,
+              "candidate": 11,
+              "name": "no_regression",
+              "passed": true
+            },
+            {
+              "evals_saved": 48,
+              "material_cost_threshold_fraction": 0.1,
+              "name": "improvement_or_material_cost_reduction",
+              "passed": true,
+              "solved_delta": 4
+            },
+            {
+              "max_evals": 480,
+              "name": "budget_respected",
+              "passed": true,
+              "skill_evals_used": 366
+            }
+          ],
+          "validated_at": "2026-12-19T00:00:00+00:00",
+          "validation_id": "val_9ca72507ac2502c2",
+          "validation_tasks": [
+            "tsk246_a651ed60262e278a",
+            "tsk246_639ad1712844ec8e",
+            "tsk246_31f91fbac90985f8",
+            "tsk246_bae02b70d3d2e2d7",
+            "tsk246_44469d97b2fd3feb",
+            "tsk246_3ffd2bfd5d8ec192",
+            "tsk246_c8019a252715d8a8",
+            "tsk246_a6f0f1b92b36d185",
+            "tsk246_f798707d88c58519",
+            "tsk246_e86bcb20e5bfdafd",
+            "tsk246_205fba330588eef6",
+            "tsk246_6275a88f027ab370",
+            "tsk246_1fd8d9c0b50873fc",
+            "tsk246_5c77199952aefe9e",
+            "tsk246_06bceb8c41536c63",
+            "tsk246_a1d605afe944721b",
+            "tsk246_ef1dde48546dee45",
+            "tsk246_f333ec06adb58430",
+            "tsk246_90375bcf26c8bb86",
+            "tsk246_59f80b9a35f5c69f",
+            "tsk246_43be124b95a5c7dd",
+            "tsk246_7e764f1082929155",
+            "tsk246_1705724861ddbfcf",
+            "tsk246_ceae8597b364f812"
+          ],
+          "validator": "validator.composition/1.0"
+        }
+      ],
+      "version": 1,
+      "version_history": [
+        {
+          "change_summary": "composition of validated skills with provenance",
+          "created_at": "2026-12-19T00:00:00+00:00",
+          "revision_checksum": "a8aba118c81ed3d0a9571eb60d7fddedbc8208f4c2fc0331febf42b803296095",
+          "status": "VALIDATED",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "applicability": {
+        "algorithm_classes": [
+          "program_synthesis"
+        ],
+        "features": {},
+        "tags": [],
+        "task_families": [
+          "token_rewrite"
+        ]
+      },
+      "change_summary": "composition of validated skills with provenance",
+      "composition": {
+        "components": [
+          {
+            "evidence_refs": [
+              "dev:grammar-sweep:token_rewrite"
+            ],
+            "revision_checksum": "af55c947e066022fb06db7a0d152837de2fb871f78df03a3cebb4557bb0f8f1f",
+            "role": "positive",
+            "skill_id": "skill-token-feature-priority",
+            "skill_kind": "technique",
+            "version": 1
+          }
+        ],
+        "dependency_closure": [
+          {
+            "skill_id": "skill-token-feature-priority",
+            "version": 1
+          }
+        ],
+        "depth_limit": 8,
+        "input_refs": [
+          {
+            "skill_id": "skill-token-feature-priority",
+            "version": 1
+          }
+        ],
+        "merge_decisions": [
+          {
+            "decision": "retain_priority",
+            "detail": "feature_priority weights merged additively",
+            "skill_id": "skill-token-feature-priority",
+            "version": 1
+          }
+        ],
+        "node_limit": 32,
+        "retrieval_id": "ret_f8f2f4e50353c10b"
+      },
+      "created_at": "2026-12-19T00:00:00+00:00",
+      "dependencies": [
+        {
+          "skill_id": "skill-token-feature-priority",
+          "version": 1
+        }
+      ],
+      "description": "Independently validated composition for token_rewrite search guidance.",
+      "evidence_refs": [
+        "dev:grammar-sweep:token_rewrite",
+        "validation:skill-token-feature-priority:v1:budget=20",
+        "validation:tsk246_07263067b8aed8ec",
+        "validation:tsk246_074c989036bc9a63",
+        "validation:tsk246_0ff60b5ee55ff46d",
+        "validation:tsk246_15c3694ca5522f73",
+        "validation:tsk246_164216e326b18994",
+        "validation:tsk246_295cb7d7ece73d17",
+        "validation:tsk246_2fef21325f1bdc38",
+        "validation:tsk246_3f732ffe9f4b3842",
+        "validation:tsk246_436043640576aaf2",
+        "validation:tsk246_467ef83fa07534a7",
+        "validation:tsk246_5a4ead2d3c8994a4",
+        "validation:tsk246_61a18e3edfd086f9",
+        "validation:tsk246_6931b637ea64ce19",
+        "validation:tsk246_93739c4fb33b70bb",
+        "validation:tsk246_9fc5bb56cd21d271",
+        "validation:tsk246_a4febda0b99e2fd7",
+        "validation:tsk246_ae37a83b276a9bd0",
+        "validation:tsk246_af87e3de78389392",
+        "validation:tsk246_af8ab40ea47cdb57",
+        "validation:tsk246_b85056b559bfd65b",
+        "validation:tsk246_da6e18a41bc235e7",
+        "validation:tsk246_dc8ef9402098d0b2",
+        "validation:tsk246_de5666fb6209b347",
+        "validation:tsk246_e18632c75c57a2d6"
+      ],
+      "expected_benefits": [
+        "Find satisfying programs in fewer evaluations on the frozen grammar."
+      ],
+      "failure_conditions": [
+        {
+          "field": "task_family",
+          "op": "ne",
+          "value": "token_rewrite"
+        }
+      ],
+      "generation": {
+        "composed_from": [
+          {
+            "skill_id": "skill-token-feature-priority",
+            "version": 1
+          }
+        ],
+        "generated_at": "2026-12-19T00:00:00+00:00",
+        "generation_evidence_refs": [
+          "dev:grammar-sweep:token_rewrite",
+          "validation:skill-token-feature-priority:v1:budget=20",
+          "validation:tsk246_07263067b8aed8ec",
+          "validation:tsk246_074c989036bc9a63",
+          "validation:tsk246_0ff60b5ee55ff46d",
+          "validation:tsk246_15c3694ca5522f73",
+          "validation:tsk246_164216e326b18994",
+          "validation:tsk246_295cb7d7ece73d17",
+          "validation:tsk246_2fef21325f1bdc38",
+          "validation:tsk246_3f732ffe9f4b3842",
+          "validation:tsk246_436043640576aaf2",
+          "validation:tsk246_467ef83fa07534a7",
+          "validation:tsk246_5a4ead2d3c8994a4",
+          "validation:tsk246_61a18e3edfd086f9",
+          "validation:tsk246_6931b637ea64ce19",
+          "validation:tsk246_93739c4fb33b70bb",
+          "validation:tsk246_9fc5bb56cd21d271",
+          "validation:tsk246_a4febda0b99e2fd7",
+          "validation:tsk246_ae37a83b276a9bd0",
+          "validation:tsk246_af87e3de78389392",
+          "validation:tsk246_af8ab40ea47cdb57",
+          "validation:tsk246_b85056b559bfd65b",
+          "validation:tsk246_da6e18a41bc235e7",
+          "validation:tsk246_dc8ef9402098d0b2",
+          "validation:tsk246_de5666fb6209b347",
+          "validation:tsk246_e18632c75c57a2d6"
+        ],
+        "generator": "composer/1.0",
+        "observed_vs_inferred_separated": true
+      },
+      "implementation": {
+        "components": [
+          {
+            "implementation": {
+              "derived_from": "frequency_of_observed_successful_programs",
+              "family": "token_rewrite",
+              "kind": "feature_priority",
+              "weights": {
+                "k=1": 17,
+                "k=2": 3,
+                "k=3": 1,
+                "k=4": 3,
+                "step1=lower": 10,
+                "step1=replace_vowels": 3,
+                "step1=reverse": 4,
+                "step1=strip_digits": 2,
+                "step1=upper": 5,
+                "step2=drop_first": 11,
+                "step2=identity": 4,
+                "step2=prefix_k": 6,
+                "step2=suffix_k": 2,
+                "step2=wrap_star": 1
+              }
+            },
+            "revision_checksum": "af55c947e066022fb06db7a0d152837de2fb871f78df03a3cebb4557bb0f8f1f",
+            "role": "positive",
+            "skill_id": "skill-token-feature-priority",
+            "version": 1
+          }
+        ],
+        "family": "token_rewrite",
+        "guards": [],
+        "kind": "composed_plan"
+      },
+      "inferred_explanations": [
+        "Composed skill combines independently validated components; the expected benefit of the combination is inferred and must be independently validated on a fresh split."
+      ],
+      "instructions": [
+        "[skill-token-feature-priority v1] Order token_rewrite candidates by learned feature weights (descending), then lower cost and canonical key.",
+        "[skill-token-feature-priority v1] Use only as a search ordering; every candidate still consumes one eval-budget unit."
+      ],
+      "lifecycle_history": [
+        {
+          "actor": "validator.composition/1.0",
+          "event_seq": 40,
+          "evidence_refs": [
+            "composition_validation:composed_token_rewrite_69d0178034b6:v1:budget=20",
+            "composition_validation:tsk246_7c616e8bf744074f",
+            "composition_validation:tsk246_cf63705e1d52af55",
+            "composition_validation:tsk246_15d580862e791259",
+            "composition_validation:tsk246_51ab234fcf7fdac0",
+            "composition_validation:tsk246_42c224d8558f10ed",
+            "composition_validation:tsk246_96ce01a4ec0223e8",
+            "composition_validation:tsk246_f03401932ecf852b",
+            "composition_validation:tsk246_4eac8996d24568ab",
+            "composition_validation:tsk246_f1ef6cf868ba4bbe",
+            "composition_validation:tsk246_10ffafe1d41c7edc",
+            "composition_validation:tsk246_e8a3d4d54d49391f",
+            "composition_validation:tsk246_b5b42dec7fe1192a",
+            "composition_validation:tsk246_bf776af223fe0f36",
+            "composition_validation:tsk246_da04ab5cea3c7f03",
+            "composition_validation:tsk246_ef902d2a5797c846",
+            "composition_validation:tsk246_4e1f7f58ae86277a",
+            "composition_validation:tsk246_cd839eba14e2312a",
+            "composition_validation:tsk246_de16d303754e6e47",
+            "composition_validation:tsk246_278ca2c5986fb803",
+            "composition_validation:tsk246_47edf3d3d00640f8",
+            "composition_validation:tsk246_aff4bb5a4bb19681",
+            "composition_validation:tsk246_4545c76afdf8d61d",
+            "composition_validation:tsk246_7af58ef39d6a52c9",
+            "composition_validation:tsk246_a331aed05ec543d2"
+          ],
+          "from": "PROPOSED",
+          "reason": "independent validation started",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATING"
+        },
+        {
+          "actor": "validator.composition/1.0",
+          "event_seq": 42,
+          "evidence_refs": [
+            "composition_validation:composed_token_rewrite_69d0178034b6:v1:budget=20",
+            "composition_validation:tsk246_10ffafe1d41c7edc",
+            "composition_validation:tsk246_15d580862e791259",
+            "composition_validation:tsk246_278ca2c5986fb803",
+            "composition_validation:tsk246_42c224d8558f10ed",
+            "composition_validation:tsk246_4545c76afdf8d61d",
+            "composition_validation:tsk246_47edf3d3d00640f8",
+            "composition_validation:tsk246_4e1f7f58ae86277a",
+            "composition_validation:tsk246_4eac8996d24568ab",
+            "composition_validation:tsk246_51ab234fcf7fdac0",
+            "composition_validation:tsk246_7af58ef39d6a52c9",
+            "composition_validation:tsk246_7c616e8bf744074f",
+            "composition_validation:tsk246_96ce01a4ec0223e8",
+            "composition_validation:tsk246_a331aed05ec543d2",
+            "composition_validation:tsk246_aff4bb5a4bb19681",
+            "composition_validation:tsk246_b5b42dec7fe1192a",
+            "composition_validation:tsk246_bf776af223fe0f36",
+            "composition_validation:tsk246_cd839eba14e2312a",
+            "composition_validation:tsk246_cf63705e1d52af55",
+            "composition_validation:tsk246_da04ab5cea3c7f03",
+            "composition_validation:tsk246_de16d303754e6e47",
+            "composition_validation:tsk246_e8a3d4d54d49391f",
+            "composition_validation:tsk246_ef902d2a5797c846",
+            "composition_validation:tsk246_f03401932ecf852b",
+            "composition_validation:tsk246_f1ef6cf868ba4bbe"
+          ],
+          "from": "VALIDATING",
+          "reason": "independent validation passed",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATED"
+        }
+      ],
+      "limitations": [
+        "Feature-frequency association can overfit the dev subset; validate independently.",
+        "Composed skill requires independent validation on a fresh split before deployment."
+      ],
+      "name": "composed-token_rewrite-validated-plan",
+      "negative_knowledge": null,
+      "observed_outcomes": [
+        {
+          "component": {
+            "skill_id": "skill-token-feature-priority",
+            "version": 1
+          },
+          "metrics": {
+            "baseline_evals_used": 382,
+            "baseline_solved": 9,
+            "baseline_solved_per_100_evals": 2.356020942408377,
+            "budget_per_task": 20,
+            "evals_saved": 74,
+            "guards_applied": 0,
+            "prevented_attempts": 0,
+            "regression_tasks": [
+              "tsk246_9fc5bb56cd21d271",
+              "tsk246_6931b637ea64ce19",
+              "tsk246_436043640576aaf2"
+            ],
+            "skill_evals_used": 308,
+            "skill_ops": 0,
+            "skill_solved": 14,
+            "skill_solved_per_100_evals": 4.545454545454546,
+            "solved_delta": 5,
+            "tasks_total": 24,
+            "verification_success_rate": 1.0
+          },
+          "validation_id": "val_479b3bcc4c1d87f9"
+        }
+      ],
+      "preconditions": [],
+      "revision_checksum": "0478cdd977456467f94996062cac30413c7c5ec8f01e149a25c7d968e4bf89a5",
+      "schema_version": "adaptive-skill/1.0",
+      "skill_id": "composed_token_rewrite_69d0178034b6",
+      "skill_kind": "composed",
+      "source_experiment_ids": [
+        "EXP-AKS-DEV-SWEEP-TOKEN_REWRITE"
+      ],
+      "source_protocol_ids": [
+        "adaptive-skills-v1"
+      ],
+      "status": "VALIDATED",
+      "updated_at": "2026-12-19T00:00:00+00:00",
+      "validation_history": [
+        {
+          "evidence_refs": [
+            "composition_validation:composed_token_rewrite_69d0178034b6:v1:budget=20",
+            "composition_validation:tsk246_10ffafe1d41c7edc",
+            "composition_validation:tsk246_15d580862e791259",
+            "composition_validation:tsk246_278ca2c5986fb803",
+            "composition_validation:tsk246_42c224d8558f10ed",
+            "composition_validation:tsk246_4545c76afdf8d61d",
+            "composition_validation:tsk246_47edf3d3d00640f8",
+            "composition_validation:tsk246_4e1f7f58ae86277a",
+            "composition_validation:tsk246_4eac8996d24568ab",
+            "composition_validation:tsk246_51ab234fcf7fdac0",
+            "composition_validation:tsk246_7af58ef39d6a52c9",
+            "composition_validation:tsk246_7c616e8bf744074f",
+            "composition_validation:tsk246_96ce01a4ec0223e8",
+            "composition_validation:tsk246_a331aed05ec543d2",
+            "composition_validation:tsk246_aff4bb5a4bb19681",
+            "composition_validation:tsk246_b5b42dec7fe1192a",
+            "composition_validation:tsk246_bf776af223fe0f36",
+            "composition_validation:tsk246_cd839eba14e2312a",
+            "composition_validation:tsk246_cf63705e1d52af55",
+            "composition_validation:tsk246_da04ab5cea3c7f03",
+            "composition_validation:tsk246_de16d303754e6e47",
+            "composition_validation:tsk246_e8a3d4d54d49391f",
+            "composition_validation:tsk246_ef902d2a5797c846",
+            "composition_validation:tsk246_f03401932ecf852b",
+            "composition_validation:tsk246_f1ef6cf868ba4bbe"
+          ],
+          "independent": true,
+          "metrics": {
+            "baseline_evals_used": 348,
+            "baseline_solved": 11,
+            "baseline_solved_per_100_evals": 3.1609195402298855,
+            "budget_per_task": 20,
+            "evals_saved": 5,
+            "guards_applied": 0,
+            "prevented_attempts": 0,
+            "regression_tasks": [
+              "tsk246_e8a3d4d54d49391f",
+              "tsk246_cd839eba14e2312a",
+              "tsk246_7af58ef39d6a52c9"
+            ],
+            "skill_evals_used": 343,
+            "skill_ops": 0,
+            "skill_solved": 12,
+            "skill_solved_per_100_evals": 3.498542274052478,
+            "solved_delta": 1,
+            "tasks_total": 24,
+            "verification_success_rate": 1.0
+          },
+          "notes": "Independent composed-skill validation on 24 tasks; baseline=11/24 composed=12/24.",
+          "stage": "validation",
+          "status": "VALIDATED",
+          "tests": [
+            {
+              "detail": "n=24",
+              "name": "validation_tasks_present",
+              "passed": true
+            },
+            {
+              "detail": "label=composition_validation; fresh validation seeds; disjoint from generation tasks",
+              "name": "disjoint_validation_split",
+              "passed": true
+            },
+            {
+              "name": "components_validated_and_unchanged",
+              "passed": true
+            },
+            {
+              "baseline": 11,
+              "candidate": 12,
+              "name": "no_regression",
+              "passed": true
+            },
+            {
+              "evals_saved": 5,
+              "material_cost_threshold_fraction": 0.1,
+              "name": "improvement_or_material_cost_reduction",
+              "passed": true,
+              "solved_delta": 1
+            },
+            {
+              "max_evals": 480,
+              "name": "budget_respected",
+              "passed": true,
+              "skill_evals_used": 343
+            }
+          ],
+          "validated_at": "2026-12-19T00:00:00+00:00",
+          "validation_id": "val_1fbf0adc2a1dbb86",
+          "validation_tasks": [
+            "tsk246_7c616e8bf744074f",
+            "tsk246_cf63705e1d52af55",
+            "tsk246_15d580862e791259",
+            "tsk246_51ab234fcf7fdac0",
+            "tsk246_42c224d8558f10ed",
+            "tsk246_96ce01a4ec0223e8",
+            "tsk246_f03401932ecf852b",
+            "tsk246_4eac8996d24568ab",
+            "tsk246_f1ef6cf868ba4bbe",
+            "tsk246_10ffafe1d41c7edc",
+            "tsk246_e8a3d4d54d49391f",
+            "tsk246_b5b42dec7fe1192a",
+            "tsk246_bf776af223fe0f36",
+            "tsk246_da04ab5cea3c7f03",
+            "tsk246_ef902d2a5797c846",
+            "tsk246_4e1f7f58ae86277a",
+            "tsk246_cd839eba14e2312a",
+            "tsk246_de16d303754e6e47",
+            "tsk246_278ca2c5986fb803",
+            "tsk246_47edf3d3d00640f8",
+            "tsk246_aff4bb5a4bb19681",
+            "tsk246_4545c76afdf8d61d",
+            "tsk246_7af58ef39d6a52c9",
+            "tsk246_a331aed05ec543d2"
+          ],
+          "validator": "validator.composition/1.0"
+        }
+      ],
+      "version": 1,
+      "version_history": [
+        {
+          "change_summary": "composition of validated skills with provenance",
+          "created_at": "2026-12-19T00:00:00+00:00",
+          "revision_checksum": "0478cdd977456467f94996062cac30413c7c5ec8f01e149a25c7d968e4bf89a5",
+          "status": "VALIDATED",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "applicability": {
+        "algorithm_classes": [
+          "program_synthesis"
+        ],
+        "features": {},
+        "tags": [],
+        "task_families": [
+          "arith_compose"
+        ]
+      },
+      "change_summary": "initial extraction from experiment evidence",
+      "composition": null,
+      "created_at": "2026-12-19T00:00:00+00:00",
+      "dependencies": [],
+      "description": "Order affine_mod_offset candidates from example constraints before fallback enumeration.",
+      "evidence_refs": [
+        "dev:trial:arith_compose:affine_constraint_search"
+      ],
+      "expected_benefits": [
+        "Avoid wasting the small eval budget on an ineffective naive axis order."
+      ],
+      "failure_conditions": [
+        {
+          "field": "task_family",
+          "op": "ne",
+          "value": "arith_compose"
+        },
+        {
+          "field": "features.examples_count",
+          "op": "lt",
+          "value": 2
+        }
+      ],
+      "generation": {
+        "confounded": false,
+        "generated_at": "2026-12-19T00:00:00+00:00",
+        "generation_evidence_refs": [
+          "dev:trial:arith_compose:affine_constraint_search"
+        ],
+        "generator": "extractor/1.0",
+        "observed_vs_inferred_separated": true,
+        "source_experiment_id": "EXP-AKS-DEV-ARITH-CONSTRAINT"
+      },
+      "implementation": {
+        "family": "arith_compose",
+        "kind": "affine_constraint_search"
+      },
+      "inferred_explanations": [
+        "Constraint ordering is associated with higher dev solve rate; independent validation is required.",
+        "Technique effectiveness is inferred from the structured experiment observation; independent validation is required before deployment."
+      ],
+      "instructions": [
+        "Use task examples to derive consistent affine_mod_offset parameter candidates.",
+        "Test generated candidates first, then fall back to lower-cost canonical enumeration.",
+        "Every candidate test consumes one eval-budget unit; inference ops are counted separately."
+      ],
+      "lifecycle_history": [
+        {
+          "actor": "validator.component/1.0",
+          "event_seq": 16,
+          "evidence_refs": [
+            "validation:skill-arith-affine-constraint-search:v1:budget=20",
+            "validation:tsk246_d86d382784ef1166",
+            "validation:tsk246_841fa591fd30a6b8",
+            "validation:tsk246_47611a354b40615b",
+            "validation:tsk246_81ba15793e8358d4",
+            "validation:tsk246_e9bd598dd4095472",
+            "validation:tsk246_fd410833fd0bb444",
+            "validation:tsk246_c2202bea00507a71",
+            "validation:tsk246_8751b5f30066d044",
+            "validation:tsk246_5d82677844ee9157",
+            "validation:tsk246_56c7eeee0f4b1d3d",
+            "validation:tsk246_f154d6c55a621cda",
+            "validation:tsk246_a070f05b6babc8ca",
+            "validation:tsk246_040bec4e6e2b05a7",
+            "validation:tsk246_2f3deb01d7917e48",
+            "validation:tsk246_16d9829bcce0ca32",
+            "validation:tsk246_c5e3036f0a3b0481",
+            "validation:tsk246_f1d0d51b7d266058",
+            "validation:tsk246_252301635dc0a14a",
+            "validation:tsk246_9202dea1e4092259",
+            "validation:tsk246_39b4c6180174b8de",
+            "validation:tsk246_7968d6786845becb",
+            "validation:tsk246_d6cb39f1b6df0d78",
+            "validation:tsk246_8a99dfa42e2204a4",
+            "validation:tsk246_927b7c1b9acd4a5a"
+          ],
+          "from": "PROPOSED",
+          "reason": "independent validation started",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATING"
+        },
+        {
+          "actor": "validator.component/1.0",
+          "event_seq": 18,
+          "evidence_refs": [
+            "validation:skill-arith-affine-constraint-search:v1:budget=20",
+            "validation:tsk246_040bec4e6e2b05a7",
+            "validation:tsk246_16d9829bcce0ca32",
+            "validation:tsk246_252301635dc0a14a",
+            "validation:tsk246_2f3deb01d7917e48",
+            "validation:tsk246_39b4c6180174b8de",
+            "validation:tsk246_47611a354b40615b",
+            "validation:tsk246_56c7eeee0f4b1d3d",
+            "validation:tsk246_5d82677844ee9157",
+            "validation:tsk246_7968d6786845becb",
+            "validation:tsk246_81ba15793e8358d4",
+            "validation:tsk246_841fa591fd30a6b8",
+            "validation:tsk246_8751b5f30066d044",
+            "validation:tsk246_8a99dfa42e2204a4",
+            "validation:tsk246_9202dea1e4092259",
+            "validation:tsk246_927b7c1b9acd4a5a",
+            "validation:tsk246_a070f05b6babc8ca",
+            "validation:tsk246_c2202bea00507a71",
+            "validation:tsk246_c5e3036f0a3b0481",
+            "validation:tsk246_d6cb39f1b6df0d78",
+            "validation:tsk246_d86d382784ef1166",
+            "validation:tsk246_e9bd598dd4095472",
+            "validation:tsk246_f154d6c55a621cda",
+            "validation:tsk246_f1d0d51b7d266058",
+            "validation:tsk246_fd410833fd0bb444"
+          ],
+          "from": "VALIDATING",
+          "reason": "independent validation passed",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATED"
+        }
+      ],
+      "limitations": [
+        "Assumes integer affine task family and sufficiently informative examples."
+      ],
+      "name": "arith-affine-constraint-search",
+      "negative_knowledge": null,
+      "observed_outcomes": [
+        {
+          "baseline_evals_used": 468,
+          "baseline_tasks_solved": 1,
+          "tasks_attempted": 24,
+          "trial_evals_used": 24,
+          "trial_skill_ops": 17600,
+          "trial_tasks_solved": 24
+        }
+      ],
+      "preconditions": [],
+      "revision_checksum": "751252a6aa55f13fe0c5fe5e476769e5e1d771a0a48497f06c8cf54aad78c988",
+      "schema_version": "adaptive-skill/1.0",
+      "skill_id": "skill-arith-affine-constraint-search",
+      "skill_kind": "technique",
+      "source_experiment_ids": [
+        "EXP-AKS-DEV-ARITH-CONSTRAINT"
+      ],
+      "source_protocol_ids": [
+        "adaptive-skills-v1"
+      ],
+      "status": "VALIDATED",
+      "updated_at": "2026-12-19T00:00:00+00:00",
+      "validation_history": [
+        {
+          "evidence_refs": [
+            "validation:skill-arith-affine-constraint-search:v1:budget=20",
+            "validation:tsk246_040bec4e6e2b05a7",
+            "validation:tsk246_16d9829bcce0ca32",
+            "validation:tsk246_252301635dc0a14a",
+            "validation:tsk246_2f3deb01d7917e48",
+            "validation:tsk246_39b4c6180174b8de",
+            "validation:tsk246_47611a354b40615b",
+            "validation:tsk246_56c7eeee0f4b1d3d",
+            "validation:tsk246_5d82677844ee9157",
+            "validation:tsk246_7968d6786845becb",
+            "validation:tsk246_81ba15793e8358d4",
+            "validation:tsk246_841fa591fd30a6b8",
+            "validation:tsk246_8751b5f30066d044",
+            "validation:tsk246_8a99dfa42e2204a4",
+            "validation:tsk246_9202dea1e4092259",
+            "validation:tsk246_927b7c1b9acd4a5a",
+            "validation:tsk246_a070f05b6babc8ca",
+            "validation:tsk246_c2202bea00507a71",
+            "validation:tsk246_c5e3036f0a3b0481",
+            "validation:tsk246_d6cb39f1b6df0d78",
+            "validation:tsk246_d86d382784ef1166",
+            "validation:tsk246_e9bd598dd4095472",
+            "validation:tsk246_f154d6c55a621cda",
+            "validation:tsk246_f1d0d51b7d266058",
+            "validation:tsk246_fd410833fd0bb444"
+          ],
+          "independent": true,
+          "metrics": {
+            "baseline_evals_used": 450,
+            "baseline_solved": 2,
+            "baseline_solved_per_100_evals": 0.4444444444444444,
+            "budget_per_task": 20,
+            "evals_saved": 426,
+            "guards_applied": 0,
+            "prevented_attempts": 0,
+            "regression_tasks": [],
+            "skill_evals_used": 24,
+            "skill_ops": 20432,
+            "skill_solved": 24,
+            "skill_solved_per_100_evals": 100.0,
+            "solved_delta": 22,
+            "tasks_total": 24,
+            "verification_success_rate": 1.0
+          },
+          "notes": "Independent validation on 24 validation tasks at budget 20/task; baseline=2/24 skill=24/24.",
+          "stage": "validation",
+          "status": "VALIDATED",
+          "tests": [
+            {
+              "detail": "n=24",
+              "name": "validation_tasks_present",
+              "passed": true
+            },
+            {
+              "detail": "label=validation; fresh validation seeds; disjoint from generation tasks",
+              "name": "disjoint_validation_split",
+              "passed": true
+            },
+            {
+              "baseline": 2,
+              "candidate": 24,
+              "name": "no_regression",
+              "passed": true
+            },
+            {
+              "evals_saved": 426,
+              "material_cost_threshold_fraction": 0.1,
+              "name": "improvement_or_material_cost_reduction",
+              "passed": true,
+              "solved_delta": 22
+            },
+            {
+              "max_evals": 480,
+              "name": "budget_respected",
+              "passed": true,
+              "skill_evals_used": 24
+            }
+          ],
+          "validated_at": "2026-12-19T00:00:00+00:00",
+          "validation_id": "val_aacdeff3a4770d14",
+          "validation_tasks": [
+            "tsk246_d86d382784ef1166",
+            "tsk246_841fa591fd30a6b8",
+            "tsk246_47611a354b40615b",
+            "tsk246_81ba15793e8358d4",
+            "tsk246_e9bd598dd4095472",
+            "tsk246_fd410833fd0bb444",
+            "tsk246_c2202bea00507a71",
+            "tsk246_8751b5f30066d044",
+            "tsk246_5d82677844ee9157",
+            "tsk246_56c7eeee0f4b1d3d",
+            "tsk246_f154d6c55a621cda",
+            "tsk246_a070f05b6babc8ca",
+            "tsk246_040bec4e6e2b05a7",
+            "tsk246_2f3deb01d7917e48",
+            "tsk246_16d9829bcce0ca32",
+            "tsk246_c5e3036f0a3b0481",
+            "tsk246_f1d0d51b7d266058",
+            "tsk246_252301635dc0a14a",
+            "tsk246_9202dea1e4092259",
+            "tsk246_39b4c6180174b8de",
+            "tsk246_7968d6786845becb",
+            "tsk246_d6cb39f1b6df0d78",
+            "tsk246_8a99dfa42e2204a4",
+            "tsk246_927b7c1b9acd4a5a"
+          ],
+          "validator": "validator.component/1.0"
+        }
+      ],
+      "version": 1,
+      "version_history": [
+        {
+          "change_summary": "initial extraction from experiment evidence",
+          "created_at": "2026-12-19T00:00:00+00:00",
+          "revision_checksum": "751252a6aa55f13fe0c5fe5e476769e5e1d771a0a48497f06c8cf54aad78c988",
+          "status": "VALIDATED",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "applicability": {
+        "algorithm_classes": [
+          "program_synthesis"
+        ],
+        "features": {},
+        "tags": [],
+        "task_families": [
+          "list_transform"
+        ]
+      },
+      "change_summary": "initial extraction from experiment evidence",
+      "composition": null,
+      "created_at": "2026-12-19T00:00:00+00:00",
+      "dependencies": [],
+      "description": "Prioritize list_transform programs by feature frequencies observed among dev successes.",
+      "evidence_refs": [
+        "dev:grammar-sweep:list_transform"
+      ],
+      "expected_benefits": [
+        "Find satisfying programs in fewer evaluations on the frozen grammar."
+      ],
+      "failure_conditions": [
+        {
+          "field": "task_family",
+          "op": "ne",
+          "value": "list_transform"
+        }
+      ],
+      "generation": {
+        "confounded": false,
+        "generated_at": "2026-12-19T00:00:00+00:00",
+        "generation_evidence_refs": [
+          "dev:grammar-sweep:list_transform"
+        ],
+        "generator": "extractor/1.0",
+        "observed_vs_inferred_separated": true,
+        "source_experiment_id": "EXP-AKS-DEV-SWEEP-LIST_TRANSFORM"
+      },
+      "implementation": {
+        "derived_from": "frequency_of_observed_successful_programs",
+        "family": "list_transform",
+        "kind": "feature_priority",
+        "weights": {
+          "agg=count_pos": 4,
+          "agg=max": 5,
+          "agg=min": 4,
+          "agg=sum": 8,
+          "agg=sum_absdiff": 3,
+          "k=-1": 5,
+          "k=-3": 5,
+          "k=0": 11,
+          "k=2": 2,
+          "k=3": 1,
+          "map_op=abs": 3,
+          "map_op=add": 4,
+          "map_op=identity": 3,
+          "map_op=mul": 11,
+          "map_op=square": 3
+        }
+      },
+      "inferred_explanations": [
+        "Programs sharing features with dev successes may be more likely to solve nearby tasks; this is an inference, not an isolated causal claim.",
+        "Technique effectiveness is inferred from the structured experiment observation; independent validation is required before deployment.",
+        "Feature priority weights were inferred by counting features in observed successful programs; this is associative evidence, not proof of causation."
+      ],
+      "instructions": [
+        "Order list_transform candidates by learned feature weights (descending), then lower cost and canonical key.",
+        "Use only as a search ordering; every candidate still consumes one eval-budget unit."
+      ],
+      "lifecycle_history": [
+        {
+          "actor": "validator.component/1.0",
+          "event_seq": 10,
+          "evidence_refs": [
+            "validation:skill-list-feature-priority:v1:budget=20",
+            "validation:tsk246_9f2b37ab267e86bd",
+            "validation:tsk246_88946c2b53982fb1",
+            "validation:tsk246_8539ea5531ebd1d0",
+            "validation:tsk246_d80fc66c10b0c627",
+            "validation:tsk246_462a69ea37d33f15",
+            "validation:tsk246_680e5023edc2f7d8",
+            "validation:tsk246_7efc9b778c568ab8",
+            "validation:tsk246_4abc5d578baf5f5c",
+            "validation:tsk246_384534c09737ee15",
+            "validation:tsk246_4d09ae5de215aff5",
+            "validation:tsk246_35ab9b588db8056b",
+            "validation:tsk246_d7e5633497731619",
+            "validation:tsk246_bddef7cc4dd00a17",
+            "validation:tsk246_f11151c6786ce413",
+            "validation:tsk246_87193ba0400c8aa7",
+            "validation:tsk246_34013976d41679f2",
+            "validation:tsk246_ccdee88e6740fc1c",
+            "validation:tsk246_d1284d126d4b938f",
+            "validation:tsk246_93b72b369ddf5f0c",
+            "validation:tsk246_c93bb6ccb23ddf3d",
+            "validation:tsk246_e51ef09850c348ef",
+            "validation:tsk246_db14de9348ee17e2",
+            "validation:tsk246_44d4e9c0563b3a4a",
+            "validation:tsk246_468f61a1d93da0e0"
+          ],
+          "from": "PROPOSED",
+          "reason": "independent validation started",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATING"
+        },
+        {
+          "actor": "validator.component/1.0",
+          "event_seq": 12,
+          "evidence_refs": [
+            "validation:skill-list-feature-priority:v1:budget=20",
+            "validation:tsk246_34013976d41679f2",
+            "validation:tsk246_35ab9b588db8056b",
+            "validation:tsk246_384534c09737ee15",
+            "validation:tsk246_44d4e9c0563b3a4a",
+            "validation:tsk246_462a69ea37d33f15",
+            "validation:tsk246_468f61a1d93da0e0",
+            "validation:tsk246_4abc5d578baf5f5c",
+            "validation:tsk246_4d09ae5de215aff5",
+            "validation:tsk246_680e5023edc2f7d8",
+            "validation:tsk246_7efc9b778c568ab8",
+            "validation:tsk246_8539ea5531ebd1d0",
+            "validation:tsk246_87193ba0400c8aa7",
+            "validation:tsk246_88946c2b53982fb1",
+            "validation:tsk246_93b72b369ddf5f0c",
+            "validation:tsk246_9f2b37ab267e86bd",
+            "validation:tsk246_bddef7cc4dd00a17",
+            "validation:tsk246_c93bb6ccb23ddf3d",
+            "validation:tsk246_ccdee88e6740fc1c",
+            "validation:tsk246_d1284d126d4b938f",
+            "validation:tsk246_d7e5633497731619",
+            "validation:tsk246_d80fc66c10b0c627",
+            "validation:tsk246_db14de9348ee17e2",
+            "validation:tsk246_e51ef09850c348ef",
+            "validation:tsk246_f11151c6786ce413"
+          ],
+          "from": "VALIDATING",
+          "reason": "independent validation passed",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATED"
+        }
+      ],
+      "limitations": [
+        "Feature-frequency association can overfit the dev subset; validate independently."
+      ],
+      "name": "list-transform-feature-priority",
+      "negative_knowledge": null,
+      "observed_outcomes": [
+        {
+          "baseline_evals_used": 383,
+          "baseline_tasks_solved": 10,
+          "successful_programs": [
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": -1,
+              "map_op": "add"
+            },
+            {
+              "agg": "max",
+              "family": "list_transform",
+              "k": -3,
+              "map_op": "mul"
+            },
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": 2,
+              "map_op": "add"
+            },
+            {
+              "agg": "min",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "abs"
+            },
+            {
+              "agg": "count_pos",
+              "family": "list_transform",
+              "k": -3,
+              "map_op": "mul"
+            },
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "mul"
+            },
+            {
+              "agg": "max",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "square"
+            },
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "square"
+            },
+            {
+              "agg": "sum_absdiff",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "identity"
+            },
+            {
+              "agg": "max",
+              "family": "list_transform",
+              "k": 2,
+              "map_op": "mul"
+            },
+            {
+              "agg": "sum_absdiff",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "identity"
+            },
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": -1,
+              "map_op": "mul"
+            },
+            {
+              "agg": "count_pos",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "abs"
+            },
+            {
+              "agg": "min",
+              "family": "list_transform",
+              "k": -3,
+              "map_op": "add"
+            },
+            {
+              "agg": "max",
+              "family": "list_transform",
+              "k": -1,
+              "map_op": "add"
+            },
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "mul"
+            },
+            {
+              "agg": "min",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "square"
+            },
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "abs"
+            },
+            {
+              "agg": "sum_absdiff",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "identity"
+            },
+            {
+              "agg": "count_pos",
+              "family": "list_transform",
+              "k": -3,
+              "map_op": "mul"
+            },
+            {
+              "agg": "min",
+              "family": "list_transform",
+              "k": -1,
+              "map_op": "mul"
+            },
+            {
+              "agg": "max",
+              "family": "list_transform",
+              "k": -1,
+              "map_op": "mul"
+            },
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": 3,
+              "map_op": "mul"
+            },
+            {
+              "agg": "count_pos",
+              "family": "list_transform",
+              "k": -3,
+              "map_op": "mul"
+            }
+          ],
+          "tasks_attempted": 24
+        }
+      ],
+      "preconditions": [],
+      "revision_checksum": "8c3a8319d72941471b23e8bdf8efb5dc5a94ddae3a1558a3462bb1a7b94c98ef",
+      "schema_version": "adaptive-skill/1.0",
+      "skill_id": "skill-list-feature-priority",
+      "skill_kind": "technique",
+      "source_experiment_ids": [
+        "EXP-AKS-DEV-SWEEP-LIST_TRANSFORM"
+      ],
+      "source_protocol_ids": [
+        "adaptive-skills-v1"
+      ],
+      "status": "VALIDATED",
+      "updated_at": "2026-12-19T00:00:00+00:00",
+      "validation_history": [
+        {
+          "evidence_refs": [
+            "validation:skill-list-feature-priority:v1:budget=20",
+            "validation:tsk246_34013976d41679f2",
+            "validation:tsk246_35ab9b588db8056b",
+            "validation:tsk246_384534c09737ee15",
+            "validation:tsk246_44d4e9c0563b3a4a",
+            "validation:tsk246_462a69ea37d33f15",
+            "validation:tsk246_468f61a1d93da0e0",
+            "validation:tsk246_4abc5d578baf5f5c",
+            "validation:tsk246_4d09ae5de215aff5",
+            "validation:tsk246_680e5023edc2f7d8",
+            "validation:tsk246_7efc9b778c568ab8",
+            "validation:tsk246_8539ea5531ebd1d0",
+            "validation:tsk246_87193ba0400c8aa7",
+            "validation:tsk246_88946c2b53982fb1",
+            "validation:tsk246_93b72b369ddf5f0c",
+            "validation:tsk246_9f2b37ab267e86bd",
+            "validation:tsk246_bddef7cc4dd00a17",
+            "validation:tsk246_c93bb6ccb23ddf3d",
+            "validation:tsk246_ccdee88e6740fc1c",
+            "validation:tsk246_d1284d126d4b938f",
+            "validation:tsk246_d7e5633497731619",
+            "validation:tsk246_d80fc66c10b0c627",
+            "validation:tsk246_db14de9348ee17e2",
+            "validation:tsk246_e51ef09850c348ef",
+            "validation:tsk246_f11151c6786ce413"
+          ],
+          "independent": true,
+          "metrics": {
+            "baseline_evals_used": 426,
+            "baseline_solved": 4,
+            "baseline_solved_per_100_evals": 0.9389671361502347,
+            "budget_per_task": 20,
+            "evals_saved": 0,
+            "guards_applied": 0,
+            "prevented_attempts": 0,
+            "regression_tasks": [
+              "tsk246_87193ba0400c8aa7"
+            ],
+            "skill_evals_used": 426,
+            "skill_ops": 0,
+            "skill_solved": 8,
+            "skill_solved_per_100_evals": 1.8779342723004695,
+            "solved_delta": 4,
+            "tasks_total": 24,
+            "verification_success_rate": 1.0
+          },
+          "notes": "Independent validation on 24 validation tasks at budget 20/task; baseline=4/24 skill=8/24.",
+          "stage": "validation",
+          "status": "VALIDATED",
+          "tests": [
+            {
+              "detail": "n=24",
+              "name": "validation_tasks_present",
+              "passed": true
+            },
+            {
+              "detail": "label=validation; fresh validation seeds; disjoint from generation tasks",
+              "name": "disjoint_validation_split",
+              "passed": true
+            },
+            {
+              "baseline": 4,
+              "candidate": 8,
+              "name": "no_regression",
+              "passed": true
+            },
+            {
+              "evals_saved": 0,
+              "material_cost_threshold_fraction": 0.1,
+              "name": "improvement_or_material_cost_reduction",
+              "passed": true,
+              "solved_delta": 4
+            },
+            {
+              "max_evals": 480,
+              "name": "budget_respected",
+              "passed": true,
+              "skill_evals_used": 426
+            }
+          ],
+          "validated_at": "2026-12-19T00:00:00+00:00",
+          "validation_id": "val_9458e05eee6c2b0c",
+          "validation_tasks": [
+            "tsk246_9f2b37ab267e86bd",
+            "tsk246_88946c2b53982fb1",
+            "tsk246_8539ea5531ebd1d0",
+            "tsk246_d80fc66c10b0c627",
+            "tsk246_462a69ea37d33f15",
+            "tsk246_680e5023edc2f7d8",
+            "tsk246_7efc9b778c568ab8",
+            "tsk246_4abc5d578baf5f5c",
+            "tsk246_384534c09737ee15",
+            "tsk246_4d09ae5de215aff5",
+            "tsk246_35ab9b588db8056b",
+            "tsk246_d7e5633497731619",
+            "tsk246_bddef7cc4dd00a17",
+            "tsk246_f11151c6786ce413",
+            "tsk246_87193ba0400c8aa7",
+            "tsk246_34013976d41679f2",
+            "tsk246_ccdee88e6740fc1c",
+            "tsk246_d1284d126d4b938f",
+            "tsk246_93b72b369ddf5f0c",
+            "tsk246_c93bb6ccb23ddf3d",
+            "tsk246_e51ef09850c348ef",
+            "tsk246_db14de9348ee17e2",
+            "tsk246_44d4e9c0563b3a4a",
+            "tsk246_468f61a1d93da0e0"
+          ],
+          "validator": "validator.component/1.0"
+        }
+      ],
+      "version": 1,
+      "version_history": [
+        {
+          "change_summary": "initial extraction from experiment evidence",
+          "created_at": "2026-12-19T00:00:00+00:00",
+          "revision_checksum": "8c3a8319d72941471b23e8bdf8efb5dc5a94ddae3a1558a3462bb1a7b94c98ef",
+          "status": "VALIDATED",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "applicability": {
+        "algorithm_classes": [
+          "program_synthesis"
+        ],
+        "features": {},
+        "tags": [],
+        "task_families": []
+      },
+      "change_summary": "initial extraction from experiment evidence",
+      "composition": null,
+      "created_at": "2026-12-19T00:00:00+00:00",
+      "dependencies": [],
+      "description": "Record that reusing a program solved on another task rarely solves a new task.",
+      "evidence_refs": [
+        "dev:failure-probe:all_families:fixed_program_reuse"
+      ],
+      "expected_benefits": [
+        "Prevent repeating a failed shortcut across task families."
+      ],
+      "failure_conditions": [],
+      "generation": {
+        "confounded": false,
+        "generated_at": "2026-12-19T00:00:00+00:00",
+        "generation_evidence_refs": [
+          "dev:failure-probe:all_families:fixed_program_reuse"
+        ],
+        "generator": "extractor/1.0",
+        "observed_vs_inferred_separated": true,
+        "source_experiment_id": "EXP-AKS-DEV-NEG-REUSE"
+      },
+      "implementation": {
+        "family": "*",
+        "forbidden_technique": "reuse_previous_program",
+        "kind": "negative_guard"
+      },
+      "inferred_explanations": [
+        "Fixed-program reuse is likely ineffective for unrelated generated tasks.",
+        "Technique effectiveness is inferred from the structured experiment observation; independent validation is required before deployment.",
+        "Negative knowledge is a proposed interpretation of observed failures and is not validated until an independent replication/probe passes."
+      ],
+      "instructions": [
+        "Do not reuse another task's program as a shortcut; search from the current task's examples."
+      ],
+      "lifecycle_history": [
+        {
+          "actor": "validator.component/1.0",
+          "event_seq": 22,
+          "evidence_refs": [
+            "validation:skill-negative-avoid-fixed-program-reuse:v1:negative-probe=reuse_previous_program",
+            "validation:tsk246_9f2b37ab267e86bd:negative-probe",
+            "validation:tsk246_88946c2b53982fb1:negative-probe",
+            "validation:tsk246_8539ea5531ebd1d0:negative-probe",
+            "validation:tsk246_d80fc66c10b0c627:negative-probe",
+            "validation:tsk246_462a69ea37d33f15:negative-probe",
+            "validation:tsk246_680e5023edc2f7d8:negative-probe",
+            "validation:tsk246_7efc9b778c568ab8:negative-probe",
+            "validation:tsk246_4abc5d578baf5f5c:negative-probe",
+            "validation:tsk246_384534c09737ee15:negative-probe",
+            "validation:tsk246_4d09ae5de215aff5:negative-probe",
+            "validation:tsk246_35ab9b588db8056b:negative-probe",
+            "validation:tsk246_d7e5633497731619:negative-probe",
+            "validation:tsk246_bddef7cc4dd00a17:negative-probe",
+            "validation:tsk246_f11151c6786ce413:negative-probe",
+            "validation:tsk246_87193ba0400c8aa7:negative-probe",
+            "validation:tsk246_34013976d41679f2:negative-probe",
+            "validation:tsk246_ccdee88e6740fc1c:negative-probe",
+            "validation:tsk246_d1284d126d4b938f:negative-probe",
+            "validation:tsk246_93b72b369ddf5f0c:negative-probe",
+            "validation:tsk246_c93bb6ccb23ddf3d:negative-probe",
+            "validation:tsk246_e51ef09850c348ef:negative-probe",
+            "validation:tsk246_db14de9348ee17e2:negative-probe",
+            "validation:tsk246_44d4e9c0563b3a4a:negative-probe",
+            "validation:tsk246_468f61a1d93da0e0:negative-probe"
+          ],
+          "from": "PROPOSED",
+          "reason": "independent validation started",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATING"
+        },
+        {
+          "actor": "validator.component/1.0",
+          "event_seq": 24,
+          "evidence_refs": [
+            "validation:skill-negative-avoid-fixed-program-reuse:v1:negative-probe=reuse_previous_program",
+            "validation:tsk246_34013976d41679f2:negative-probe",
+            "validation:tsk246_35ab9b588db8056b:negative-probe",
+            "validation:tsk246_384534c09737ee15:negative-probe",
+            "validation:tsk246_44d4e9c0563b3a4a:negative-probe",
+            "validation:tsk246_462a69ea37d33f15:negative-probe",
+            "validation:tsk246_468f61a1d93da0e0:negative-probe",
+            "validation:tsk246_4abc5d578baf5f5c:negative-probe",
+            "validation:tsk246_4d09ae5de215aff5:negative-probe",
+            "validation:tsk246_680e5023edc2f7d8:negative-probe",
+            "validation:tsk246_7efc9b778c568ab8:negative-probe",
+            "validation:tsk246_8539ea5531ebd1d0:negative-probe",
+            "validation:tsk246_87193ba0400c8aa7:negative-probe",
+            "validation:tsk246_88946c2b53982fb1:negative-probe",
+            "validation:tsk246_93b72b369ddf5f0c:negative-probe",
+            "validation:tsk246_9f2b37ab267e86bd:negative-probe",
+            "validation:tsk246_bddef7cc4dd00a17:negative-probe",
+            "validation:tsk246_c93bb6ccb23ddf3d:negative-probe",
+            "validation:tsk246_ccdee88e6740fc1c:negative-probe",
+            "validation:tsk246_d1284d126d4b938f:negative-probe",
+            "validation:tsk246_d7e5633497731619:negative-probe",
+            "validation:tsk246_d80fc66c10b0c627:negative-probe",
+            "validation:tsk246_db14de9348ee17e2:negative-probe",
+            "validation:tsk246_e51ef09850c348ef:negative-probe",
+            "validation:tsk246_f11151c6786ce413:negative-probe"
+          ],
+          "from": "VALIDATING",
+          "reason": "independent validation failed",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "REJECTED"
+        }
+      ],
+      "limitations": [
+        "Probe reuses one solved program per family; inter-task transfer may still exist for related tasks."
+      ],
+      "name": "negative-avoid-fixed-program-reuse",
+      "negative_knowledge": {
+        "conditions": [
+          {
+            "field": "task_family",
+            "op": "in",
+            "value": [
+              "arith_compose",
+              "list_transform",
+              "token_rewrite"
+            ]
+          }
+        ],
+        "evidence_refs": [
+          "dev:failure-probe:all_families:fixed_program_reuse"
+        ],
+        "observations": [
+          {
+            "observed_failure_rate": 0.9583333333333334,
+            "per_family": [
+              {
+                "evals": 24,
+                "reused_program": "a=-3|b=-8|c=3|family=arith_compose|m=7|op=affine_mod_offset",
+                "solved": 1,
+                "task_family": "arith_compose",
+                "tasks_attempted": 24
+              },
+              {
+                "evals": 24,
+                "reused_program": "agg=sum|family=list_transform|k=-1|map_op=add",
+                "solved": 1,
+                "task_family": "list_transform",
+                "tasks_attempted": 24
+              },
+              {
+                "evals": 24,
+                "reused_program": "family=token_rewrite|k=1|replace_to=x|step1=strip_digits|step2=drop_first",
+                "solved": 1,
+                "task_family": "token_rewrite",
+                "tasks_attempted": 24
+              }
+            ],
+            "tasks_attempted": 72,
+            "tasks_solved": 3
+          }
+        ],
+        "recommendation": "Avoid reusing a fixed solved program across tasks without re-validation."
+      },
+      "observed_outcomes": [
+        {
+          "observed_failure_rate": 0.9583333333333334,
+          "per_family": [
+            {
+              "evals": 24,
+              "reused_program": "a=-3|b=-8|c=3|family=arith_compose|m=7|op=affine_mod_offset",
+              "solved": 1,
+              "task_family": "arith_compose",
+              "tasks_attempted": 24
+            },
+            {
+              "evals": 24,
+              "reused_program": "agg=sum|family=list_transform|k=-1|map_op=add",
+              "solved": 1,
+              "task_family": "list_transform",
+              "tasks_attempted": 24
+            },
+            {
+              "evals": 24,
+              "reused_program": "family=token_rewrite|k=1|replace_to=x|step1=strip_digits|step2=drop_first",
+              "solved": 1,
+              "task_family": "token_rewrite",
+              "tasks_attempted": 24
+            }
+          ],
+          "tasks_attempted": 72,
+          "tasks_solved": 3
+        }
+      ],
+      "preconditions": [],
+      "revision_checksum": "afc525920f21d991013f0644ebe5e50c7cd19478c32ed58a49e5936e14829b1a",
+      "schema_version": "adaptive-skill/1.0",
+      "skill_id": "skill-negative-avoid-fixed-program-reuse",
+      "skill_kind": "negative_knowledge",
+      "source_experiment_ids": [
+        "EXP-AKS-DEV-NEG-REUSE"
+      ],
+      "source_protocol_ids": [
+        "adaptive-skills-v1"
+      ],
+      "status": "REJECTED",
+      "updated_at": "2026-12-19T00:00:00+00:00",
+      "validation_history": [
+        {
+          "evidence_refs": [
+            "validation:skill-negative-avoid-fixed-program-reuse:v1:negative-probe=reuse_previous_program",
+            "validation:tsk246_34013976d41679f2:negative-probe",
+            "validation:tsk246_35ab9b588db8056b:negative-probe",
+            "validation:tsk246_384534c09737ee15:negative-probe",
+            "validation:tsk246_44d4e9c0563b3a4a:negative-probe",
+            "validation:tsk246_462a69ea37d33f15:negative-probe",
+            "validation:tsk246_468f61a1d93da0e0:negative-probe",
+            "validation:tsk246_4abc5d578baf5f5c:negative-probe",
+            "validation:tsk246_4d09ae5de215aff5:negative-probe",
+            "validation:tsk246_680e5023edc2f7d8:negative-probe",
+            "validation:tsk246_7efc9b778c568ab8:negative-probe",
+            "validation:tsk246_8539ea5531ebd1d0:negative-probe",
+            "validation:tsk246_87193ba0400c8aa7:negative-probe",
+            "validation:tsk246_88946c2b53982fb1:negative-probe",
+            "validation:tsk246_93b72b369ddf5f0c:negative-probe",
+            "validation:tsk246_9f2b37ab267e86bd:negative-probe",
+            "validation:tsk246_bddef7cc4dd00a17:negative-probe",
+            "validation:tsk246_c93bb6ccb23ddf3d:negative-probe",
+            "validation:tsk246_ccdee88e6740fc1c:negative-probe",
+            "validation:tsk246_d1284d126d4b938f:negative-probe",
+            "validation:tsk246_d7e5633497731619:negative-probe",
+            "validation:tsk246_d80fc66c10b0c627:negative-probe",
+            "validation:tsk246_db14de9348ee17e2:negative-probe",
+            "validation:tsk246_e51ef09850c348ef:negative-probe",
+            "validation:tsk246_f11151c6786ce413:negative-probe"
+          ],
+          "independent": true,
+          "metrics": {
+            "forbidden_technique": "reuse_previous_program",
+            "max_allowed_solved_rate": 0.25,
+            "observed_failure_rate": 0.9166666666666666,
+            "observed_solved": 2,
+            "observed_solved_rate": 0.08333333333333333,
+            "prevented_attempts": 0,
+            "prevention_measured": false,
+            "probe_evals": 24,
+            "probe_ops": 90,
+            "tasks_attempted": 24,
+            "tasks_total": 24
+          },
+          "notes": "Independent negative-knowledge probe (reuse_previous_program) on 24 tasks: observed solved rate=0.083; failure condition reproduced.",
+          "stage": "validation",
+          "status": "REJECTED",
+          "tests": [
+            {
+              "detail": "n=24",
+              "name": "validation_tasks_present",
+              "passed": true
+            },
+            {
+              "detail": "label=validation; fresh validation seeds; disjoint from generation tasks",
+              "name": "disjoint_validation_split",
+              "passed": true
+            },
+            {
+              "max_allowed_solved_rate": 0.25,
+              "name": "failure_condition_reproduced",
+              "observed_solved_rate": 0.08333333333333333,
+              "passed": true
+            },
+            {
+              "family": "list_transform",
+              "guard_family": "*",
+              "name": "guard_applicable",
+              "passed": true
+            },
+            {
+              "detail": "engine guard-only run must abort attempts with zero evals",
+              "guard_probe_evals_used": 426,
+              "measured_prevented_attempts": 0,
+              "name": "prevention_available",
+              "passed": false
+            }
+          ],
+          "validated_at": "2026-12-19T00:00:00+00:00",
+          "validation_id": "val_097b7d2b451f440b",
+          "validation_tasks": [
+            "tsk246_9f2b37ab267e86bd",
+            "tsk246_88946c2b53982fb1",
+            "tsk246_8539ea5531ebd1d0",
+            "tsk246_d80fc66c10b0c627",
+            "tsk246_462a69ea37d33f15",
+            "tsk246_680e5023edc2f7d8",
+            "tsk246_7efc9b778c568ab8",
+            "tsk246_4abc5d578baf5f5c",
+            "tsk246_384534c09737ee15",
+            "tsk246_4d09ae5de215aff5",
+            "tsk246_35ab9b588db8056b",
+            "tsk246_d7e5633497731619",
+            "tsk246_bddef7cc4dd00a17",
+            "tsk246_f11151c6786ce413",
+            "tsk246_87193ba0400c8aa7",
+            "tsk246_34013976d41679f2",
+            "tsk246_ccdee88e6740fc1c",
+            "tsk246_d1284d126d4b938f",
+            "tsk246_93b72b369ddf5f0c",
+            "tsk246_c93bb6ccb23ddf3d",
+            "tsk246_e51ef09850c348ef",
+            "tsk246_db14de9348ee17e2",
+            "tsk246_44d4e9c0563b3a4a",
+            "tsk246_468f61a1d93da0e0"
+          ],
+          "validator": "validator.component/1.0"
+        }
+      ],
+      "version": 1,
+      "version_history": [
+        {
+          "change_summary": "initial extraction from experiment evidence",
+          "created_at": "2026-12-19T00:00:00+00:00",
+          "revision_checksum": "afc525920f21d991013f0644ebe5e50c7cd19478c32ed58a49e5936e14829b1a",
+          "status": "REJECTED",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "applicability": {
+        "algorithm_classes": [
+          "program_synthesis"
+        ],
+        "features": {},
+        "tags": [],
+        "task_families": [
+          "arith_compose"
+        ]
+      },
+      "change_summary": "initial extraction from experiment evidence",
+      "composition": null,
+      "created_at": "2026-12-19T00:00:00+00:00",
+      "dependencies": [],
+      "description": "Record that naive enumeration of arith_compose wastes the budget and rarely solves tasks.",
+      "evidence_refs": [
+        "dev:failure-probe:arith_compose:naive_enumeration"
+      ],
+      "expected_benefits": [
+        "Prevent repeating an observed low-yield strategy."
+      ],
+      "failure_conditions": [],
+      "generation": {
+        "confounded": false,
+        "generated_at": "2026-12-19T00:00:00+00:00",
+        "generation_evidence_refs": [
+          "dev:failure-probe:arith_compose:naive_enumeration"
+        ],
+        "generator": "extractor/1.0",
+        "observed_vs_inferred_separated": true,
+        "source_experiment_id": "EXP-AKS-DEV-NEG-ARITH"
+      },
+      "implementation": {
+        "family": "arith_compose",
+        "forbidden_technique": "naive_enumeration",
+        "kind": "negative_guard"
+      },
+      "inferred_explanations": [
+        "Naive enumeration is unlikely to succeed under comparable budgets; treat as proposed negative knowledge until validated.",
+        "Technique effectiveness is inferred from the structured experiment observation; independent validation is required before deployment.",
+        "Negative knowledge is a proposed interpretation of observed failures and is not validated until an independent replication/probe passes."
+      ],
+      "instructions": [
+        "Do not rely on naive enumeration alone for arith_compose; use a targeted procedure or explicit guard."
+      ],
+      "lifecycle_history": [
+        {
+          "actor": "validator.component/1.0",
+          "event_seq": 19,
+          "evidence_refs": [
+            "validation:skill-negative-avoid-naive-arith-bruteforce:v1:negative-probe=naive_enumeration",
+            "validation:tsk246_d86d382784ef1166:negative-probe",
+            "validation:tsk246_841fa591fd30a6b8:negative-probe",
+            "validation:tsk246_47611a354b40615b:negative-probe",
+            "validation:tsk246_81ba15793e8358d4:negative-probe",
+            "validation:tsk246_e9bd598dd4095472:negative-probe",
+            "validation:tsk246_fd410833fd0bb444:negative-probe",
+            "validation:tsk246_c2202bea00507a71:negative-probe",
+            "validation:tsk246_8751b5f30066d044:negative-probe",
+            "validation:tsk246_5d82677844ee9157:negative-probe",
+            "validation:tsk246_56c7eeee0f4b1d3d:negative-probe",
+            "validation:tsk246_f154d6c55a621cda:negative-probe",
+            "validation:tsk246_a070f05b6babc8ca:negative-probe",
+            "validation:tsk246_040bec4e6e2b05a7:negative-probe",
+            "validation:tsk246_2f3deb01d7917e48:negative-probe",
+            "validation:tsk246_16d9829bcce0ca32:negative-probe",
+            "validation:tsk246_c5e3036f0a3b0481:negative-probe",
+            "validation:tsk246_f1d0d51b7d266058:negative-probe",
+            "validation:tsk246_252301635dc0a14a:negative-probe",
+            "validation:tsk246_9202dea1e4092259:negative-probe",
+            "validation:tsk246_39b4c6180174b8de:negative-probe",
+            "validation:tsk246_7968d6786845becb:negative-probe",
+            "validation:tsk246_d6cb39f1b6df0d78:negative-probe",
+            "validation:tsk246_8a99dfa42e2204a4:negative-probe",
+            "validation:tsk246_927b7c1b9acd4a5a:negative-probe"
+          ],
+          "from": "PROPOSED",
+          "reason": "independent validation started",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATING"
+        },
+        {
+          "actor": "validator.component/1.0",
+          "event_seq": 21,
+          "evidence_refs": [
+            "validation:skill-negative-avoid-naive-arith-bruteforce:v1:negative-probe=naive_enumeration",
+            "validation:tsk246_040bec4e6e2b05a7:negative-probe",
+            "validation:tsk246_16d9829bcce0ca32:negative-probe",
+            "validation:tsk246_252301635dc0a14a:negative-probe",
+            "validation:tsk246_2f3deb01d7917e48:negative-probe",
+            "validation:tsk246_39b4c6180174b8de:negative-probe",
+            "validation:tsk246_47611a354b40615b:negative-probe",
+            "validation:tsk246_56c7eeee0f4b1d3d:negative-probe",
+            "validation:tsk246_5d82677844ee9157:negative-probe",
+            "validation:tsk246_7968d6786845becb:negative-probe",
+            "validation:tsk246_81ba15793e8358d4:negative-probe",
+            "validation:tsk246_841fa591fd30a6b8:negative-probe",
+            "validation:tsk246_8751b5f30066d044:negative-probe",
+            "validation:tsk246_8a99dfa42e2204a4:negative-probe",
+            "validation:tsk246_9202dea1e4092259:negative-probe",
+            "validation:tsk246_927b7c1b9acd4a5a:negative-probe",
+            "validation:tsk246_a070f05b6babc8ca:negative-probe",
+            "validation:tsk246_c2202bea00507a71:negative-probe",
+            "validation:tsk246_c5e3036f0a3b0481:negative-probe",
+            "validation:tsk246_d6cb39f1b6df0d78:negative-probe",
+            "validation:tsk246_d86d382784ef1166:negative-probe",
+            "validation:tsk246_e9bd598dd4095472:negative-probe",
+            "validation:tsk246_f154d6c55a621cda:negative-probe",
+            "validation:tsk246_f1d0d51b7d266058:negative-probe",
+            "validation:tsk246_fd410833fd0bb444:negative-probe"
+          ],
+          "from": "VALIDATING",
+          "reason": "independent validation passed",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATED"
+        }
+      ],
+      "limitations": [
+        "Failure evidence is specific to the frozen grammar and small budget."
+      ],
+      "name": "negative-avoid-naive-arith-bruteforce",
+      "negative_knowledge": {
+        "conditions": [
+          {
+            "field": "task_family",
+            "op": "eq",
+            "value": "arith_compose"
+          }
+        ],
+        "evidence_refs": [
+          "dev:failure-probe:arith_compose:naive_enumeration"
+        ],
+        "observations": [
+          {
+            "budget_per_task": 20,
+            "evals_used": 468,
+            "observed_failure_rate": 0.9583333333333334,
+            "tasks_attempted": 24,
+            "tasks_solved": 1
+          }
+        ],
+        "recommendation": "Avoid naive enumeration of arith_compose programs as the primary strategy within a small budget."
+      },
+      "observed_outcomes": [
+        {
+          "budget_per_task": 20,
+          "evals_used": 468,
+          "observed_failure_rate": 0.9583333333333334,
+          "tasks_attempted": 24,
+          "tasks_solved": 1
+        }
+      ],
+      "preconditions": [],
+      "revision_checksum": "276e811b2348dec4a393c6ba9cd4f3e4102129b84d45376bffb65eaa19c48600",
+      "schema_version": "adaptive-skill/1.0",
+      "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+      "skill_kind": "negative_knowledge",
+      "source_experiment_ids": [
+        "EXP-AKS-DEV-NEG-ARITH"
+      ],
+      "source_protocol_ids": [
+        "adaptive-skills-v1"
+      ],
+      "status": "VALIDATED",
+      "updated_at": "2026-12-19T00:00:00+00:00",
+      "validation_history": [
+        {
+          "evidence_refs": [
+            "validation:skill-negative-avoid-naive-arith-bruteforce:v1:negative-probe=naive_enumeration",
+            "validation:tsk246_040bec4e6e2b05a7:negative-probe",
+            "validation:tsk246_16d9829bcce0ca32:negative-probe",
+            "validation:tsk246_252301635dc0a14a:negative-probe",
+            "validation:tsk246_2f3deb01d7917e48:negative-probe",
+            "validation:tsk246_39b4c6180174b8de:negative-probe",
+            "validation:tsk246_47611a354b40615b:negative-probe",
+            "validation:tsk246_56c7eeee0f4b1d3d:negative-probe",
+            "validation:tsk246_5d82677844ee9157:negative-probe",
+            "validation:tsk246_7968d6786845becb:negative-probe",
+            "validation:tsk246_81ba15793e8358d4:negative-probe",
+            "validation:tsk246_841fa591fd30a6b8:negative-probe",
+            "validation:tsk246_8751b5f30066d044:negative-probe",
+            "validation:tsk246_8a99dfa42e2204a4:negative-probe",
+            "validation:tsk246_9202dea1e4092259:negative-probe",
+            "validation:tsk246_927b7c1b9acd4a5a:negative-probe",
+            "validation:tsk246_a070f05b6babc8ca:negative-probe",
+            "validation:tsk246_c2202bea00507a71:negative-probe",
+            "validation:tsk246_c5e3036f0a3b0481:negative-probe",
+            "validation:tsk246_d6cb39f1b6df0d78:negative-probe",
+            "validation:tsk246_d86d382784ef1166:negative-probe",
+            "validation:tsk246_e9bd598dd4095472:negative-probe",
+            "validation:tsk246_f154d6c55a621cda:negative-probe",
+            "validation:tsk246_f1d0d51b7d266058:negative-probe",
+            "validation:tsk246_fd410833fd0bb444:negative-probe"
+          ],
+          "independent": true,
+          "metrics": {
+            "forbidden_technique": "naive_enumeration",
+            "max_allowed_solved_rate": 0.25,
+            "observed_failure_rate": 0.9166666666666666,
+            "observed_solved": 2,
+            "observed_solved_rate": 0.08333333333333333,
+            "prevented_attempts": 24,
+            "prevention_measured": true,
+            "probe_evals": 450,
+            "probe_ops": 0,
+            "tasks_attempted": 24,
+            "tasks_total": 24
+          },
+          "notes": "Independent negative-knowledge probe (naive_enumeration) on 24 tasks: observed solved rate=0.083; failure condition reproduced.",
+          "stage": "validation",
+          "status": "VALIDATED",
+          "tests": [
+            {
+              "detail": "n=24",
+              "name": "validation_tasks_present",
+              "passed": true
+            },
+            {
+              "detail": "label=validation; fresh validation seeds; disjoint from generation tasks",
+              "name": "disjoint_validation_split",
+              "passed": true
+            },
+            {
+              "max_allowed_solved_rate": 0.25,
+              "name": "failure_condition_reproduced",
+              "observed_solved_rate": 0.08333333333333333,
+              "passed": true
+            },
+            {
+              "family": "arith_compose",
+              "guard_family": "arith_compose",
+              "name": "guard_applicable",
+              "passed": true
+            },
+            {
+              "detail": "engine guard-only run must abort attempts with zero evals",
+              "guard_probe_evals_used": 0,
+              "measured_prevented_attempts": 24,
+              "name": "prevention_available",
+              "passed": true
+            }
+          ],
+          "validated_at": "2026-12-19T00:00:00+00:00",
+          "validation_id": "val_02b008fe5cf56e32",
+          "validation_tasks": [
+            "tsk246_d86d382784ef1166",
+            "tsk246_841fa591fd30a6b8",
+            "tsk246_47611a354b40615b",
+            "tsk246_81ba15793e8358d4",
+            "tsk246_e9bd598dd4095472",
+            "tsk246_fd410833fd0bb444",
+            "tsk246_c2202bea00507a71",
+            "tsk246_8751b5f30066d044",
+            "tsk246_5d82677844ee9157",
+            "tsk246_56c7eeee0f4b1d3d",
+            "tsk246_f154d6c55a621cda",
+            "tsk246_a070f05b6babc8ca",
+            "tsk246_040bec4e6e2b05a7",
+            "tsk246_2f3deb01d7917e48",
+            "tsk246_16d9829bcce0ca32",
+            "tsk246_c5e3036f0a3b0481",
+            "tsk246_f1d0d51b7d266058",
+            "tsk246_252301635dc0a14a",
+            "tsk246_9202dea1e4092259",
+            "tsk246_39b4c6180174b8de",
+            "tsk246_7968d6786845becb",
+            "tsk246_d6cb39f1b6df0d78",
+            "tsk246_8a99dfa42e2204a4",
+            "tsk246_927b7c1b9acd4a5a"
+          ],
+          "validator": "validator.component/1.0"
+        }
+      ],
+      "version": 1,
+      "version_history": [
+        {
+          "change_summary": "initial extraction from experiment evidence",
+          "created_at": "2026-12-19T00:00:00+00:00",
+          "revision_checksum": "276e811b2348dec4a393c6ba9cd4f3e4102129b84d45376bffb65eaa19c48600",
+          "status": "VALIDATED",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "applicability": {
+        "algorithm_classes": [
+          "program_synthesis"
+        ],
+        "features": {},
+        "tags": [],
+        "task_families": [
+          "list_transform"
+        ]
+      },
+      "change_summary": "initial extraction from experiment evidence",
+      "composition": null,
+      "created_at": "2026-12-19T00:00:00+00:00",
+      "dependencies": [],
+      "description": "Sum-first ordering used together with another technique (confounded attribution).",
+      "evidence_refs": [
+        "dev:confounded-run:token_rewrite"
+      ],
+      "expected_benefits": [
+        "Hypothesized faster search."
+      ],
+      "failure_conditions": [],
+      "generation": {
+        "confounded": true,
+        "generated_at": "2026-12-19T00:00:00+00:00",
+        "generation_evidence_refs": [
+          "dev:confounded-run:token_rewrite"
+        ],
+        "generator": "extractor/1.0",
+        "observed_vs_inferred_separated": true,
+        "source_experiment_id": "EXP-AKS-DEV-CONFOUNDED-TOKEN"
+      },
+      "implementation": {
+        "family": "list_transform",
+        "kind": "feature_priority",
+        "weights": {
+          "agg=sum": 1.0
+        }
+      },
+      "inferred_explanations": [
+        "Both techniques were active; cannot credit either alone.",
+        "Technique effectiveness is inferred from the structured experiment observation; independent validation is required before deployment.",
+        "No causal attribution to this technique alone is claimed because multiple techniques co-occurred in the same experiment."
+      ],
+      "instructions": [
+        "Try agg=sum programs first."
+      ],
+      "lifecycle_history": [],
+      "limitations": [
+        "Co-occurred with another technique.",
+        "Attribution confounded: 2 techniques were used in experiment EXP-AKS-DEV-CONFOUNDED-TOKEN without isolated attribution."
+      ],
+      "name": "list-confounded-sum-first",
+      "negative_knowledge": null,
+      "observed_outcomes": [
+        {
+          "note": "two techniques applied jointly",
+          "tasks_attempted": 24,
+          "tasks_solved": 18
+        }
+      ],
+      "preconditions": [],
+      "revision_checksum": "b4271f86e94140eaa6133cd1c11ffbc5dbf6dba0335ef7984fa2d0e76814fa63",
+      "schema_version": "adaptive-skill/1.0",
+      "skill_id": "skill-proposed-list-confounded-sum",
+      "skill_kind": "technique",
+      "source_experiment_ids": [
+        "EXP-AKS-DEV-CONFOUNDED-TOKEN"
+      ],
+      "source_protocol_ids": [
+        "adaptive-skills-v1"
+      ],
+      "status": "PROPOSED",
+      "updated_at": "2026-12-19T00:00:00+00:00",
+      "validation_history": [],
+      "version": 1,
+      "version_history": [
+        {
+          "change_summary": "initial extraction from experiment evidence",
+          "created_at": "2026-12-19T00:00:00+00:00",
+          "revision_checksum": "b4271f86e94140eaa6133cd1c11ffbc5dbf6dba0335ef7984fa2d0e76814fa63",
+          "status": "PROPOSED",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "applicability": {
+        "algorithm_classes": [
+          "program_synthesis"
+        ],
+        "features": {},
+        "tags": [],
+        "task_families": [
+          "token_rewrite"
+        ]
+      },
+      "change_summary": "initial extraction from experiment evidence",
+      "composition": null,
+      "created_at": "2026-12-19T00:00:00+00:00",
+      "dependencies": [],
+      "description": "Vowels-first ordering used together with another technique (confounded attribution).",
+      "evidence_refs": [
+        "dev:confounded-run:token_rewrite"
+      ],
+      "expected_benefits": [
+        "Hypothesized faster search."
+      ],
+      "failure_conditions": [],
+      "generation": {
+        "confounded": true,
+        "generated_at": "2026-12-19T00:00:00+00:00",
+        "generation_evidence_refs": [
+          "dev:confounded-run:token_rewrite"
+        ],
+        "generator": "extractor/1.0",
+        "observed_vs_inferred_separated": true,
+        "source_experiment_id": "EXP-AKS-DEV-CONFOUNDED-TOKEN"
+      },
+      "implementation": {
+        "family": "token_rewrite",
+        "kind": "feature_priority",
+        "weights": {
+          "step1=replace_vowels": 1.0
+        }
+      },
+      "inferred_explanations": [
+        "Both techniques were active; cannot credit either alone.",
+        "Technique effectiveness is inferred from the structured experiment observation; independent validation is required before deployment.",
+        "No causal attribution to this technique alone is claimed because multiple techniques co-occurred in the same experiment."
+      ],
+      "instructions": [
+        "Try replace_vowels programs first."
+      ],
+      "lifecycle_history": [],
+      "limitations": [
+        "Co-occurred with another technique.",
+        "Attribution confounded: 2 techniques were used in experiment EXP-AKS-DEV-CONFOUNDED-TOKEN without isolated attribution."
+      ],
+      "name": "token-confounded-vowels-first",
+      "negative_knowledge": null,
+      "observed_outcomes": [
+        {
+          "note": "two techniques applied jointly",
+          "tasks_attempted": 24,
+          "tasks_solved": 18
+        }
+      ],
+      "preconditions": [],
+      "revision_checksum": "6d3ea987c3ac2557100880e77ffb55a07c60fbb262ec7b015f47778950965641",
+      "schema_version": "adaptive-skill/1.0",
+      "skill_id": "skill-proposed-token-confounded-vowels",
+      "skill_kind": "technique",
+      "source_experiment_ids": [
+        "EXP-AKS-DEV-CONFOUNDED-TOKEN"
+      ],
+      "source_protocol_ids": [
+        "adaptive-skills-v1"
+      ],
+      "status": "PROPOSED",
+      "updated_at": "2026-12-19T00:00:00+00:00",
+      "validation_history": [],
+      "version": 1,
+      "version_history": [
+        {
+          "change_summary": "initial extraction from experiment evidence",
+          "created_at": "2026-12-19T00:00:00+00:00",
+          "revision_checksum": "6d3ea987c3ac2557100880e77ffb55a07c60fbb262ec7b015f47778950965641",
+          "status": "PROPOSED",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "applicability": {
+        "algorithm_classes": [
+          "program_synthesis"
+        ],
+        "features": {},
+        "tags": [],
+        "task_families": [
+          "token_rewrite"
+        ]
+      },
+      "change_summary": "initial extraction from experiment evidence",
+      "composition": null,
+      "created_at": "2026-12-19T00:00:00+00:00",
+      "dependencies": [],
+      "description": "An overbroad claim that naive enumeration always fails on token_rewrite (from one early failure).",
+      "evidence_refs": [
+        "dev:single-failure:token_rewrite:naive_enumeration"
+      ],
+      "expected_benefits": [
+        "Avoid wasting budget on naive enumeration."
+      ],
+      "failure_conditions": [],
+      "generation": {
+        "confounded": false,
+        "generated_at": "2026-12-19T00:00:00+00:00",
+        "generation_evidence_refs": [
+          "dev:single-failure:token_rewrite:naive_enumeration"
+        ],
+        "generator": "extractor/1.0",
+        "observed_vs_inferred_separated": true,
+        "source_experiment_id": "EXP-AKS-DEV-NEG-OVERBROAD"
+      },
+      "implementation": {
+        "family": "token_rewrite",
+        "forbidden_technique": "naive_enumeration",
+        "kind": "negative_guard"
+      },
+      "inferred_explanations": [
+        "Overbroad failure generalization proposed from one observation; must be rejected if not replicated.",
+        "Technique effectiveness is inferred from the structured experiment observation; independent validation is required before deployment.",
+        "Negative knowledge is a proposed interpretation of observed failures and is not validated until an independent replication/probe passes."
+      ],
+      "instructions": [
+        "Avoid naive enumeration for token_rewrite."
+      ],
+      "lifecycle_history": [
+        {
+          "actor": "validator.component/1.0",
+          "event_seq": 28,
+          "evidence_refs": [
+            "validation:skill-rejected-negative-token-naive-claim:v1:negative-probe=naive_enumeration",
+            "validation:tsk246_164216e326b18994:negative-probe",
+            "validation:tsk246_e18632c75c57a2d6:negative-probe",
+            "validation:tsk246_9fc5bb56cd21d271:negative-probe",
+            "validation:tsk246_15c3694ca5522f73:negative-probe",
+            "validation:tsk246_dc8ef9402098d0b2:negative-probe",
+            "validation:tsk246_2fef21325f1bdc38:negative-probe",
+            "validation:tsk246_074c989036bc9a63:negative-probe",
+            "validation:tsk246_6931b637ea64ce19:negative-probe",
+            "validation:tsk246_de5666fb6209b347:negative-probe",
+            "validation:tsk246_a4febda0b99e2fd7:negative-probe",
+            "validation:tsk246_93739c4fb33b70bb:negative-probe",
+            "validation:tsk246_467ef83fa07534a7:negative-probe",
+            "validation:tsk246_3f732ffe9f4b3842:negative-probe",
+            "validation:tsk246_5a4ead2d3c8994a4:negative-probe",
+            "validation:tsk246_295cb7d7ece73d17:negative-probe",
+            "validation:tsk246_af8ab40ea47cdb57:negative-probe",
+            "validation:tsk246_61a18e3edfd086f9:negative-probe",
+            "validation:tsk246_af87e3de78389392:negative-probe",
+            "validation:tsk246_07263067b8aed8ec:negative-probe",
+            "validation:tsk246_b85056b559bfd65b:negative-probe",
+            "validation:tsk246_ae37a83b276a9bd0:negative-probe",
+            "validation:tsk246_0ff60b5ee55ff46d:negative-probe",
+            "validation:tsk246_436043640576aaf2:negative-probe",
+            "validation:tsk246_da6e18a41bc235e7:negative-probe"
+          ],
+          "from": "PROPOSED",
+          "reason": "independent validation started",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATING"
+        },
+        {
+          "actor": "validator.component/1.0",
+          "event_seq": 30,
+          "evidence_refs": [
+            "validation:skill-rejected-negative-token-naive-claim:v1:negative-probe=naive_enumeration",
+            "validation:tsk246_07263067b8aed8ec:negative-probe",
+            "validation:tsk246_074c989036bc9a63:negative-probe",
+            "validation:tsk246_0ff60b5ee55ff46d:negative-probe",
+            "validation:tsk246_15c3694ca5522f73:negative-probe",
+            "validation:tsk246_164216e326b18994:negative-probe",
+            "validation:tsk246_295cb7d7ece73d17:negative-probe",
+            "validation:tsk246_2fef21325f1bdc38:negative-probe",
+            "validation:tsk246_3f732ffe9f4b3842:negative-probe",
+            "validation:tsk246_436043640576aaf2:negative-probe",
+            "validation:tsk246_467ef83fa07534a7:negative-probe",
+            "validation:tsk246_5a4ead2d3c8994a4:negative-probe",
+            "validation:tsk246_61a18e3edfd086f9:negative-probe",
+            "validation:tsk246_6931b637ea64ce19:negative-probe",
+            "validation:tsk246_93739c4fb33b70bb:negative-probe",
+            "validation:tsk246_9fc5bb56cd21d271:negative-probe",
+            "validation:tsk246_a4febda0b99e2fd7:negative-probe",
+            "validation:tsk246_ae37a83b276a9bd0:negative-probe",
+            "validation:tsk246_af87e3de78389392:negative-probe",
+            "validation:tsk246_af8ab40ea47cdb57:negative-probe",
+            "validation:tsk246_b85056b559bfd65b:negative-probe",
+            "validation:tsk246_da6e18a41bc235e7:negative-probe",
+            "validation:tsk246_dc8ef9402098d0b2:negative-probe",
+            "validation:tsk246_de5666fb6209b347:negative-probe",
+            "validation:tsk246_e18632c75c57a2d6:negative-probe"
+          ],
+          "from": "VALIDATING",
+          "reason": "independent validation failed",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "REJECTED"
+        }
+      ],
+      "limitations": [
+        "Based on a single early failure; overbroad generalization."
+      ],
+      "name": "negative-token-naive-claim",
+      "negative_knowledge": {
+        "conditions": [
+          {
+            "field": "task_family",
+            "op": "eq",
+            "value": "token_rewrite"
+          }
+        ],
+        "evidence_refs": [
+          "dev:single-failure:token_rewrite:naive_enumeration"
+        ],
+        "observations": [
+          {
+            "note": "single early failure only",
+            "tasks_attempted": 1,
+            "tasks_solved": 0
+          }
+        ],
+        "recommendation": "Avoid naive enumeration on every token_rewrite task."
+      },
+      "observed_outcomes": [
+        {
+          "note": "single early failure only",
+          "tasks_attempted": 1,
+          "tasks_solved": 0
+        }
+      ],
+      "preconditions": [],
+      "revision_checksum": "db4e31a719ddae9acd0f1115fc831b4b8080c2fe735cce302357ec334a22f821",
+      "schema_version": "adaptive-skill/1.0",
+      "skill_id": "skill-rejected-negative-token-naive-claim",
+      "skill_kind": "negative_knowledge",
+      "source_experiment_ids": [
+        "EXP-AKS-DEV-NEG-OVERBROAD"
+      ],
+      "source_protocol_ids": [
+        "adaptive-skills-v1"
+      ],
+      "status": "REJECTED",
+      "updated_at": "2026-12-19T00:00:00+00:00",
+      "validation_history": [
+        {
+          "evidence_refs": [
+            "validation:skill-rejected-negative-token-naive-claim:v1:negative-probe=naive_enumeration",
+            "validation:tsk246_07263067b8aed8ec:negative-probe",
+            "validation:tsk246_074c989036bc9a63:negative-probe",
+            "validation:tsk246_0ff60b5ee55ff46d:negative-probe",
+            "validation:tsk246_15c3694ca5522f73:negative-probe",
+            "validation:tsk246_164216e326b18994:negative-probe",
+            "validation:tsk246_295cb7d7ece73d17:negative-probe",
+            "validation:tsk246_2fef21325f1bdc38:negative-probe",
+            "validation:tsk246_3f732ffe9f4b3842:negative-probe",
+            "validation:tsk246_436043640576aaf2:negative-probe",
+            "validation:tsk246_467ef83fa07534a7:negative-probe",
+            "validation:tsk246_5a4ead2d3c8994a4:negative-probe",
+            "validation:tsk246_61a18e3edfd086f9:negative-probe",
+            "validation:tsk246_6931b637ea64ce19:negative-probe",
+            "validation:tsk246_93739c4fb33b70bb:negative-probe",
+            "validation:tsk246_9fc5bb56cd21d271:negative-probe",
+            "validation:tsk246_a4febda0b99e2fd7:negative-probe",
+            "validation:tsk246_ae37a83b276a9bd0:negative-probe",
+            "validation:tsk246_af87e3de78389392:negative-probe",
+            "validation:tsk246_af8ab40ea47cdb57:negative-probe",
+            "validation:tsk246_b85056b559bfd65b:negative-probe",
+            "validation:tsk246_da6e18a41bc235e7:negative-probe",
+            "validation:tsk246_dc8ef9402098d0b2:negative-probe",
+            "validation:tsk246_de5666fb6209b347:negative-probe",
+            "validation:tsk246_e18632c75c57a2d6:negative-probe"
+          ],
+          "independent": true,
+          "metrics": {
+            "forbidden_technique": "naive_enumeration",
+            "max_allowed_solved_rate": 0.25,
+            "observed_failure_rate": 0.625,
+            "observed_solved": 9,
+            "observed_solved_rate": 0.375,
+            "prevented_attempts": 24,
+            "prevention_measured": true,
+            "probe_evals": 382,
+            "probe_ops": 0,
+            "tasks_attempted": 24,
+            "tasks_total": 24
+          },
+          "notes": "Independent negative-knowledge probe (naive_enumeration) on 24 tasks: observed solved rate=0.375; failure condition not reproduced.",
+          "stage": "validation",
+          "status": "REJECTED",
+          "tests": [
+            {
+              "detail": "n=24",
+              "name": "validation_tasks_present",
+              "passed": true
+            },
+            {
+              "detail": "label=validation; fresh validation seeds; disjoint from generation tasks",
+              "name": "disjoint_validation_split",
+              "passed": true
+            },
+            {
+              "max_allowed_solved_rate": 0.25,
+              "name": "failure_condition_reproduced",
+              "observed_solved_rate": 0.375,
+              "passed": false
+            },
+            {
+              "family": "token_rewrite",
+              "guard_family": "token_rewrite",
+              "name": "guard_applicable",
+              "passed": true
+            },
+            {
+              "detail": "engine guard-only run must abort attempts with zero evals",
+              "guard_probe_evals_used": 0,
+              "measured_prevented_attempts": 24,
+              "name": "prevention_available",
+              "passed": true
+            }
+          ],
+          "validated_at": "2026-12-19T00:00:00+00:00",
+          "validation_id": "val_bf632fa66c6830d9",
+          "validation_tasks": [
+            "tsk246_164216e326b18994",
+            "tsk246_e18632c75c57a2d6",
+            "tsk246_9fc5bb56cd21d271",
+            "tsk246_15c3694ca5522f73",
+            "tsk246_dc8ef9402098d0b2",
+            "tsk246_2fef21325f1bdc38",
+            "tsk246_074c989036bc9a63",
+            "tsk246_6931b637ea64ce19",
+            "tsk246_de5666fb6209b347",
+            "tsk246_a4febda0b99e2fd7",
+            "tsk246_93739c4fb33b70bb",
+            "tsk246_467ef83fa07534a7",
+            "tsk246_3f732ffe9f4b3842",
+            "tsk246_5a4ead2d3c8994a4",
+            "tsk246_295cb7d7ece73d17",
+            "tsk246_af8ab40ea47cdb57",
+            "tsk246_61a18e3edfd086f9",
+            "tsk246_af87e3de78389392",
+            "tsk246_07263067b8aed8ec",
+            "tsk246_b85056b559bfd65b",
+            "tsk246_ae37a83b276a9bd0",
+            "tsk246_0ff60b5ee55ff46d",
+            "tsk246_436043640576aaf2",
+            "tsk246_da6e18a41bc235e7"
+          ],
+          "validator": "validator.component/1.0"
+        }
+      ],
+      "version": 1,
+      "version_history": [
+        {
+          "change_summary": "initial extraction from experiment evidence",
+          "created_at": "2026-12-19T00:00:00+00:00",
+          "revision_checksum": "db4e31a719ddae9acd0f1115fc831b4b8080c2fe735cce302357ec334a22f821",
+          "status": "REJECTED",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "applicability": {
+        "algorithm_classes": [
+          "program_synthesis"
+        ],
+        "features": {},
+        "tags": [],
+        "task_families": [
+          "token_rewrite"
+        ]
+      },
+      "change_summary": "initial extraction from experiment evidence",
+      "composition": null,
+      "created_at": "2026-12-19T00:00:00+00:00",
+      "dependencies": [],
+      "description": "Prioritize step1=strip_digits programs first for token_rewrite.",
+      "evidence_refs": [
+        "dev:pilot:token_rewrite:strip_digits_first"
+      ],
+      "expected_benefits": [
+        "Faster solve for digit-stripping tasks."
+      ],
+      "failure_conditions": [],
+      "generation": {
+        "confounded": false,
+        "generated_at": "2026-12-19T00:00:00+00:00",
+        "generation_evidence_refs": [
+          "dev:pilot:token_rewrite:strip_digits_first"
+        ],
+        "generator": "extractor/1.0",
+        "observed_vs_inferred_separated": true,
+        "source_experiment_id": "EXP-AKS-DEV-BAD-TOKEN-STRIP-DIGITS"
+      },
+      "implementation": {
+        "family": "token_rewrite",
+        "kind": "feature_priority",
+        "weights": {
+          "step1=strip_digits": 1.0
+        }
+      },
+      "inferred_explanations": [
+        "Strip-digits-first ordering was inferred from pilot inspection, not yet validated.",
+        "Technique effectiveness is inferred from the structured experiment observation; independent validation is required before deployment."
+      ],
+      "instructions": [
+        "Try step1=strip_digits programs before other token rewrites."
+      ],
+      "lifecycle_history": [
+        {
+          "actor": "validator.component/1.0",
+          "event_seq": 25,
+          "evidence_refs": [
+            "validation:skill-rejected-token-strip-digits:v1:budget=20",
+            "validation:tsk246_164216e326b18994",
+            "validation:tsk246_e18632c75c57a2d6",
+            "validation:tsk246_9fc5bb56cd21d271",
+            "validation:tsk246_15c3694ca5522f73",
+            "validation:tsk246_dc8ef9402098d0b2",
+            "validation:tsk246_2fef21325f1bdc38",
+            "validation:tsk246_074c989036bc9a63",
+            "validation:tsk246_6931b637ea64ce19",
+            "validation:tsk246_de5666fb6209b347",
+            "validation:tsk246_a4febda0b99e2fd7",
+            "validation:tsk246_93739c4fb33b70bb",
+            "validation:tsk246_467ef83fa07534a7",
+            "validation:tsk246_3f732ffe9f4b3842",
+            "validation:tsk246_5a4ead2d3c8994a4",
+            "validation:tsk246_295cb7d7ece73d17",
+            "validation:tsk246_af8ab40ea47cdb57",
+            "validation:tsk246_61a18e3edfd086f9",
+            "validation:tsk246_af87e3de78389392",
+            "validation:tsk246_07263067b8aed8ec",
+            "validation:tsk246_b85056b559bfd65b",
+            "validation:tsk246_ae37a83b276a9bd0",
+            "validation:tsk246_0ff60b5ee55ff46d",
+            "validation:tsk246_436043640576aaf2",
+            "validation:tsk246_da6e18a41bc235e7"
+          ],
+          "from": "PROPOSED",
+          "reason": "independent validation started",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATING"
+        },
+        {
+          "actor": "validator.component/1.0",
+          "event_seq": 27,
+          "evidence_refs": [
+            "validation:skill-rejected-token-strip-digits:v1:budget=20",
+            "validation:tsk246_07263067b8aed8ec",
+            "validation:tsk246_074c989036bc9a63",
+            "validation:tsk246_0ff60b5ee55ff46d",
+            "validation:tsk246_15c3694ca5522f73",
+            "validation:tsk246_164216e326b18994",
+            "validation:tsk246_295cb7d7ece73d17",
+            "validation:tsk246_2fef21325f1bdc38",
+            "validation:tsk246_3f732ffe9f4b3842",
+            "validation:tsk246_436043640576aaf2",
+            "validation:tsk246_467ef83fa07534a7",
+            "validation:tsk246_5a4ead2d3c8994a4",
+            "validation:tsk246_61a18e3edfd086f9",
+            "validation:tsk246_6931b637ea64ce19",
+            "validation:tsk246_93739c4fb33b70bb",
+            "validation:tsk246_9fc5bb56cd21d271",
+            "validation:tsk246_a4febda0b99e2fd7",
+            "validation:tsk246_ae37a83b276a9bd0",
+            "validation:tsk246_af87e3de78389392",
+            "validation:tsk246_af8ab40ea47cdb57",
+            "validation:tsk246_b85056b559bfd65b",
+            "validation:tsk246_da6e18a41bc235e7",
+            "validation:tsk246_dc8ef9402098d0b2",
+            "validation:tsk246_de5666fb6209b347",
+            "validation:tsk246_e18632c75c57a2d6"
+          ],
+          "from": "VALIDATING",
+          "reason": "independent validation failed",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "REJECTED"
+        }
+      ],
+      "limitations": [
+        "Narrow pilot hypothesis."
+      ],
+      "name": "token-strip-digits-first",
+      "negative_knowledge": null,
+      "observed_outcomes": [
+        {
+          "evals_used": 425,
+          "tasks_attempted": 24,
+          "tasks_solved": 11
+        }
+      ],
+      "preconditions": [],
+      "revision_checksum": "e3b4856271ceed155597e7cfb2aff7d25b2d196405b841d1f4d3ed88f41313f6",
+      "schema_version": "adaptive-skill/1.0",
+      "skill_id": "skill-rejected-token-strip-digits",
+      "skill_kind": "technique",
+      "source_experiment_ids": [
+        "EXP-AKS-DEV-BAD-TOKEN-STRIP-DIGITS"
+      ],
+      "source_protocol_ids": [
+        "adaptive-skills-v1"
+      ],
+      "status": "REJECTED",
+      "updated_at": "2026-12-19T00:00:00+00:00",
+      "validation_history": [
+        {
+          "evidence_refs": [
+            "validation:skill-rejected-token-strip-digits:v1:budget=20",
+            "validation:tsk246_07263067b8aed8ec",
+            "validation:tsk246_074c989036bc9a63",
+            "validation:tsk246_0ff60b5ee55ff46d",
+            "validation:tsk246_15c3694ca5522f73",
+            "validation:tsk246_164216e326b18994",
+            "validation:tsk246_295cb7d7ece73d17",
+            "validation:tsk246_2fef21325f1bdc38",
+            "validation:tsk246_3f732ffe9f4b3842",
+            "validation:tsk246_436043640576aaf2",
+            "validation:tsk246_467ef83fa07534a7",
+            "validation:tsk246_5a4ead2d3c8994a4",
+            "validation:tsk246_61a18e3edfd086f9",
+            "validation:tsk246_6931b637ea64ce19",
+            "validation:tsk246_93739c4fb33b70bb",
+            "validation:tsk246_9fc5bb56cd21d271",
+            "validation:tsk246_a4febda0b99e2fd7",
+            "validation:tsk246_ae37a83b276a9bd0",
+            "validation:tsk246_af87e3de78389392",
+            "validation:tsk246_af8ab40ea47cdb57",
+            "validation:tsk246_b85056b559bfd65b",
+            "validation:tsk246_da6e18a41bc235e7",
+            "validation:tsk246_dc8ef9402098d0b2",
+            "validation:tsk246_de5666fb6209b347",
+            "validation:tsk246_e18632c75c57a2d6"
+          ],
+          "independent": true,
+          "metrics": {
+            "baseline_evals_used": 382,
+            "baseline_solved": 9,
+            "baseline_solved_per_100_evals": 2.356020942408377,
+            "budget_per_task": 20,
+            "evals_saved": -55,
+            "guards_applied": 0,
+            "prevented_attempts": 0,
+            "regression_tasks": [
+              "tsk246_9fc5bb56cd21d271",
+              "tsk246_467ef83fa07534a7",
+              "tsk246_b85056b559bfd65b",
+              "tsk246_436043640576aaf2"
+            ],
+            "skill_evals_used": 437,
+            "skill_ops": 0,
+            "skill_solved": 7,
+            "skill_solved_per_100_evals": 1.6018306636155606,
+            "solved_delta": -2,
+            "tasks_total": 24,
+            "verification_success_rate": 1.0
+          },
+          "notes": "Independent validation on 24 validation tasks at budget 20/task; baseline=9/24 skill=7/24.",
+          "stage": "validation",
+          "status": "REJECTED",
+          "tests": [
+            {
+              "detail": "n=24",
+              "name": "validation_tasks_present",
+              "passed": true
+            },
+            {
+              "detail": "label=validation; fresh validation seeds; disjoint from generation tasks",
+              "name": "disjoint_validation_split",
+              "passed": true
+            },
+            {
+              "baseline": 9,
+              "candidate": 7,
+              "name": "no_regression",
+              "passed": false
+            },
+            {
+              "evals_saved": -55,
+              "material_cost_threshold_fraction": 0.1,
+              "name": "improvement_or_material_cost_reduction",
+              "passed": false,
+              "solved_delta": -2
+            },
+            {
+              "max_evals": 480,
+              "name": "budget_respected",
+              "passed": true,
+              "skill_evals_used": 437
+            }
+          ],
+          "validated_at": "2026-12-19T00:00:00+00:00",
+          "validation_id": "val_8a3caaeb6a3d06b3",
+          "validation_tasks": [
+            "tsk246_164216e326b18994",
+            "tsk246_e18632c75c57a2d6",
+            "tsk246_9fc5bb56cd21d271",
+            "tsk246_15c3694ca5522f73",
+            "tsk246_dc8ef9402098d0b2",
+            "tsk246_2fef21325f1bdc38",
+            "tsk246_074c989036bc9a63",
+            "tsk246_6931b637ea64ce19",
+            "tsk246_de5666fb6209b347",
+            "tsk246_a4febda0b99e2fd7",
+            "tsk246_93739c4fb33b70bb",
+            "tsk246_467ef83fa07534a7",
+            "tsk246_3f732ffe9f4b3842",
+            "tsk246_5a4ead2d3c8994a4",
+            "tsk246_295cb7d7ece73d17",
+            "tsk246_af8ab40ea47cdb57",
+            "tsk246_61a18e3edfd086f9",
+            "tsk246_af87e3de78389392",
+            "tsk246_07263067b8aed8ec",
+            "tsk246_b85056b559bfd65b",
+            "tsk246_ae37a83b276a9bd0",
+            "tsk246_0ff60b5ee55ff46d",
+            "tsk246_436043640576aaf2",
+            "tsk246_da6e18a41bc235e7"
+          ],
+          "validator": "validator.component/1.0"
+        }
+      ],
+      "version": 1,
+      "version_history": [
+        {
+          "change_summary": "initial extraction from experiment evidence",
+          "created_at": "2026-12-19T00:00:00+00:00",
+          "revision_checksum": "e3b4856271ceed155597e7cfb2aff7d25b2d196405b841d1f4d3ed88f41313f6",
+          "status": "REJECTED",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "applicability": {
+        "algorithm_classes": [
+          "program_synthesis"
+        ],
+        "features": {},
+        "tags": [],
+        "task_families": [
+          "token_rewrite"
+        ]
+      },
+      "change_summary": "initial extraction from experiment evidence",
+      "composition": null,
+      "created_at": "2026-12-19T00:00:00+00:00",
+      "dependencies": [],
+      "description": "Prioritize token_rewrite programs by feature frequencies observed among dev successes.",
+      "evidence_refs": [
+        "dev:grammar-sweep:token_rewrite"
+      ],
+      "expected_benefits": [
+        "Find satisfying programs in fewer evaluations on the frozen grammar."
+      ],
+      "failure_conditions": [
+        {
+          "field": "task_family",
+          "op": "ne",
+          "value": "token_rewrite"
+        }
+      ],
+      "generation": {
+        "confounded": false,
+        "generated_at": "2026-12-19T00:00:00+00:00",
+        "generation_evidence_refs": [
+          "dev:grammar-sweep:token_rewrite"
+        ],
+        "generator": "extractor/1.0",
+        "observed_vs_inferred_separated": true,
+        "source_experiment_id": "EXP-AKS-DEV-SWEEP-TOKEN_REWRITE"
+      },
+      "implementation": {
+        "derived_from": "frequency_of_observed_successful_programs",
+        "family": "token_rewrite",
+        "kind": "feature_priority",
+        "weights": {
+          "k=1": 17,
+          "k=2": 3,
+          "k=3": 1,
+          "k=4": 3,
+          "step1=lower": 10,
+          "step1=replace_vowels": 3,
+          "step1=reverse": 4,
+          "step1=strip_digits": 2,
+          "step1=upper": 5,
+          "step2=drop_first": 11,
+          "step2=identity": 4,
+          "step2=prefix_k": 6,
+          "step2=suffix_k": 2,
+          "step2=wrap_star": 1
+        }
+      },
+      "inferred_explanations": [
+        "Programs sharing features with dev successes may be more likely to solve nearby tasks; this is an inference, not an isolated causal claim.",
+        "Technique effectiveness is inferred from the structured experiment observation; independent validation is required before deployment.",
+        "Feature priority weights were inferred by counting features in observed successful programs; this is associative evidence, not proof of causation."
+      ],
+      "instructions": [
+        "Order token_rewrite candidates by learned feature weights (descending), then lower cost and canonical key.",
+        "Use only as a search ordering; every candidate still consumes one eval-budget unit."
+      ],
+      "lifecycle_history": [
+        {
+          "actor": "validator.component/1.0",
+          "event_seq": 13,
+          "evidence_refs": [
+            "validation:skill-token-feature-priority:v1:budget=20",
+            "validation:tsk246_164216e326b18994",
+            "validation:tsk246_e18632c75c57a2d6",
+            "validation:tsk246_9fc5bb56cd21d271",
+            "validation:tsk246_15c3694ca5522f73",
+            "validation:tsk246_dc8ef9402098d0b2",
+            "validation:tsk246_2fef21325f1bdc38",
+            "validation:tsk246_074c989036bc9a63",
+            "validation:tsk246_6931b637ea64ce19",
+            "validation:tsk246_de5666fb6209b347",
+            "validation:tsk246_a4febda0b99e2fd7",
+            "validation:tsk246_93739c4fb33b70bb",
+            "validation:tsk246_467ef83fa07534a7",
+            "validation:tsk246_3f732ffe9f4b3842",
+            "validation:tsk246_5a4ead2d3c8994a4",
+            "validation:tsk246_295cb7d7ece73d17",
+            "validation:tsk246_af8ab40ea47cdb57",
+            "validation:tsk246_61a18e3edfd086f9",
+            "validation:tsk246_af87e3de78389392",
+            "validation:tsk246_07263067b8aed8ec",
+            "validation:tsk246_b85056b559bfd65b",
+            "validation:tsk246_ae37a83b276a9bd0",
+            "validation:tsk246_0ff60b5ee55ff46d",
+            "validation:tsk246_436043640576aaf2",
+            "validation:tsk246_da6e18a41bc235e7"
+          ],
+          "from": "PROPOSED",
+          "reason": "independent validation started",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATING"
+        },
+        {
+          "actor": "validator.component/1.0",
+          "event_seq": 15,
+          "evidence_refs": [
+            "validation:skill-token-feature-priority:v1:budget=20",
+            "validation:tsk246_07263067b8aed8ec",
+            "validation:tsk246_074c989036bc9a63",
+            "validation:tsk246_0ff60b5ee55ff46d",
+            "validation:tsk246_15c3694ca5522f73",
+            "validation:tsk246_164216e326b18994",
+            "validation:tsk246_295cb7d7ece73d17",
+            "validation:tsk246_2fef21325f1bdc38",
+            "validation:tsk246_3f732ffe9f4b3842",
+            "validation:tsk246_436043640576aaf2",
+            "validation:tsk246_467ef83fa07534a7",
+            "validation:tsk246_5a4ead2d3c8994a4",
+            "validation:tsk246_61a18e3edfd086f9",
+            "validation:tsk246_6931b637ea64ce19",
+            "validation:tsk246_93739c4fb33b70bb",
+            "validation:tsk246_9fc5bb56cd21d271",
+            "validation:tsk246_a4febda0b99e2fd7",
+            "validation:tsk246_ae37a83b276a9bd0",
+            "validation:tsk246_af87e3de78389392",
+            "validation:tsk246_af8ab40ea47cdb57",
+            "validation:tsk246_b85056b559bfd65b",
+            "validation:tsk246_da6e18a41bc235e7",
+            "validation:tsk246_dc8ef9402098d0b2",
+            "validation:tsk246_de5666fb6209b347",
+            "validation:tsk246_e18632c75c57a2d6"
+          ],
+          "from": "VALIDATING",
+          "reason": "independent validation passed",
+          "timestamp": "2026-12-19T00:00:00+00:00",
+          "to": "VALIDATED"
+        }
+      ],
+      "limitations": [
+        "Feature-frequency association can overfit the dev subset; validate independently."
+      ],
+      "name": "token-rewrite-feature-priority",
+      "negative_knowledge": null,
+      "observed_outcomes": [
+        {
+          "baseline_evals_used": 336,
+          "baseline_tasks_solved": 13,
+          "successful_programs": [
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "strip_digits",
+              "step2": "drop_first"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 2,
+              "replace_to": "x",
+              "step1": "lower",
+              "step2": "prefix_k"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "reverse",
+              "step2": "identity"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "lower",
+              "step2": "drop_first"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "lower",
+              "step2": "identity"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "reverse",
+              "step2": "identity"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "upper",
+              "step2": "drop_first"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 4,
+              "replace_to": "x",
+              "step1": "upper",
+              "step2": "prefix_k"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "y",
+              "step1": "replace_vowels",
+              "step2": "drop_first"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "reverse",
+              "step2": "drop_first"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "reverse",
+              "step2": "drop_first"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "lower",
+              "step2": "wrap_star"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 2,
+              "replace_to": "x",
+              "step1": "lower",
+              "step2": "prefix_k"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 4,
+              "replace_to": "x",
+              "step1": "lower",
+              "step2": "suffix_k"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "lower",
+              "step2": "drop_first"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 4,
+              "replace_to": "x",
+              "step1": "strip_digits",
+              "step2": "prefix_k"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 3,
+              "replace_to": "z",
+              "step1": "replace_vowels",
+              "step2": "suffix_k"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 2,
+              "replace_to": "y",
+              "step1": "replace_vowels",
+              "step2": "prefix_k"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "lower",
+              "step2": "drop_first"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "upper",
+              "step2": "prefix_k"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "upper",
+              "step2": "identity"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "lower",
+              "step2": "drop_first"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "lower",
+              "step2": "drop_first"
+            },
+            {
+              "family": "token_rewrite",
+              "k": 1,
+              "replace_to": "x",
+              "step1": "upper",
+              "step2": "drop_first"
+            }
+          ],
+          "tasks_attempted": 24
+        }
+      ],
+      "preconditions": [],
+      "revision_checksum": "af55c947e066022fb06db7a0d152837de2fb871f78df03a3cebb4557bb0f8f1f",
+      "schema_version": "adaptive-skill/1.0",
+      "skill_id": "skill-token-feature-priority",
+      "skill_kind": "technique",
+      "source_experiment_ids": [
+        "EXP-AKS-DEV-SWEEP-TOKEN_REWRITE"
+      ],
+      "source_protocol_ids": [
+        "adaptive-skills-v1"
+      ],
+      "status": "VALIDATED",
+      "updated_at": "2026-12-19T00:00:00+00:00",
+      "validation_history": [
+        {
+          "evidence_refs": [
+            "validation:skill-token-feature-priority:v1:budget=20",
+            "validation:tsk246_07263067b8aed8ec",
+            "validation:tsk246_074c989036bc9a63",
+            "validation:tsk246_0ff60b5ee55ff46d",
+            "validation:tsk246_15c3694ca5522f73",
+            "validation:tsk246_164216e326b18994",
+            "validation:tsk246_295cb7d7ece73d17",
+            "validation:tsk246_2fef21325f1bdc38",
+            "validation:tsk246_3f732ffe9f4b3842",
+            "validation:tsk246_436043640576aaf2",
+            "validation:tsk246_467ef83fa07534a7",
+            "validation:tsk246_5a4ead2d3c8994a4",
+            "validation:tsk246_61a18e3edfd086f9",
+            "validation:tsk246_6931b637ea64ce19",
+            "validation:tsk246_93739c4fb33b70bb",
+            "validation:tsk246_9fc5bb56cd21d271",
+            "validation:tsk246_a4febda0b99e2fd7",
+            "validation:tsk246_ae37a83b276a9bd0",
+            "validation:tsk246_af87e3de78389392",
+            "validation:tsk246_af8ab40ea47cdb57",
+            "validation:tsk246_b85056b559bfd65b",
+            "validation:tsk246_da6e18a41bc235e7",
+            "validation:tsk246_dc8ef9402098d0b2",
+            "validation:tsk246_de5666fb6209b347",
+            "validation:tsk246_e18632c75c57a2d6"
+          ],
+          "independent": true,
+          "metrics": {
+            "baseline_evals_used": 382,
+            "baseline_solved": 9,
+            "baseline_solved_per_100_evals": 2.356020942408377,
+            "budget_per_task": 20,
+            "evals_saved": 74,
+            "guards_applied": 0,
+            "prevented_attempts": 0,
+            "regression_tasks": [
+              "tsk246_9fc5bb56cd21d271",
+              "tsk246_6931b637ea64ce19",
+              "tsk246_436043640576aaf2"
+            ],
+            "skill_evals_used": 308,
+            "skill_ops": 0,
+            "skill_solved": 14,
+            "skill_solved_per_100_evals": 4.545454545454546,
+            "solved_delta": 5,
+            "tasks_total": 24,
+            "verification_success_rate": 1.0
+          },
+          "notes": "Independent validation on 24 validation tasks at budget 20/task; baseline=9/24 skill=14/24.",
+          "stage": "validation",
+          "status": "VALIDATED",
+          "tests": [
+            {
+              "detail": "n=24",
+              "name": "validation_tasks_present",
+              "passed": true
+            },
+            {
+              "detail": "label=validation; fresh validation seeds; disjoint from generation tasks",
+              "name": "disjoint_validation_split",
+              "passed": true
+            },
+            {
+              "baseline": 9,
+              "candidate": 14,
+              "name": "no_regression",
+              "passed": true
+            },
+            {
+              "evals_saved": 74,
+              "material_cost_threshold_fraction": 0.1,
+              "name": "improvement_or_material_cost_reduction",
+              "passed": true,
+              "solved_delta": 5
+            },
+            {
+              "max_evals": 480,
+              "name": "budget_respected",
+              "passed": true,
+              "skill_evals_used": 308
+            }
+          ],
+          "validated_at": "2026-12-19T00:00:00+00:00",
+          "validation_id": "val_479b3bcc4c1d87f9",
+          "validation_tasks": [
+            "tsk246_164216e326b18994",
+            "tsk246_e18632c75c57a2d6",
+            "tsk246_9fc5bb56cd21d271",
+            "tsk246_15c3694ca5522f73",
+            "tsk246_dc8ef9402098d0b2",
+            "tsk246_2fef21325f1bdc38",
+            "tsk246_074c989036bc9a63",
+            "tsk246_6931b637ea64ce19",
+            "tsk246_de5666fb6209b347",
+            "tsk246_a4febda0b99e2fd7",
+            "tsk246_93739c4fb33b70bb",
+            "tsk246_467ef83fa07534a7",
+            "tsk246_3f732ffe9f4b3842",
+            "tsk246_5a4ead2d3c8994a4",
+            "tsk246_295cb7d7ece73d17",
+            "tsk246_af8ab40ea47cdb57",
+            "tsk246_61a18e3edfd086f9",
+            "tsk246_af87e3de78389392",
+            "tsk246_07263067b8aed8ec",
+            "tsk246_b85056b559bfd65b",
+            "tsk246_ae37a83b276a9bd0",
+            "tsk246_0ff60b5ee55ff46d",
+            "tsk246_436043640576aaf2",
+            "tsk246_da6e18a41bc235e7"
+          ],
+          "validator": "validator.component/1.0"
+        }
+      ],
+      "version": 1,
+      "version_history": [
+        {
+          "change_summary": "initial extraction from experiment evidence",
+          "created_at": "2026-12-19T00:00:00+00:00",
+          "revision_checksum": "af55c947e066022fb06db7a0d152837de2fb871f78df03a3cebb4557bb0f8f1f",
+          "status": "VALIDATED",
+          "version": 1
+        }
+      ]
+    }
+  ],
+  "store_verification": {
+    "errors": [],
+    "ok": true
+  },
+  "validation_rate": {
+    "by_status": {
+      "PROPOSED": [
+        "skill-proposed-list-confounded-sum",
+        "skill-proposed-token-confounded-vowels"
+      ],
+      "REJECTED": [
+        "skill-negative-avoid-fixed-program-reuse",
+        "skill-rejected-negative-token-naive-claim",
+        "skill-rejected-token-strip-digits"
+      ],
+      "RETIRED": [],
+      "VALIDATED": [
+        "composed_arith_compose_def25a4bb7f7",
+        "composed_list_transform_1f1622c3f250",
+        "composed_token_rewrite_69d0178034b6",
+        "skill-arith-affine-constraint-search",
+        "skill-list-feature-priority",
+        "skill-negative-avoid-naive-arith-bruteforce",
+        "skill-token-feature-priority"
+      ],
+      "VALIDATING": []
+    },
+    "generated_versions": 12,
+    "latest_skills": 12,
+    "proposed": 2,
+    "rejected": 3,
+    "validated": 7,
+    "validated_fraction_of_latest": 0.5833333333333334
+  }
+}

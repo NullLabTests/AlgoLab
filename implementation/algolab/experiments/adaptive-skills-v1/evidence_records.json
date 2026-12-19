@@ -1,0 +1,849 @@
+[
+  {
+    "evidence_refs": [
+      "dev:grammar-sweep:list_transform"
+    ],
+    "experiment_id": "EXP-AKS-DEV-SWEEP-LIST_TRANSFORM",
+    "inferred_explanations": [
+      "Programs sharing features with dev successes may be more likely to solve nearby tasks; this is an inference, not an isolated causal claim."
+    ],
+    "observed": {
+      "baseline_evals_used": 383,
+      "baseline_tasks_solved": 10,
+      "successful_programs": [
+        {
+          "agg": "sum",
+          "family": "list_transform",
+          "k": -1,
+          "map_op": "add"
+        },
+        {
+          "agg": "max",
+          "family": "list_transform",
+          "k": -3,
+          "map_op": "mul"
+        },
+        {
+          "agg": "sum",
+          "family": "list_transform",
+          "k": 2,
+          "map_op": "add"
+        },
+        {
+          "agg": "min",
+          "family": "list_transform",
+          "k": 0,
+          "map_op": "abs"
+        },
+        {
+          "agg": "count_pos",
+          "family": "list_transform",
+          "k": -3,
+          "map_op": "mul"
+        },
+        {
+          "agg": "sum",
+          "family": "list_transform",
+          "k": 0,
+          "map_op": "mul"
+        },
+        {
+          "agg": "max",
+          "family": "list_transform",
+          "k": 0,
+          "map_op": "square"
+        },
+        {
+          "agg": "sum",
+          "family": "list_transform",
+          "k": 0,
+          "map_op": "square"
+        },
+        {
+          "agg": "sum_absdiff",
+          "family": "list_transform",
+          "k": 0,
+          "map_op": "identity"
+        },
+        {
+          "agg": "max",
+          "family": "list_transform",
+          "k": 2,
+          "map_op": "mul"
+        },
+        {
+          "agg": "sum_absdiff",
+          "family": "list_transform",
+          "k": 0,
+          "map_op": "identity"
+        },
+        {
+          "agg": "sum",
+          "family": "list_transform",
+          "k": -1,
+          "map_op": "mul"
+        },
+        {
+          "agg": "count_pos",
+          "family": "list_transform",
+          "k": 0,
+          "map_op": "abs"
+        },
+        {
+          "agg": "min",
+          "family": "list_transform",
+          "k": -3,
+          "map_op": "add"
+        },
+        {
+          "agg": "max",
+          "family": "list_transform",
+          "k": -1,
+          "map_op": "add"
+        },
+        {
+          "agg": "sum",
+          "family": "list_transform",
+          "k": 0,
+          "map_op": "mul"
+        },
+        {
+          "agg": "min",
+          "family": "list_transform",
+          "k": 0,
+          "map_op": "square"
+        },
+        {
+          "agg": "sum",
+          "family": "list_transform",
+          "k": 0,
+          "map_op": "abs"
+        },
+        {
+          "agg": "sum_absdiff",
+          "family": "list_transform",
+          "k": 0,
+          "map_op": "identity"
+        },
+        {
+          "agg": "count_pos",
+          "family": "list_transform",
+          "k": -3,
+          "map_op": "mul"
+        },
+        {
+          "agg": "min",
+          "family": "list_transform",
+          "k": -1,
+          "map_op": "mul"
+        },
+        {
+          "agg": "max",
+          "family": "list_transform",
+          "k": -1,
+          "map_op": "mul"
+        },
+        {
+          "agg": "sum",
+          "family": "list_transform",
+          "k": 3,
+          "map_op": "mul"
+        },
+        {
+          "agg": "count_pos",
+          "family": "list_transform",
+          "k": -3,
+          "map_op": "mul"
+        }
+      ],
+      "tasks_attempted": 24
+    },
+    "protocol_id": "adaptive-skills-v1",
+    "split": "dev",
+    "task": {
+      "algorithm_class": "program_synthesis",
+      "family": "list_transform"
+    },
+    "techniques": [
+      {
+        "applicability": {
+          "algorithm_classes": [
+            "program_synthesis"
+          ],
+          "features": {},
+          "tags": [],
+          "task_families": [
+            "list_transform"
+          ]
+        },
+        "description": "Prioritize list_transform programs by feature frequencies observed among dev successes.",
+        "expected_benefits": [
+          "Find satisfying programs in fewer evaluations on the frozen grammar."
+        ],
+        "failure_conditions": [
+          {
+            "field": "task_family",
+            "op": "ne",
+            "value": "list_transform"
+          }
+        ],
+        "instructions": [
+          "Order list_transform candidates by learned feature weights (descending), then lower cost and canonical key.",
+          "Use only as a search ordering; every candidate still consumes one eval-budget unit."
+        ],
+        "limitations": [
+          "Feature-frequency association can overfit the dev subset; validate independently."
+        ],
+        "name": "list-transform-feature-priority",
+        "skill_id": "skill-list-feature-priority",
+        "skill_kind": "technique"
+      }
+    ]
+  },
+  {
+    "evidence_refs": [
+      "dev:grammar-sweep:token_rewrite"
+    ],
+    "experiment_id": "EXP-AKS-DEV-SWEEP-TOKEN_REWRITE",
+    "inferred_explanations": [
+      "Programs sharing features with dev successes may be more likely to solve nearby tasks; this is an inference, not an isolated causal claim."
+    ],
+    "observed": {
+      "baseline_evals_used": 336,
+      "baseline_tasks_solved": 13,
+      "successful_programs": [
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "strip_digits",
+          "step2": "drop_first"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 2,
+          "replace_to": "x",
+          "step1": "lower",
+          "step2": "prefix_k"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "reverse",
+          "step2": "identity"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "lower",
+          "step2": "drop_first"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "lower",
+          "step2": "identity"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "reverse",
+          "step2": "identity"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "upper",
+          "step2": "drop_first"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 4,
+          "replace_to": "x",
+          "step1": "upper",
+          "step2": "prefix_k"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "y",
+          "step1": "replace_vowels",
+          "step2": "drop_first"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "reverse",
+          "step2": "drop_first"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "reverse",
+          "step2": "drop_first"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "lower",
+          "step2": "wrap_star"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 2,
+          "replace_to": "x",
+          "step1": "lower",
+          "step2": "prefix_k"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 4,
+          "replace_to": "x",
+          "step1": "lower",
+          "step2": "suffix_k"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "lower",
+          "step2": "drop_first"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 4,
+          "replace_to": "x",
+          "step1": "strip_digits",
+          "step2": "prefix_k"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 3,
+          "replace_to": "z",
+          "step1": "replace_vowels",
+          "step2": "suffix_k"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 2,
+          "replace_to": "y",
+          "step1": "replace_vowels",
+          "step2": "prefix_k"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "lower",
+          "step2": "drop_first"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "upper",
+          "step2": "prefix_k"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "upper",
+          "step2": "identity"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "lower",
+          "step2": "drop_first"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "lower",
+          "step2": "drop_first"
+        },
+        {
+          "family": "token_rewrite",
+          "k": 1,
+          "replace_to": "x",
+          "step1": "upper",
+          "step2": "drop_first"
+        }
+      ],
+      "tasks_attempted": 24
+    },
+    "protocol_id": "adaptive-skills-v1",
+    "split": "dev",
+    "task": {
+      "algorithm_class": "program_synthesis",
+      "family": "token_rewrite"
+    },
+    "techniques": [
+      {
+        "applicability": {
+          "algorithm_classes": [
+            "program_synthesis"
+          ],
+          "features": {},
+          "tags": [],
+          "task_families": [
+            "token_rewrite"
+          ]
+        },
+        "description": "Prioritize token_rewrite programs by feature frequencies observed among dev successes.",
+        "expected_benefits": [
+          "Find satisfying programs in fewer evaluations on the frozen grammar."
+        ],
+        "failure_conditions": [
+          {
+            "field": "task_family",
+            "op": "ne",
+            "value": "token_rewrite"
+          }
+        ],
+        "instructions": [
+          "Order token_rewrite candidates by learned feature weights (descending), then lower cost and canonical key.",
+          "Use only as a search ordering; every candidate still consumes one eval-budget unit."
+        ],
+        "limitations": [
+          "Feature-frequency association can overfit the dev subset; validate independently."
+        ],
+        "name": "token-rewrite-feature-priority",
+        "skill_id": "skill-token-feature-priority",
+        "skill_kind": "technique"
+      }
+    ]
+  },
+  {
+    "evidence_refs": [
+      "dev:trial:arith_compose:affine_constraint_search"
+    ],
+    "experiment_id": "EXP-AKS-DEV-ARITH-CONSTRAINT",
+    "inferred_explanations": [
+      "Constraint ordering is associated with higher dev solve rate; independent validation is required."
+    ],
+    "observed": {
+      "baseline_evals_used": 468,
+      "baseline_tasks_solved": 1,
+      "tasks_attempted": 24,
+      "trial_evals_used": 24,
+      "trial_skill_ops": 17600,
+      "trial_tasks_solved": 24
+    },
+    "protocol_id": "adaptive-skills-v1",
+    "split": "dev",
+    "task": {
+      "algorithm_class": "program_synthesis",
+      "family": "arith_compose"
+    },
+    "techniques": [
+      {
+        "applicability": {
+          "algorithm_classes": [
+            "program_synthesis"
+          ],
+          "features": {},
+          "tags": [],
+          "task_families": [
+            "arith_compose"
+          ]
+        },
+        "description": "Order affine_mod_offset candidates from example constraints before fallback enumeration.",
+        "expected_benefits": [
+          "Avoid wasting the small eval budget on an ineffective naive axis order."
+        ],
+        "failure_conditions": [
+          {
+            "field": "task_family",
+            "op": "ne",
+            "value": "arith_compose"
+          },
+          {
+            "field": "features.examples_count",
+            "op": "lt",
+            "value": 2
+          }
+        ],
+        "implementation": {
+          "family": "arith_compose",
+          "kind": "affine_constraint_search"
+        },
+        "instructions": [
+          "Use task examples to derive consistent affine_mod_offset parameter candidates.",
+          "Test generated candidates first, then fall back to lower-cost canonical enumeration.",
+          "Every candidate test consumes one eval-budget unit; inference ops are counted separately."
+        ],
+        "limitations": [
+          "Assumes integer affine task family and sufficiently informative examples."
+        ],
+        "name": "arith-affine-constraint-search",
+        "skill_id": "skill-arith-affine-constraint-search",
+        "skill_kind": "technique"
+      }
+    ]
+  },
+  {
+    "evidence_refs": [
+      "dev:failure-probe:arith_compose:naive_enumeration"
+    ],
+    "experiment_id": "EXP-AKS-DEV-NEG-ARITH",
+    "inferred_explanations": [
+      "Naive enumeration is unlikely to succeed under comparable budgets; treat as proposed negative knowledge until validated."
+    ],
+    "observed": {
+      "budget_per_task": 20,
+      "evals_used": 468,
+      "observed_failure_rate": 0.9583333333333334,
+      "tasks_attempted": 24,
+      "tasks_solved": 1
+    },
+    "protocol_id": "adaptive-skills-v1",
+    "split": "dev",
+    "task": {
+      "algorithm_class": "program_synthesis",
+      "family": "arith_compose"
+    },
+    "techniques": [
+      {
+        "applicability": {
+          "algorithm_classes": [
+            "program_synthesis"
+          ],
+          "features": {},
+          "tags": [],
+          "task_families": [
+            "arith_compose"
+          ]
+        },
+        "description": "Record that naive enumeration of arith_compose wastes the budget and rarely solves tasks.",
+        "expected_benefits": [
+          "Prevent repeating an observed low-yield strategy."
+        ],
+        "failure_conditions": [],
+        "implementation": {
+          "family": "arith_compose",
+          "forbidden_technique": "naive_enumeration",
+          "kind": "negative_guard"
+        },
+        "instructions": [
+          "Do not rely on naive enumeration alone for arith_compose; use a targeted procedure or explicit guard."
+        ],
+        "limitations": [
+          "Failure evidence is specific to the frozen grammar and small budget."
+        ],
+        "name": "negative-avoid-naive-arith-bruteforce",
+        "negative_conditions": [
+          {
+            "field": "task_family",
+            "op": "eq",
+            "value": "arith_compose"
+          }
+        ],
+        "recommendation": "Avoid naive enumeration of arith_compose programs as the primary strategy within a small budget.",
+        "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+        "skill_kind": "negative_knowledge"
+      }
+    ]
+  },
+  {
+    "evidence_refs": [
+      "dev:failure-probe:all_families:fixed_program_reuse"
+    ],
+    "experiment_id": "EXP-AKS-DEV-NEG-REUSE",
+    "inferred_explanations": [
+      "Fixed-program reuse is likely ineffective for unrelated generated tasks."
+    ],
+    "observed": {
+      "observed_failure_rate": 0.9583333333333334,
+      "per_family": [
+        {
+          "evals": 24,
+          "reused_program": "a=-3|b=-8|c=3|family=arith_compose|m=7|op=affine_mod_offset",
+          "solved": 1,
+          "task_family": "arith_compose",
+          "tasks_attempted": 24
+        },
+        {
+          "evals": 24,
+          "reused_program": "agg=sum|family=list_transform|k=-1|map_op=add",
+          "solved": 1,
+          "task_family": "list_transform",
+          "tasks_attempted": 24
+        },
+        {
+          "evals": 24,
+          "reused_program": "family=token_rewrite|k=1|replace_to=x|step1=strip_digits|step2=drop_first",
+          "solved": 1,
+          "task_family": "token_rewrite",
+          "tasks_attempted": 24
+        }
+      ],
+      "tasks_attempted": 72,
+      "tasks_solved": 3
+    },
+    "protocol_id": "adaptive-skills-v1",
+    "split": "dev",
+    "task": {
+      "algorithm_class": "program_synthesis",
+      "family": "*"
+    },
+    "techniques": [
+      {
+        "applicability": {
+          "algorithm_classes": [
+            "program_synthesis"
+          ],
+          "features": {},
+          "tags": [],
+          "task_families": []
+        },
+        "description": "Record that reusing a program solved on another task rarely solves a new task.",
+        "expected_benefits": [
+          "Prevent repeating a failed shortcut across task families."
+        ],
+        "failure_conditions": [],
+        "implementation": {
+          "family": "*",
+          "forbidden_technique": "reuse_previous_program",
+          "kind": "negative_guard"
+        },
+        "instructions": [
+          "Do not reuse another task's program as a shortcut; search from the current task's examples."
+        ],
+        "limitations": [
+          "Probe reuses one solved program per family; inter-task transfer may still exist for related tasks."
+        ],
+        "name": "negative-avoid-fixed-program-reuse",
+        "negative_conditions": [
+          {
+            "field": "task_family",
+            "op": "in",
+            "value": [
+              "arith_compose",
+              "list_transform",
+              "token_rewrite"
+            ]
+          }
+        ],
+        "recommendation": "Avoid reusing a fixed solved program across tasks without re-validation.",
+        "skill_id": "skill-negative-avoid-fixed-program-reuse",
+        "skill_kind": "negative_knowledge"
+      }
+    ]
+  },
+  {
+    "evidence_refs": [
+      "dev:single-failure:token_rewrite:naive_enumeration"
+    ],
+    "experiment_id": "EXP-AKS-DEV-NEG-OVERBROAD",
+    "inferred_explanations": [
+      "Overbroad failure generalization proposed from one observation; must be rejected if not replicated."
+    ],
+    "observed": {
+      "note": "single early failure only",
+      "tasks_attempted": 1,
+      "tasks_solved": 0
+    },
+    "protocol_id": "adaptive-skills-v1",
+    "split": "dev",
+    "task": {
+      "algorithm_class": "program_synthesis",
+      "family": "token_rewrite"
+    },
+    "techniques": [
+      {
+        "applicability": {
+          "algorithm_classes": [
+            "program_synthesis"
+          ],
+          "features": {},
+          "tags": [],
+          "task_families": [
+            "token_rewrite"
+          ]
+        },
+        "description": "An overbroad claim that naive enumeration always fails on token_rewrite (from one early failure).",
+        "expected_benefits": [
+          "Avoid wasting budget on naive enumeration."
+        ],
+        "failure_conditions": [],
+        "implementation": {
+          "family": "token_rewrite",
+          "forbidden_technique": "naive_enumeration",
+          "kind": "negative_guard"
+        },
+        "instructions": [
+          "Avoid naive enumeration for token_rewrite."
+        ],
+        "limitations": [
+          "Based on a single early failure; overbroad generalization."
+        ],
+        "name": "negative-token-naive-claim",
+        "negative_conditions": [
+          {
+            "field": "task_family",
+            "op": "eq",
+            "value": "token_rewrite"
+          }
+        ],
+        "recommendation": "Avoid naive enumeration on every token_rewrite task.",
+        "skill_id": "skill-rejected-negative-token-naive-claim",
+        "skill_kind": "negative_knowledge"
+      }
+    ]
+  },
+  {
+    "evidence_refs": [
+      "dev:pilot:token_rewrite:strip_digits_first"
+    ],
+    "experiment_id": "EXP-AKS-DEV-BAD-TOKEN-STRIP-DIGITS",
+    "inferred_explanations": [
+      "Strip-digits-first ordering was inferred from pilot inspection, not yet validated."
+    ],
+    "observed": {
+      "evals_used": 425,
+      "tasks_attempted": 24,
+      "tasks_solved": 11
+    },
+    "protocol_id": "adaptive-skills-v1",
+    "split": "dev",
+    "task": {
+      "algorithm_class": "program_synthesis",
+      "family": "token_rewrite"
+    },
+    "techniques": [
+      {
+        "applicability": {
+          "algorithm_classes": [
+            "program_synthesis"
+          ],
+          "features": {},
+          "tags": [],
+          "task_families": [
+            "token_rewrite"
+          ]
+        },
+        "description": "Prioritize step1=strip_digits programs first for token_rewrite.",
+        "expected_benefits": [
+          "Faster solve for digit-stripping tasks."
+        ],
+        "failure_conditions": [],
+        "implementation": {
+          "family": "token_rewrite",
+          "kind": "feature_priority",
+          "weights": {
+            "step1=strip_digits": 1.0
+          }
+        },
+        "instructions": [
+          "Try step1=strip_digits programs before other token rewrites."
+        ],
+        "limitations": [
+          "Narrow pilot hypothesis."
+        ],
+        "name": "token-strip-digits-first",
+        "skill_id": "skill-rejected-token-strip-digits",
+        "skill_kind": "technique"
+      }
+    ]
+  },
+  {
+    "evidence_refs": [
+      "dev:confounded-run:token_rewrite"
+    ],
+    "experiment_id": "EXP-AKS-DEV-CONFOUNDED-TOKEN",
+    "inferred_explanations": [
+      "Both techniques were active; cannot credit either alone."
+    ],
+    "observed": {
+      "note": "two techniques applied jointly",
+      "tasks_attempted": 24,
+      "tasks_solved": 18
+    },
+    "protocol_id": "adaptive-skills-v1",
+    "split": "dev",
+    "task": {
+      "algorithm_class": "program_synthesis",
+      "family": "token_rewrite"
+    },
+    "techniques": [
+      {
+        "applicability": {
+          "algorithm_classes": [
+            "program_synthesis"
+          ],
+          "features": {},
+          "tags": [],
+          "task_families": [
+            "token_rewrite"
+          ]
+        },
+        "description": "Vowels-first ordering used together with another technique (confounded attribution).",
+        "expected_benefits": [
+          "Hypothesized faster search."
+        ],
+        "failure_conditions": [],
+        "implementation": {
+          "family": "token_rewrite",
+          "kind": "feature_priority",
+          "weights": {
+            "step1=replace_vowels": 1.0
+          }
+        },
+        "instructions": [
+          "Try replace_vowels programs first."
+        ],
+        "limitations": [
+          "Co-occurred with another technique."
+        ],
+        "name": "token-confounded-vowels-first",
+        "skill_id": "skill-proposed-token-confounded-vowels",
+        "skill_kind": "technique"
+      },
+      {
+        "applicability": {
+          "algorithm_classes": [
+            "program_synthesis"
+          ],
+          "features": {},
+          "tags": [],
+          "task_families": [
+            "list_transform"
+          ]
+        },
+        "description": "Sum-first ordering used together with another technique (confounded attribution).",
+        "expected_benefits": [
+          "Hypothesized faster search."
+        ],
+        "failure_conditions": [],
+        "implementation": {
+          "family": "list_transform",
+          "kind": "feature_priority",
+          "weights": {
+            "agg=sum": 1.0
+          }
+        },
+        "instructions": [
+          "Try agg=sum programs first."
+        ],
+        "limitations": [
+          "Co-occurred with another technique."
+        ],
+        "name": "list-confounded-sum-first",
+        "skill_id": "skill-proposed-list-confounded-sum",
+        "skill_kind": "technique"
+      }
+    ]
+  }
+]

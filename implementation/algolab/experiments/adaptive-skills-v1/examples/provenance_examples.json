@@ -1,0 +1,1424 @@
+{
+  "events": {
+    "composition": {
+      "available_skills": [
+        {
+          "revision_checksum": "1dbd673ec317bed5281136f5cbdbdfc65179935e7725e568dd51cced6e39d8b1",
+          "skill_id": "composed_arith_compose_def25a4bb7f7",
+          "skill_kind": "composed",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "751252a6aa55f13fe0c5fe5e476769e5e1d771a0a48497f06c8cf54aad78c988",
+          "skill_id": "skill-arith-affine-constraint-search",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "8c3a8319d72941471b23e8bdf8efb5dc5a94ddae3a1558a3462bb1a7b94c98ef",
+          "skill_id": "skill-list-feature-priority",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "afc525920f21d991013f0644ebe5e50c7cd19478c32ed58a49e5936e14829b1a",
+          "skill_id": "skill-negative-avoid-fixed-program-reuse",
+          "skill_kind": "negative_knowledge",
+          "status": "REJECTED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "276e811b2348dec4a393c6ba9cd4f3e4102129b84d45376bffb65eaa19c48600",
+          "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+          "skill_kind": "negative_knowledge",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "b4271f86e94140eaa6133cd1c11ffbc5dbf6dba0335ef7984fa2d0e76814fa63",
+          "skill_id": "skill-proposed-list-confounded-sum",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "6d3ea987c3ac2557100880e77ffb55a07c60fbb262ec7b015f47778950965641",
+          "skill_id": "skill-proposed-token-confounded-vowels",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "db4e31a719ddae9acd0f1115fc831b4b8080c2fe735cce302357ec334a22f821",
+          "skill_id": "skill-rejected-negative-token-naive-claim",
+          "skill_kind": "negative_knowledge",
+          "status": "REJECTED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "e3b4856271ceed155597e7cfb2aff7d25b2d196405b841d1f4d3ed88f41313f6",
+          "skill_id": "skill-rejected-token-strip-digits",
+          "skill_kind": "technique",
+          "status": "REJECTED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "af55c947e066022fb06db7a0d152837de2fb871f78df03a3cebb4557bb0f8f1f",
+          "skill_id": "skill-token-feature-priority",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        }
+      ],
+      "combined": [
+        {
+          "role": "positive",
+          "skill_id": "skill-arith-affine-constraint-search",
+          "version": 1
+        },
+        {
+          "role": "negative",
+          "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+          "version": 1
+        }
+      ],
+      "components": [
+        {
+          "evidence_refs": [
+            "dev:trial:arith_compose:affine_constraint_search"
+          ],
+          "revision_checksum": "751252a6aa55f13fe0c5fe5e476769e5e1d771a0a48497f06c8cf54aad78c988",
+          "role": "positive",
+          "skill_id": "skill-arith-affine-constraint-search",
+          "skill_kind": "technique",
+          "version": 1
+        },
+        {
+          "evidence_refs": [
+            "dev:failure-probe:arith_compose:naive_enumeration"
+          ],
+          "revision_checksum": "276e811b2348dec4a393c6ba9cd4f3e4102129b84d45376bffb65eaa19c48600",
+          "role": "negative",
+          "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+          "skill_kind": "negative_knowledge",
+          "version": 1
+        }
+      ],
+      "composed_skill": {
+        "revision_checksum": "1dbd673ec317bed5281136f5cbdbdfc65179935e7725e568dd51cced6e39d8b1",
+        "skill_id": "composed_arith_compose_def25a4bb7f7",
+        "version": 1
+      },
+      "dependency_closure": [
+        {
+          "skill_id": "skill-arith-affine-constraint-search",
+          "version": 1
+        },
+        {
+          "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+          "version": 1
+        }
+      ],
+      "entry_hash": "cc6abcf7b2bae3d7d00bf263dbd68daa2e16ca241418072655477d89a1b993ce",
+      "evidence_refs": [
+        "dev:failure-probe:arith_compose:naive_enumeration",
+        "dev:trial:arith_compose:affine_constraint_search",
+        "validation:skill-arith-affine-constraint-search:v1:budget=20",
+        "validation:skill-negative-avoid-naive-arith-bruteforce:v1:negative-probe=naive_enumeration",
+        "validation:tsk246_040bec4e6e2b05a7",
+        "validation:tsk246_040bec4e6e2b05a7:negative-probe",
+        "validation:tsk246_16d9829bcce0ca32",
+        "validation:tsk246_16d9829bcce0ca32:negative-probe",
+        "validation:tsk246_252301635dc0a14a",
+        "validation:tsk246_252301635dc0a14a:negative-probe",
+        "validation:tsk246_2f3deb01d7917e48",
+        "validation:tsk246_2f3deb01d7917e48:negative-probe",
+        "validation:tsk246_39b4c6180174b8de",
+        "validation:tsk246_39b4c6180174b8de:negative-probe",
+        "validation:tsk246_47611a354b40615b",
+        "validation:tsk246_47611a354b40615b:negative-probe",
+        "validation:tsk246_56c7eeee0f4b1d3d",
+        "validation:tsk246_56c7eeee0f4b1d3d:negative-probe",
+        "validation:tsk246_5d82677844ee9157",
+        "validation:tsk246_5d82677844ee9157:negative-probe",
+        "validation:tsk246_7968d6786845becb",
+        "validation:tsk246_7968d6786845becb:negative-probe",
+        "validation:tsk246_81ba15793e8358d4",
+        "validation:tsk246_81ba15793e8358d4:negative-probe",
+        "validation:tsk246_841fa591fd30a6b8",
+        "validation:tsk246_841fa591fd30a6b8:negative-probe",
+        "validation:tsk246_8751b5f30066d044",
+        "validation:tsk246_8751b5f30066d044:negative-probe",
+        "validation:tsk246_8a99dfa42e2204a4",
+        "validation:tsk246_8a99dfa42e2204a4:negative-probe",
+        "validation:tsk246_9202dea1e4092259",
+        "validation:tsk246_9202dea1e4092259:negative-probe",
+        "validation:tsk246_927b7c1b9acd4a5a",
+        "validation:tsk246_927b7c1b9acd4a5a:negative-probe",
+        "validation:tsk246_a070f05b6babc8ca",
+        "validation:tsk246_a070f05b6babc8ca:negative-probe",
+        "validation:tsk246_c2202bea00507a71",
+        "validation:tsk246_c2202bea00507a71:negative-probe",
+        "validation:tsk246_c5e3036f0a3b0481",
+        "validation:tsk246_c5e3036f0a3b0481:negative-probe",
+        "validation:tsk246_d6cb39f1b6df0d78",
+        "validation:tsk246_d6cb39f1b6df0d78:negative-probe",
+        "validation:tsk246_d86d382784ef1166",
+        "validation:tsk246_d86d382784ef1166:negative-probe",
+        "validation:tsk246_e9bd598dd4095472",
+        "validation:tsk246_e9bd598dd4095472:negative-probe",
+        "validation:tsk246_f154d6c55a621cda",
+        "validation:tsk246_f154d6c55a621cda:negative-probe",
+        "validation:tsk246_f1d0d51b7d266058",
+        "validation:tsk246_f1d0d51b7d266058:negative-probe",
+        "validation:tsk246_fd410833fd0bb444",
+        "validation:tsk246_fd410833fd0bb444:negative-probe"
+      ],
+      "generator": "composer/1.0",
+      "input_refs": [
+        {
+          "skill_id": "skill-arith-affine-constraint-search",
+          "version": 1
+        },
+        {
+          "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+          "version": 1
+        }
+      ],
+      "merge_decisions": [
+        {
+          "decision": "retain_constraint_search",
+          "detail": "constraint candidates ordered before priority/base enumeration",
+          "skill_id": "skill-arith-affine-constraint-search",
+          "version": 1
+        },
+        {
+          "decision": "retain_negative_guard",
+          "detail": "guard forbids naive_enumeration",
+          "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+          "version": 1
+        }
+      ],
+      "prev_hash": "1b8caf78282a3d9e83e68cbcf8607ab193a80f9603383b0e99ea30efda393601",
+      "recorded_at": "2026-12-19T00:00:00+00:00",
+      "retrieval_id": "ret_bfe636fd86d8dfa9",
+      "seq": 18,
+      "stage": "composition",
+      "timestamp": "2026-12-19T00:00:00+00:00"
+    },
+    "deployment": {
+      "available_skills": [
+        {
+          "revision_checksum": "1dbd673ec317bed5281136f5cbdbdfc65179935e7725e568dd51cced6e39d8b1",
+          "skill_id": "composed_arith_compose_def25a4bb7f7",
+          "skill_kind": "composed",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "a8aba118c81ed3d0a9571eb60d7fddedbc8208f4c2fc0331febf42b803296095",
+          "skill_id": "composed_list_transform_1f1622c3f250",
+          "skill_kind": "composed",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "0478cdd977456467f94996062cac30413c7c5ec8f01e149a25c7d968e4bf89a5",
+          "skill_id": "composed_token_rewrite_69d0178034b6",
+          "skill_kind": "composed",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "751252a6aa55f13fe0c5fe5e476769e5e1d771a0a48497f06c8cf54aad78c988",
+          "skill_id": "skill-arith-affine-constraint-search",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "8c3a8319d72941471b23e8bdf8efb5dc5a94ddae3a1558a3462bb1a7b94c98ef",
+          "skill_id": "skill-list-feature-priority",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "afc525920f21d991013f0644ebe5e50c7cd19478c32ed58a49e5936e14829b1a",
+          "skill_id": "skill-negative-avoid-fixed-program-reuse",
+          "skill_kind": "negative_knowledge",
+          "status": "REJECTED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "276e811b2348dec4a393c6ba9cd4f3e4102129b84d45376bffb65eaa19c48600",
+          "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+          "skill_kind": "negative_knowledge",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "b4271f86e94140eaa6133cd1c11ffbc5dbf6dba0335ef7984fa2d0e76814fa63",
+          "skill_id": "skill-proposed-list-confounded-sum",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "6d3ea987c3ac2557100880e77ffb55a07c60fbb262ec7b015f47778950965641",
+          "skill_id": "skill-proposed-token-confounded-vowels",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "db4e31a719ddae9acd0f1115fc831b4b8080c2fe735cce302357ec334a22f821",
+          "skill_id": "skill-rejected-negative-token-naive-claim",
+          "skill_kind": "negative_knowledge",
+          "status": "REJECTED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "e3b4856271ceed155597e7cfb2aff7d25b2d196405b841d1f4d3ed88f41313f6",
+          "skill_id": "skill-rejected-token-strip-digits",
+          "skill_kind": "technique",
+          "status": "REJECTED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "af55c947e066022fb06db7a0d152837de2fb871f78df03a3cebb4557bb0f8f1f",
+          "skill_id": "skill-token-feature-priority",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        }
+      ],
+      "budget_per_task": 20,
+      "condition": "BASELINE",
+      "entry_hash": "cba0afd929ba2c2735e7d3441cbbf79eaabce48bc25f1b5421c4a85dd750bc35",
+      "evaluation_split": "holdout",
+      "notes": "Skills selected before holdout evaluation; holdout tasks are not passed to retrieval.",
+      "prev_hash": "04696aa1db733187ad5c12b2cf2c65d19c8482076683a61df548b1c8a134f2f6",
+      "recorded_at": "2026-12-19T00:00:00+00:00",
+      "retrieval": null,
+      "seq": 26,
+      "stage": "deployment",
+      "task_family": "arith_compose",
+      "timestamp": "2026-12-19T00:00:00+00:00",
+      "trusted": true,
+      "used_skills": []
+    },
+    "evaluation": {
+      "available_skills": [
+        {
+          "revision_checksum": "1dbd673ec317bed5281136f5cbdbdfc65179935e7725e568dd51cced6e39d8b1",
+          "skill_id": "composed_arith_compose_def25a4bb7f7",
+          "skill_kind": "composed",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "a8aba118c81ed3d0a9571eb60d7fddedbc8208f4c2fc0331febf42b803296095",
+          "skill_id": "composed_list_transform_1f1622c3f250",
+          "skill_kind": "composed",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "0478cdd977456467f94996062cac30413c7c5ec8f01e149a25c7d968e4bf89a5",
+          "skill_id": "composed_token_rewrite_69d0178034b6",
+          "skill_kind": "composed",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "751252a6aa55f13fe0c5fe5e476769e5e1d771a0a48497f06c8cf54aad78c988",
+          "skill_id": "skill-arith-affine-constraint-search",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "8c3a8319d72941471b23e8bdf8efb5dc5a94ddae3a1558a3462bb1a7b94c98ef",
+          "skill_id": "skill-list-feature-priority",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "afc525920f21d991013f0644ebe5e50c7cd19478c32ed58a49e5936e14829b1a",
+          "skill_id": "skill-negative-avoid-fixed-program-reuse",
+          "skill_kind": "negative_knowledge",
+          "status": "REJECTED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "276e811b2348dec4a393c6ba9cd4f3e4102129b84d45376bffb65eaa19c48600",
+          "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+          "skill_kind": "negative_knowledge",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "b4271f86e94140eaa6133cd1c11ffbc5dbf6dba0335ef7984fa2d0e76814fa63",
+          "skill_id": "skill-proposed-list-confounded-sum",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "6d3ea987c3ac2557100880e77ffb55a07c60fbb262ec7b015f47778950965641",
+          "skill_id": "skill-proposed-token-confounded-vowels",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "db4e31a719ddae9acd0f1115fc831b4b8080c2fe735cce302357ec334a22f821",
+          "skill_id": "skill-rejected-negative-token-naive-claim",
+          "skill_kind": "negative_knowledge",
+          "status": "REJECTED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "e3b4856271ceed155597e7cfb2aff7d25b2d196405b841d1f4d3ed88f41313f6",
+          "skill_id": "skill-rejected-token-strip-digits",
+          "skill_kind": "technique",
+          "status": "REJECTED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "af55c947e066022fb06db7a0d152837de2fb871f78df03a3cebb4557bb0f8f1f",
+          "skill_id": "skill-token-feature-priority",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        }
+      ],
+      "budget_per_task": 20,
+      "condition": "BASELINE",
+      "entry_hash": "50cd4b8da2b5760adf2fc47356c51e40728588bef664bb9d49ef74a463b12970",
+      "evals_used": [
+        450,
+        450
+      ],
+      "evaluation_split": "holdout",
+      "prev_hash": "cba0afd929ba2c2735e7d3441cbbf79eaabce48bc25f1b5421c4a85dd750bc35",
+      "prevented_attempts": [
+        0,
+        0
+      ],
+      "recorded_at": "2026-12-19T00:00:00+00:00",
+      "seeds": [
+        101,
+        103
+      ],
+      "seq": 27,
+      "stage": "evaluation",
+      "task_family": "arith_compose",
+      "tasks_solved": [
+        3,
+        3
+      ],
+      "timestamp": "2026-12-19T00:00:00+00:00",
+      "trusted": true,
+      "used_skills": []
+    },
+    "generation": {
+      "available_skills": [
+        {
+          "revision_checksum": "8c3a8319d72941471b23e8bdf8efb5dc5a94ddae3a1558a3462bb1a7b94c98ef",
+          "skill_id": "skill-list-feature-priority",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        }
+      ],
+      "confounded": false,
+      "entry_hash": "a1f64d87dbb81c5c92bc80fbe3e2733af02c8147cca999265af26a9c329cfb88",
+      "evidence_refs": [
+        "dev:grammar-sweep:list_transform"
+      ],
+      "generated_skill": {
+        "revision_checksum": "8c3a8319d72941471b23e8bdf8efb5dc5a94ddae3a1558a3462bb1a7b94c98ef",
+        "skill_id": "skill-list-feature-priority",
+        "version": 1
+      },
+      "generator": "extractor/1.0",
+      "inferred_explanations": [
+        "Programs sharing features with dev successes may be more likely to solve nearby tasks; this is an inference, not an isolated causal claim.",
+        "Technique effectiveness is inferred from the structured experiment observation; independent validation is required before deployment.",
+        "Feature priority weights were inferred by counting features in observed successful programs; this is associative evidence, not proof of causation."
+      ],
+      "observed_outcomes": [
+        {
+          "baseline_evals_used": 383,
+          "baseline_tasks_solved": 10,
+          "successful_programs": [
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": -1,
+              "map_op": "add"
+            },
+            {
+              "agg": "max",
+              "family": "list_transform",
+              "k": -3,
+              "map_op": "mul"
+            },
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": 2,
+              "map_op": "add"
+            },
+            {
+              "agg": "min",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "abs"
+            },
+            {
+              "agg": "count_pos",
+              "family": "list_transform",
+              "k": -3,
+              "map_op": "mul"
+            },
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "mul"
+            },
+            {
+              "agg": "max",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "square"
+            },
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "square"
+            },
+            {
+              "agg": "sum_absdiff",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "identity"
+            },
+            {
+              "agg": "max",
+              "family": "list_transform",
+              "k": 2,
+              "map_op": "mul"
+            },
+            {
+              "agg": "sum_absdiff",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "identity"
+            },
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": -1,
+              "map_op": "mul"
+            },
+            {
+              "agg": "count_pos",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "abs"
+            },
+            {
+              "agg": "min",
+              "family": "list_transform",
+              "k": -3,
+              "map_op": "add"
+            },
+            {
+              "agg": "max",
+              "family": "list_transform",
+              "k": -1,
+              "map_op": "add"
+            },
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "mul"
+            },
+            {
+              "agg": "min",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "square"
+            },
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "abs"
+            },
+            {
+              "agg": "sum_absdiff",
+              "family": "list_transform",
+              "k": 0,
+              "map_op": "identity"
+            },
+            {
+              "agg": "count_pos",
+              "family": "list_transform",
+              "k": -3,
+              "map_op": "mul"
+            },
+            {
+              "agg": "min",
+              "family": "list_transform",
+              "k": -1,
+              "map_op": "mul"
+            },
+            {
+              "agg": "max",
+              "family": "list_transform",
+              "k": -1,
+              "map_op": "mul"
+            },
+            {
+              "agg": "sum",
+              "family": "list_transform",
+              "k": 3,
+              "map_op": "mul"
+            },
+            {
+              "agg": "count_pos",
+              "family": "list_transform",
+              "k": -3,
+              "map_op": "mul"
+            }
+          ],
+          "tasks_attempted": 24
+        }
+      ],
+      "prev_hash": "GENESIS",
+      "recorded_at": "2026-12-19T00:00:00+00:00",
+      "seq": 1,
+      "source_experiment_ids": [
+        "EXP-AKS-DEV-SWEEP-LIST_TRANSFORM"
+      ],
+      "source_protocol_ids": [
+        "adaptive-skills-v1"
+      ],
+      "stage": "generation",
+      "timestamp": "2026-12-19T00:00:00+00:00"
+    },
+    "retrieval": {
+      "available_skills": [
+        {
+          "revision_checksum": "751252a6aa55f13fe0c5fe5e476769e5e1d771a0a48497f06c8cf54aad78c988",
+          "skill_id": "skill-arith-affine-constraint-search",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "8c3a8319d72941471b23e8bdf8efb5dc5a94ddae3a1558a3462bb1a7b94c98ef",
+          "skill_id": "skill-list-feature-priority",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "afc525920f21d991013f0644ebe5e50c7cd19478c32ed58a49e5936e14829b1a",
+          "skill_id": "skill-negative-avoid-fixed-program-reuse",
+          "skill_kind": "negative_knowledge",
+          "status": "REJECTED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "276e811b2348dec4a393c6ba9cd4f3e4102129b84d45376bffb65eaa19c48600",
+          "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+          "skill_kind": "negative_knowledge",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "b4271f86e94140eaa6133cd1c11ffbc5dbf6dba0335ef7984fa2d0e76814fa63",
+          "skill_id": "skill-proposed-list-confounded-sum",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "6d3ea987c3ac2557100880e77ffb55a07c60fbb262ec7b015f47778950965641",
+          "skill_id": "skill-proposed-token-confounded-vowels",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "db4e31a719ddae9acd0f1115fc831b4b8080c2fe735cce302357ec334a22f821",
+          "skill_id": "skill-rejected-negative-token-naive-claim",
+          "skill_kind": "negative_knowledge",
+          "status": "REJECTED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "e3b4856271ceed155597e7cfb2aff7d25b2d196405b841d1f4d3ed88f41313f6",
+          "skill_id": "skill-rejected-token-strip-digits",
+          "skill_kind": "technique",
+          "status": "REJECTED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "af55c947e066022fb06db7a0d152837de2fb871f78df03a3cebb4557bb0f8f1f",
+          "skill_id": "skill-token-feature-priority",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        }
+      ],
+      "combined": [
+        {
+          "role": "technique",
+          "skill_id": "skill-arith-affine-constraint-search",
+          "version": 1
+        },
+        {
+          "role": "negative_knowledge",
+          "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+          "version": 1
+        }
+      ],
+      "considered": [
+        {
+          "revision_checksum": "751252a6aa55f13fe0c5fe5e476769e5e1d771a0a48497f06c8cf54aad78c988",
+          "skill_id": "skill-arith-affine-constraint-search",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "8c3a8319d72941471b23e8bdf8efb5dc5a94ddae3a1558a3462bb1a7b94c98ef",
+          "skill_id": "skill-list-feature-priority",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "afc525920f21d991013f0644ebe5e50c7cd19478c32ed58a49e5936e14829b1a",
+          "skill_id": "skill-negative-avoid-fixed-program-reuse",
+          "skill_kind": "negative_knowledge",
+          "status": "REJECTED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "276e811b2348dec4a393c6ba9cd4f3e4102129b84d45376bffb65eaa19c48600",
+          "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+          "skill_kind": "negative_knowledge",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "b4271f86e94140eaa6133cd1c11ffbc5dbf6dba0335ef7984fa2d0e76814fa63",
+          "skill_id": "skill-proposed-list-confounded-sum",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "6d3ea987c3ac2557100880e77ffb55a07c60fbb262ec7b015f47778950965641",
+          "skill_id": "skill-proposed-token-confounded-vowels",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "db4e31a719ddae9acd0f1115fc831b4b8080c2fe735cce302357ec334a22f821",
+          "skill_id": "skill-rejected-negative-token-naive-claim",
+          "skill_kind": "negative_knowledge",
+          "status": "REJECTED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "e3b4856271ceed155597e7cfb2aff7d25b2d196405b841d1f4d3ed88f41313f6",
+          "skill_id": "skill-rejected-token-strip-digits",
+          "skill_kind": "technique",
+          "status": "REJECTED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "af55c947e066022fb06db7a0d152837de2fb871f78df03a3cebb4557bb0f8f1f",
+          "skill_id": "skill-token-feature-priority",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        }
+      ],
+      "entry_hash": "1b8caf78282a3d9e83e68cbcf8607ab193a80f9603383b0e99ea30efda393601",
+      "policy": {
+        "allowed_statuses": [
+          "VALIDATED"
+        ],
+        "include_composed": true,
+        "include_negative": true,
+        "include_positive": true,
+        "max_selected": 3,
+        "min_score": 0.0
+      },
+      "prev_hash": "0398b91c37b5017259fb1308c08ea26da736461c61f59d2cd1c6da0efdef2d85",
+      "query": {
+        "algorithm_class": "program_synthesis",
+        "features": {
+          "examples_count": 5
+        },
+        "tags": [],
+        "task_family": "arith_compose"
+      },
+      "recorded_at": "2026-12-19T00:00:00+00:00",
+      "rejected": [
+        {
+          "applicability": {
+            "algorithm_classes": [
+              "program_synthesis"
+            ],
+            "features": {},
+            "tags": [],
+            "task_families": [
+              "list_transform"
+            ]
+          },
+          "evidence_refs": [
+            "dev:grammar-sweep:list_transform"
+          ],
+          "failure_conditions": [
+            {
+              "field": "task_family",
+              "op": "ne",
+              "value": "list_transform"
+            }
+          ],
+          "instructions": [
+            "Order list_transform candidates by learned feature weights (descending), then lower cost and canonical key.",
+            "Use only as a search ordering; every candidate still consumes one eval-budget unit."
+          ],
+          "limitations": [
+            "Feature-frequency association can overfit the dev subset; validate independently."
+          ],
+          "name": "list-transform-feature-priority",
+          "reason": "failure_condition_matched:task_family:ne",
+          "revision_checksum": "8c3a8319d72941471b23e8bdf8efb5dc5a94ddae3a1558a3462bb1a7b94c98ef",
+          "score": null,
+          "skill_id": "skill-list-feature-priority",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "validation_metrics": {
+            "baseline_evals_used": 426,
+            "baseline_solved": 4,
+            "baseline_solved_per_100_evals": 0.9389671361502347,
+            "budget_per_task": 20,
+            "evals_saved": 0,
+            "guards_applied": 0,
+            "prevented_attempts": 0,
+            "regression_tasks": [
+              "tsk246_87193ba0400c8aa7"
+            ],
+            "skill_evals_used": 426,
+            "skill_ops": 0,
+            "skill_solved": 8,
+            "skill_solved_per_100_evals": 1.8779342723004695,
+            "solved_delta": 4,
+            "tasks_total": 24,
+            "verification_success_rate": 1.0
+          },
+          "version": 1
+        },
+        {
+          "applicability": {
+            "algorithm_classes": [
+              "program_synthesis"
+            ],
+            "features": {},
+            "tags": [],
+            "task_families": []
+          },
+          "evidence_refs": [
+            "dev:failure-probe:all_families:fixed_program_reuse"
+          ],
+          "failure_conditions": [],
+          "instructions": [
+            "Do not reuse another task's program as a shortcut; search from the current task's examples."
+          ],
+          "limitations": [
+            "Probe reuses one solved program per family; inter-task transfer may still exist for related tasks."
+          ],
+          "name": "negative-avoid-fixed-program-reuse",
+          "reason": "status_not_allowed:REJECTED",
+          "revision_checksum": "afc525920f21d991013f0644ebe5e50c7cd19478c32ed58a49e5936e14829b1a",
+          "score": null,
+          "skill_id": "skill-negative-avoid-fixed-program-reuse",
+          "skill_kind": "negative_knowledge",
+          "status": "REJECTED",
+          "validation_metrics": {
+            "forbidden_technique": "reuse_previous_program",
+            "max_allowed_solved_rate": 0.25,
+            "observed_failure_rate": 0.9166666666666666,
+            "observed_solved": 2,
+            "observed_solved_rate": 0.08333333333333333,
+            "prevented_attempts": 0,
+            "prevention_measured": false,
+            "probe_evals": 24,
+            "probe_ops": 90,
+            "tasks_attempted": 24,
+            "tasks_total": 24
+          },
+          "version": 1
+        },
+        {
+          "applicability": {
+            "algorithm_classes": [
+              "program_synthesis"
+            ],
+            "features": {},
+            "tags": [],
+            "task_families": [
+              "list_transform"
+            ]
+          },
+          "evidence_refs": [
+            "dev:confounded-run:token_rewrite"
+          ],
+          "failure_conditions": [],
+          "instructions": [
+            "Try agg=sum programs first."
+          ],
+          "limitations": [
+            "Co-occurred with another technique.",
+            "Attribution confounded: 2 techniques were used in experiment EXP-AKS-DEV-CONFOUNDED-TOKEN without isolated attribution."
+          ],
+          "name": "list-confounded-sum-first",
+          "reason": "status_not_allowed:PROPOSED",
+          "revision_checksum": "b4271f86e94140eaa6133cd1c11ffbc5dbf6dba0335ef7984fa2d0e76814fa63",
+          "score": null,
+          "skill_id": "skill-proposed-list-confounded-sum",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "validation_metrics": {},
+          "version": 1
+        },
+        {
+          "applicability": {
+            "algorithm_classes": [
+              "program_synthesis"
+            ],
+            "features": {},
+            "tags": [],
+            "task_families": [
+              "token_rewrite"
+            ]
+          },
+          "evidence_refs": [
+            "dev:confounded-run:token_rewrite"
+          ],
+          "failure_conditions": [],
+          "instructions": [
+            "Try replace_vowels programs first."
+          ],
+          "limitations": [
+            "Co-occurred with another technique.",
+            "Attribution confounded: 2 techniques were used in experiment EXP-AKS-DEV-CONFOUNDED-TOKEN without isolated attribution."
+          ],
+          "name": "token-confounded-vowels-first",
+          "reason": "status_not_allowed:PROPOSED",
+          "revision_checksum": "6d3ea987c3ac2557100880e77ffb55a07c60fbb262ec7b015f47778950965641",
+          "score": null,
+          "skill_id": "skill-proposed-token-confounded-vowels",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "validation_metrics": {},
+          "version": 1
+        },
+        {
+          "applicability": {
+            "algorithm_classes": [
+              "program_synthesis"
+            ],
+            "features": {},
+            "tags": [],
+            "task_families": [
+              "token_rewrite"
+            ]
+          },
+          "evidence_refs": [
+            "dev:single-failure:token_rewrite:naive_enumeration"
+          ],
+          "failure_conditions": [],
+          "instructions": [
+            "Avoid naive enumeration for token_rewrite."
+          ],
+          "limitations": [
+            "Based on a single early failure; overbroad generalization."
+          ],
+          "name": "negative-token-naive-claim",
+          "reason": "status_not_allowed:REJECTED",
+          "revision_checksum": "db4e31a719ddae9acd0f1115fc831b4b8080c2fe735cce302357ec334a22f821",
+          "score": null,
+          "skill_id": "skill-rejected-negative-token-naive-claim",
+          "skill_kind": "negative_knowledge",
+          "status": "REJECTED",
+          "validation_metrics": {
+            "forbidden_technique": "naive_enumeration",
+            "max_allowed_solved_rate": 0.25,
+            "observed_failure_rate": 0.625,
+            "observed_solved": 9,
+            "observed_solved_rate": 0.375,
+            "prevented_attempts": 24,
+            "prevention_measured": true,
+            "probe_evals": 382,
+            "probe_ops": 0,
+            "tasks_attempted": 24,
+            "tasks_total": 24
+          },
+          "version": 1
+        },
+        {
+          "applicability": {
+            "algorithm_classes": [
+              "program_synthesis"
+            ],
+            "features": {},
+            "tags": [],
+            "task_families": [
+              "token_rewrite"
+            ]
+          },
+          "evidence_refs": [
+            "dev:pilot:token_rewrite:strip_digits_first"
+          ],
+          "failure_conditions": [],
+          "instructions": [
+            "Try step1=strip_digits programs before other token rewrites."
+          ],
+          "limitations": [
+            "Narrow pilot hypothesis."
+          ],
+          "name": "token-strip-digits-first",
+          "reason": "status_not_allowed:REJECTED",
+          "revision_checksum": "e3b4856271ceed155597e7cfb2aff7d25b2d196405b841d1f4d3ed88f41313f6",
+          "score": null,
+          "skill_id": "skill-rejected-token-strip-digits",
+          "skill_kind": "technique",
+          "status": "REJECTED",
+          "validation_metrics": {
+            "baseline_evals_used": 382,
+            "baseline_solved": 9,
+            "baseline_solved_per_100_evals": 2.356020942408377,
+            "budget_per_task": 20,
+            "evals_saved": -55,
+            "guards_applied": 0,
+            "prevented_attempts": 0,
+            "regression_tasks": [
+              "tsk246_9fc5bb56cd21d271",
+              "tsk246_467ef83fa07534a7",
+              "tsk246_b85056b559bfd65b",
+              "tsk246_436043640576aaf2"
+            ],
+            "skill_evals_used": 437,
+            "skill_ops": 0,
+            "skill_solved": 7,
+            "skill_solved_per_100_evals": 1.6018306636155606,
+            "solved_delta": -2,
+            "tasks_total": 24,
+            "verification_success_rate": 1.0
+          },
+          "version": 1
+        },
+        {
+          "applicability": {
+            "algorithm_classes": [
+              "program_synthesis"
+            ],
+            "features": {},
+            "tags": [],
+            "task_families": [
+              "token_rewrite"
+            ]
+          },
+          "evidence_refs": [
+            "dev:grammar-sweep:token_rewrite"
+          ],
+          "failure_conditions": [
+            {
+              "field": "task_family",
+              "op": "ne",
+              "value": "token_rewrite"
+            }
+          ],
+          "instructions": [
+            "Order token_rewrite candidates by learned feature weights (descending), then lower cost and canonical key.",
+            "Use only as a search ordering; every candidate still consumes one eval-budget unit."
+          ],
+          "limitations": [
+            "Feature-frequency association can overfit the dev subset; validate independently."
+          ],
+          "name": "token-rewrite-feature-priority",
+          "reason": "failure_condition_matched:task_family:ne",
+          "revision_checksum": "af55c947e066022fb06db7a0d152837de2fb871f78df03a3cebb4557bb0f8f1f",
+          "score": null,
+          "skill_id": "skill-token-feature-priority",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "validation_metrics": {
+            "baseline_evals_used": 382,
+            "baseline_solved": 9,
+            "baseline_solved_per_100_evals": 2.356020942408377,
+            "budget_per_task": 20,
+            "evals_saved": 74,
+            "guards_applied": 0,
+            "prevented_attempts": 0,
+            "regression_tasks": [
+              "tsk246_9fc5bb56cd21d271",
+              "tsk246_6931b637ea64ce19",
+              "tsk246_436043640576aaf2"
+            ],
+            "skill_evals_used": 308,
+            "skill_ops": 0,
+            "skill_solved": 14,
+            "skill_solved_per_100_evals": 4.545454545454546,
+            "solved_delta": 5,
+            "tasks_total": 24,
+            "verification_success_rate": 1.0
+          },
+          "version": 1
+        }
+      ],
+      "retrieval_id": "ret_bfe636fd86d8dfa9",
+      "selected": [
+        {
+          "applicability": {
+            "algorithm_classes": [
+              "program_synthesis"
+            ],
+            "features": {},
+            "tags": [],
+            "task_families": [
+              "arith_compose"
+            ]
+          },
+          "evidence_refs": [
+            "dev:trial:arith_compose:affine_constraint_search"
+          ],
+          "failure_conditions": [
+            {
+              "field": "task_family",
+              "op": "ne",
+              "value": "arith_compose"
+            },
+            {
+              "field": "features.examples_count",
+              "op": "lt",
+              "value": 2
+            }
+          ],
+          "instructions": [
+            "Use task examples to derive consistent affine_mod_offset parameter candidates.",
+            "Test generated candidates first, then fall back to lower-cost canonical enumeration.",
+            "Every candidate test consumes one eval-budget unit; inference ops are counted separately."
+          ],
+          "limitations": [
+            "Assumes integer affine task family and sufficiently informative examples."
+          ],
+          "name": "arith-affine-constraint-search",
+          "revision_checksum": "751252a6aa55f13fe0c5fe5e476769e5e1d771a0a48497f06c8cf54aad78c988",
+          "score": 1.9666666666666668,
+          "score_rationale": {
+            "base": 1.0,
+            "evals_saved": 426.0,
+            "family_match": true,
+            "validated_solved_delta_rate": 0.9166666666666666
+          },
+          "skill_id": "skill-arith-affine-constraint-search",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "validation_metrics": {
+            "baseline_evals_used": 450,
+            "baseline_solved": 2,
+            "baseline_solved_per_100_evals": 0.4444444444444444,
+            "budget_per_task": 20,
+            "evals_saved": 426,
+            "guards_applied": 0,
+            "prevented_attempts": 0,
+            "regression_tasks": [],
+            "skill_evals_used": 24,
+            "skill_ops": 20432,
+            "skill_solved": 24,
+            "skill_solved_per_100_evals": 100.0,
+            "solved_delta": 22,
+            "tasks_total": 24,
+            "verification_success_rate": 1.0
+          },
+          "version": 1
+        },
+        {
+          "applicability": {
+            "algorithm_classes": [
+              "program_synthesis"
+            ],
+            "features": {},
+            "tags": [],
+            "task_families": [
+              "arith_compose"
+            ]
+          },
+          "evidence_refs": [
+            "dev:failure-probe:arith_compose:naive_enumeration"
+          ],
+          "failure_conditions": [],
+          "instructions": [
+            "Do not rely on naive enumeration alone for arith_compose; use a targeted procedure or explicit guard."
+          ],
+          "limitations": [
+            "Failure evidence is specific to the frozen grammar and small budget."
+          ],
+          "name": "negative-avoid-naive-arith-bruteforce",
+          "revision_checksum": "276e811b2348dec4a393c6ba9cd4f3e4102129b84d45376bffb65eaa19c48600",
+          "score": 1.4583333333333333,
+          "score_rationale": {
+            "base": 1.0,
+            "family_match": true,
+            "negative_failure_rate": 0.9166666666666666
+          },
+          "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+          "skill_kind": "negative_knowledge",
+          "status": "VALIDATED",
+          "validation_metrics": {
+            "forbidden_technique": "naive_enumeration",
+            "max_allowed_solved_rate": 0.25,
+            "observed_failure_rate": 0.9166666666666666,
+            "observed_solved": 2,
+            "observed_solved_rate": 0.08333333333333333,
+            "prevented_attempts": 24,
+            "prevention_measured": true,
+            "probe_evals": 450,
+            "probe_ops": 0,
+            "tasks_attempted": 24,
+            "tasks_total": 24
+          },
+          "version": 1
+        }
+      ],
+      "seq": 17,
+      "stage": "retrieval",
+      "timestamp": "2026-12-19T00:00:00+00:00",
+      "trusted": true,
+      "warnings": [
+        {
+          "conditions": [
+            {
+              "field": "task_family",
+              "op": "eq",
+              "value": "arith_compose"
+            }
+          ],
+          "evidence_refs": [
+            "dev:failure-probe:arith_compose:naive_enumeration"
+          ],
+          "recommendation": "Avoid naive enumeration of arith_compose programs as the primary strategy within a small budget.",
+          "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+          "version": 1
+        }
+      ]
+    },
+    "validation": {
+      "available_skills": [
+        {
+          "revision_checksum": "751252a6aa55f13fe0c5fe5e476769e5e1d771a0a48497f06c8cf54aad78c988",
+          "skill_id": "skill-arith-affine-constraint-search",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "8c3a8319d72941471b23e8bdf8efb5dc5a94ddae3a1558a3462bb1a7b94c98ef",
+          "skill_id": "skill-list-feature-priority",
+          "skill_kind": "technique",
+          "status": "VALIDATED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "afc525920f21d991013f0644ebe5e50c7cd19478c32ed58a49e5936e14829b1a",
+          "skill_id": "skill-negative-avoid-fixed-program-reuse",
+          "skill_kind": "negative_knowledge",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "276e811b2348dec4a393c6ba9cd4f3e4102129b84d45376bffb65eaa19c48600",
+          "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+          "skill_kind": "negative_knowledge",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "b4271f86e94140eaa6133cd1c11ffbc5dbf6dba0335ef7984fa2d0e76814fa63",
+          "skill_id": "skill-proposed-list-confounded-sum",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "6d3ea987c3ac2557100880e77ffb55a07c60fbb262ec7b015f47778950965641",
+          "skill_id": "skill-proposed-token-confounded-vowels",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "db4e31a719ddae9acd0f1115fc831b4b8080c2fe735cce302357ec334a22f821",
+          "skill_id": "skill-rejected-negative-token-naive-claim",
+          "skill_kind": "negative_knowledge",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "e3b4856271ceed155597e7cfb2aff7d25b2d196405b841d1f4d3ed88f41313f6",
+          "skill_id": "skill-rejected-token-strip-digits",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        },
+        {
+          "revision_checksum": "af55c947e066022fb06db7a0d152837de2fb871f78df03a3cebb4557bb0f8f1f",
+          "skill_id": "skill-token-feature-priority",
+          "skill_kind": "technique",
+          "status": "PROPOSED",
+          "version": 1
+        }
+      ],
+      "entry_hash": "5add461bc159193381647734e89fdbdbe9eca36385e696e6f6c79e8172456b73",
+      "evidence_refs": [
+        "validation:skill-list-feature-priority:v1:budget=20",
+        "validation:tsk246_34013976d41679f2",
+        "validation:tsk246_35ab9b588db8056b",
+        "validation:tsk246_384534c09737ee15",
+        "validation:tsk246_44d4e9c0563b3a4a",
+        "validation:tsk246_462a69ea37d33f15",
+        "validation:tsk246_468f61a1d93da0e0",
+        "validation:tsk246_4abc5d578baf5f5c",
+        "validation:tsk246_4d09ae5de215aff5",
+        "validation:tsk246_680e5023edc2f7d8",
+        "validation:tsk246_7efc9b778c568ab8",
+        "validation:tsk246_8539ea5531ebd1d0",
+        "validation:tsk246_87193ba0400c8aa7",
+        "validation:tsk246_88946c2b53982fb1",
+        "validation:tsk246_93b72b369ddf5f0c",
+        "validation:tsk246_9f2b37ab267e86bd",
+        "validation:tsk246_bddef7cc4dd00a17",
+        "validation:tsk246_c93bb6ccb23ddf3d",
+        "validation:tsk246_ccdee88e6740fc1c",
+        "validation:tsk246_d1284d126d4b938f",
+        "validation:tsk246_d7e5633497731619",
+        "validation:tsk246_d80fc66c10b0c627",
+        "validation:tsk246_db14de9348ee17e2",
+        "validation:tsk246_e51ef09850c348ef",
+        "validation:tsk246_f11151c6786ce413"
+      ],
+      "independent": true,
+      "metrics": {
+        "baseline_evals_used": 426,
+        "baseline_solved": 4,
+        "baseline_solved_per_100_evals": 0.9389671361502347,
+        "budget_per_task": 20,
+        "evals_saved": 0,
+        "guards_applied": 0,
+        "prevented_attempts": 0,
+        "regression_tasks": [
+          "tsk246_87193ba0400c8aa7"
+        ],
+        "skill_evals_used": 426,
+        "skill_ops": 0,
+        "skill_solved": 8,
+        "skill_solved_per_100_evals": 1.8779342723004695,
+        "solved_delta": 4,
+        "tasks_total": 24,
+        "verification_success_rate": 1.0
+      },
+      "outcome": "VALIDATED",
+      "prev_hash": "c4fcfe796da69d695fcd92ef262d309d51782687189af46201054a7c1d62af04",
+      "recorded_at": "2026-12-19T00:00:00+00:00",
+      "seq": 10,
+      "skill": {
+        "skill_id": "skill-list-feature-priority",
+        "version": 1
+      },
+      "stage": "validation",
+      "tests": [
+        {
+          "detail": "n=24",
+          "name": "validation_tasks_present",
+          "passed": true
+        },
+        {
+          "detail": "label=validation; fresh validation seeds; disjoint from generation tasks",
+          "name": "disjoint_validation_split",
+          "passed": true
+        },
+        {
+          "baseline": 4,
+          "candidate": 8,
+          "name": "no_regression",
+          "passed": true
+        },
+        {
+          "evals_saved": 0,
+          "material_cost_threshold_fraction": 0.1,
+          "name": "improvement_or_material_cost_reduction",
+          "passed": true,
+          "solved_delta": 4
+        },
+        {
+          "max_evals": 480,
+          "name": "budget_respected",
+          "passed": true,
+          "skill_evals_used": 426
+        }
+      ],
+      "timestamp": "2026-12-19T00:00:00+00:00",
+      "validation_id": "val_9458e05eee6c2b0c",
+      "validation_tasks": [
+        "tsk246_9f2b37ab267e86bd",
+        "tsk246_88946c2b53982fb1",
+        "tsk246_8539ea5531ebd1d0",
+        "tsk246_d80fc66c10b0c627",
+        "tsk246_462a69ea37d33f15",
+        "tsk246_680e5023edc2f7d8",
+        "tsk246_7efc9b778c568ab8",
+        "tsk246_4abc5d578baf5f5c",
+        "tsk246_384534c09737ee15",
+        "tsk246_4d09ae5de215aff5",
+        "tsk246_35ab9b588db8056b",
+        "tsk246_d7e5633497731619",
+        "tsk246_bddef7cc4dd00a17",
+        "tsk246_f11151c6786ce413",
+        "tsk246_87193ba0400c8aa7",
+        "tsk246_34013976d41679f2",
+        "tsk246_ccdee88e6740fc1c",
+        "tsk246_d1284d126d4b938f",
+        "tsk246_93b72b369ddf5f0c",
+        "tsk246_c93bb6ccb23ddf3d",
+        "tsk246_e51ef09850c348ef",
+        "tsk246_db14de9348ee17e2",
+        "tsk246_44d4e9c0563b3a4a",
+        "tsk246_468f61a1d93da0e0"
+      ],
+      "validator": "validator.component/1.0"
+    }
+  },
+  "note": "One representative event per provenance stage, copied from the full hash-chained log."
+}

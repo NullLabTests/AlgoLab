@@ -1,0 +1,581 @@
+{
+  "ablation_design": {
+    "ABLATION_ALL_PROPOSED": "Untrusted diagnostic allowing PROPOSED skills alongside validated ones; excluded from trusted comparisons.",
+    "ABLATION_BOTH_NO_COMPOSITION": "Positive validated skills + negative guards without composition.",
+    "ABLATION_FAILURE_ONLY": "Validated negative knowledge only; no positive skill ordering, no composition.",
+    "ABLATION_SUCCESS_ONLY": "Positive validated skills only; no negative guards, no composition.",
+    "ADAPTIVE": "Validated-only retrieval + composition (positive skills and negative guards)."
+  },
+  "budget_accounting": {
+    "budget_per_task": 20,
+    "equality": "All arms receive the same tasks and per-task eval budget.",
+    "eval_budget_unit": "one candidate program evaluated against one task's examples",
+    "skill_ops_note": "Skill implementation operations (e.g. constraint inference checks) are counted separately as skill_ops/total_ops. Eval-budget equality is enforced; total compute is not claimed equal."
+  },
+  "comparisons": {
+    "ABLATION_ALL_PROPOSED_vs_BASELINE": {
+      "overall": {
+        "status": "not_applicable_untrusted_or_missing"
+      },
+      "per_family": {
+        "arith_compose": {
+          "status": "not_applicable_untrusted_or_missing"
+        },
+        "list_transform": {
+          "status": "not_applicable_untrusted_or_missing"
+        },
+        "token_rewrite": {
+          "status": "not_applicable_untrusted_or_missing"
+        }
+      },
+      "trusted": false
+    },
+    "ABLATION_BOTH_NO_COMPOSITION_vs_BASELINE": {
+      "overall": {
+        "baseline_evals": 1202,
+        "baseline_prevented_attempts": 0,
+        "baseline_skill_ops": 0,
+        "baseline_solved": 22,
+        "bootstrap_ci_high": 0.4722222222222222,
+        "bootstrap_ci_low": 0.18055555555555555,
+        "bootstrap_iterations": 2000,
+        "candidate_evals": 761,
+        "candidate_prevented_attempts": 0,
+        "candidate_skill_ops": 18308,
+        "candidate_solved": 46,
+        "delta_mean_solved_probability": 0.3333333333333333,
+        "delta_sum_tasks": 24.0,
+        "evals_saved": 441,
+        "n_tasks": 72,
+        "regression_count": 6,
+        "regression_tasks": [
+          "list_transform:tsk246_348fa7ed03ea818e",
+          "list_transform:tsk246_40501a01146f7750",
+          "list_transform:tsk246_a99075d5f4e400ea",
+          "list_transform:tsk246_c61107683135d669",
+          "token_rewrite:tsk246_6ab308272fe7be2d",
+          "token_rewrite:tsk246_ffb3ed17cee4e869"
+        ],
+        "status": "descriptive_paired_tasks"
+      },
+      "per_family": {
+        "arith_compose": {
+          "baseline_evals": 450,
+          "baseline_prevented_attempts": 0,
+          "baseline_skill_ops": 0,
+          "baseline_solved": 3,
+          "bootstrap_ci_high": 1.0,
+          "bootstrap_ci_low": 0.7083333333333334,
+          "bootstrap_iterations": 2000,
+          "candidate_evals": 24,
+          "candidate_prevented_attempts": 0,
+          "candidate_skill_ops": 18308,
+          "candidate_solved": 24,
+          "delta_mean_solved_probability": 0.875,
+          "delta_sum_tasks": 21.0,
+          "evals_saved": 426,
+          "n_tasks": 24,
+          "regression_count": 0,
+          "regression_tasks": [],
+          "status": "descriptive_paired_tasks"
+        },
+        "list_transform": {
+          "baseline_evals": 375,
+          "baseline_prevented_attempts": 0,
+          "baseline_skill_ops": 0,
+          "baseline_solved": 9,
+          "bootstrap_ci_high": 0.2916666666666667,
+          "bootstrap_ci_low": -0.20833333333333334,
+          "bootstrap_iterations": 2000,
+          "candidate_evals": 387,
+          "candidate_prevented_attempts": 0,
+          "candidate_skill_ops": 0,
+          "candidate_solved": 10,
+          "delta_mean_solved_probability": 0.041666666666666664,
+          "delta_sum_tasks": 1.0,
+          "evals_saved": -12,
+          "n_tasks": 24,
+          "regression_count": 4,
+          "regression_tasks": [
+            "list_transform:tsk246_348fa7ed03ea818e",
+            "list_transform:tsk246_40501a01146f7750",
+            "list_transform:tsk246_a99075d5f4e400ea",
+            "list_transform:tsk246_c61107683135d669"
+          ],
+          "status": "descriptive_paired_tasks"
+        },
+        "token_rewrite": {
+          "baseline_evals": 377,
+          "baseline_prevented_attempts": 0,
+          "baseline_skill_ops": 0,
+          "baseline_solved": 10,
+          "bootstrap_ci_high": 0.2916666666666667,
+          "bootstrap_ci_low": -0.08333333333333333,
+          "bootstrap_iterations": 2000,
+          "candidate_evals": 350,
+          "candidate_prevented_attempts": 0,
+          "candidate_skill_ops": 0,
+          "candidate_solved": 12,
+          "delta_mean_solved_probability": 0.08333333333333333,
+          "delta_sum_tasks": 2.0,
+          "evals_saved": 27,
+          "n_tasks": 24,
+          "regression_count": 2,
+          "regression_tasks": [
+            "token_rewrite:tsk246_6ab308272fe7be2d",
+            "token_rewrite:tsk246_ffb3ed17cee4e869"
+          ],
+          "status": "descriptive_paired_tasks"
+        }
+      },
+      "trusted": true
+    },
+    "ABLATION_FAILURE_ONLY_vs_BASELINE": {
+      "overall": {
+        "baseline_evals": 1202,
+        "baseline_prevented_attempts": 0,
+        "baseline_skill_ops": 0,
+        "baseline_solved": 22,
+        "bootstrap_ci_high": 0.0,
+        "bootstrap_ci_low": -0.09722222222222222,
+        "bootstrap_iterations": 2000,
+        "candidate_evals": 752,
+        "candidate_prevented_attempts": 24,
+        "candidate_skill_ops": 0,
+        "candidate_solved": 19,
+        "delta_mean_solved_probability": -0.041666666666666664,
+        "delta_sum_tasks": -3.0,
+        "evals_saved": 450,
+        "n_tasks": 72,
+        "regression_count": 3,
+        "regression_tasks": [
+          "arith_compose:tsk246_82f216658d382f1c",
+          "arith_compose:tsk246_bda159d1d196ed7a",
+          "arith_compose:tsk246_e9b2cee8febfa36a"
+        ],
+        "status": "descriptive_paired_tasks"
+      },
+      "per_family": {
+        "arith_compose": {
+          "baseline_evals": 450,
+          "baseline_prevented_attempts": 0,
+          "baseline_skill_ops": 0,
+          "baseline_solved": 3,
+          "bootstrap_ci_high": 0.0,
+          "bootstrap_ci_low": -0.2916666666666667,
+          "bootstrap_iterations": 2000,
+          "candidate_evals": 0,
+          "candidate_prevented_attempts": 24,
+          "candidate_skill_ops": 0,
+          "candidate_solved": 0,
+          "delta_mean_solved_probability": -0.125,
+          "delta_sum_tasks": -3.0,
+          "evals_saved": 450,
+          "n_tasks": 24,
+          "regression_count": 3,
+          "regression_tasks": [
+            "arith_compose:tsk246_82f216658d382f1c",
+            "arith_compose:tsk246_bda159d1d196ed7a",
+            "arith_compose:tsk246_e9b2cee8febfa36a"
+          ],
+          "status": "descriptive_paired_tasks"
+        },
+        "list_transform": {
+          "baseline_evals": 375,
+          "baseline_prevented_attempts": 0,
+          "baseline_skill_ops": 0,
+          "baseline_solved": 9,
+          "bootstrap_ci_high": 0.0,
+          "bootstrap_ci_low": 0.0,
+          "bootstrap_iterations": 2000,
+          "candidate_evals": 375,
+          "candidate_prevented_attempts": 0,
+          "candidate_skill_ops": 0,
+          "candidate_solved": 9,
+          "delta_mean_solved_probability": 0.0,
+          "delta_sum_tasks": 0.0,
+          "evals_saved": 0,
+          "n_tasks": 24,
+          "regression_count": 0,
+          "regression_tasks": [],
+          "status": "descriptive_paired_tasks"
+        },
+        "token_rewrite": {
+          "baseline_evals": 377,
+          "baseline_prevented_attempts": 0,
+          "baseline_skill_ops": 0,
+          "baseline_solved": 10,
+          "bootstrap_ci_high": 0.0,
+          "bootstrap_ci_low": 0.0,
+          "bootstrap_iterations": 2000,
+          "candidate_evals": 377,
+          "candidate_prevented_attempts": 0,
+          "candidate_skill_ops": 0,
+          "candidate_solved": 10,
+          "delta_mean_solved_probability": 0.0,
+          "delta_sum_tasks": 0.0,
+          "evals_saved": 0,
+          "n_tasks": 24,
+          "regression_count": 0,
+          "regression_tasks": [],
+          "status": "descriptive_paired_tasks"
+        }
+      },
+      "trusted": true
+    },
+    "ABLATION_SUCCESS_ONLY_vs_BASELINE": {
+      "overall": {
+        "baseline_evals": 1202,
+        "baseline_prevented_attempts": 0,
+        "baseline_skill_ops": 0,
+        "baseline_solved": 22,
+        "bootstrap_ci_high": 0.4722222222222222,
+        "bootstrap_ci_low": 0.18055555555555555,
+        "bootstrap_iterations": 2000,
+        "candidate_evals": 761,
+        "candidate_prevented_attempts": 0,
+        "candidate_skill_ops": 18308,
+        "candidate_solved": 46,
+        "delta_mean_solved_probability": 0.3333333333333333,
+        "delta_sum_tasks": 24.0,
+        "evals_saved": 441,
+        "n_tasks": 72,
+        "regression_count": 6,
+        "regression_tasks": [
+          "list_transform:tsk246_348fa7ed03ea818e",
+          "list_transform:tsk246_40501a01146f7750",
+          "list_transform:tsk246_a99075d5f4e400ea",
+          "list_transform:tsk246_c61107683135d669",
+          "token_rewrite:tsk246_6ab308272fe7be2d",
+          "token_rewrite:tsk246_ffb3ed17cee4e869"
+        ],
+        "status": "descriptive_paired_tasks"
+      },
+      "per_family": {
+        "arith_compose": {
+          "baseline_evals": 450,
+          "baseline_prevented_attempts": 0,
+          "baseline_skill_ops": 0,
+          "baseline_solved": 3,
+          "bootstrap_ci_high": 1.0,
+          "bootstrap_ci_low": 0.7083333333333334,
+          "bootstrap_iterations": 2000,
+          "candidate_evals": 24,
+          "candidate_prevented_attempts": 0,
+          "candidate_skill_ops": 18308,
+          "candidate_solved": 24,
+          "delta_mean_solved_probability": 0.875,
+          "delta_sum_tasks": 21.0,
+          "evals_saved": 426,
+          "n_tasks": 24,
+          "regression_count": 0,
+          "regression_tasks": [],
+          "status": "descriptive_paired_tasks"
+        },
+        "list_transform": {
+          "baseline_evals": 375,
+          "baseline_prevented_attempts": 0,
+          "baseline_skill_ops": 0,
+          "baseline_solved": 9,
+          "bootstrap_ci_high": 0.2916666666666667,
+          "bootstrap_ci_low": -0.20833333333333334,
+          "bootstrap_iterations": 2000,
+          "candidate_evals": 387,
+          "candidate_prevented_attempts": 0,
+          "candidate_skill_ops": 0,
+          "candidate_solved": 10,
+          "delta_mean_solved_probability": 0.041666666666666664,
+          "delta_sum_tasks": 1.0,
+          "evals_saved": -12,
+          "n_tasks": 24,
+          "regression_count": 4,
+          "regression_tasks": [
+            "list_transform:tsk246_348fa7ed03ea818e",
+            "list_transform:tsk246_40501a01146f7750",
+            "list_transform:tsk246_a99075d5f4e400ea",
+            "list_transform:tsk246_c61107683135d669"
+          ],
+          "status": "descriptive_paired_tasks"
+        },
+        "token_rewrite": {
+          "baseline_evals": 377,
+          "baseline_prevented_attempts": 0,
+          "baseline_skill_ops": 0,
+          "baseline_solved": 10,
+          "bootstrap_ci_high": 0.2916666666666667,
+          "bootstrap_ci_low": -0.08333333333333333,
+          "bootstrap_iterations": 2000,
+          "candidate_evals": 350,
+          "candidate_prevented_attempts": 0,
+          "candidate_skill_ops": 0,
+          "candidate_solved": 12,
+          "delta_mean_solved_probability": 0.08333333333333333,
+          "delta_sum_tasks": 2.0,
+          "evals_saved": 27,
+          "n_tasks": 24,
+          "regression_count": 2,
+          "regression_tasks": [
+            "token_rewrite:tsk246_6ab308272fe7be2d",
+            "token_rewrite:tsk246_ffb3ed17cee4e869"
+          ],
+          "status": "descriptive_paired_tasks"
+        }
+      },
+      "trusted": true
+    },
+    "ADAPTIVE_vs_BASELINE": {
+      "overall": {
+        "baseline_evals": 1202,
+        "baseline_prevented_attempts": 0,
+        "baseline_skill_ops": 0,
+        "baseline_solved": 22,
+        "bootstrap_ci_high": 0.4722222222222222,
+        "bootstrap_ci_low": 0.18055555555555555,
+        "bootstrap_iterations": 2000,
+        "candidate_evals": 761,
+        "candidate_prevented_attempts": 0,
+        "candidate_skill_ops": 18308,
+        "candidate_solved": 46,
+        "delta_mean_solved_probability": 0.3333333333333333,
+        "delta_sum_tasks": 24.0,
+        "evals_saved": 441,
+        "n_tasks": 72,
+        "regression_count": 6,
+        "regression_tasks": [
+          "list_transform:tsk246_348fa7ed03ea818e",
+          "list_transform:tsk246_40501a01146f7750",
+          "list_transform:tsk246_a99075d5f4e400ea",
+          "list_transform:tsk246_c61107683135d669",
+          "token_rewrite:tsk246_6ab308272fe7be2d",
+          "token_rewrite:tsk246_ffb3ed17cee4e869"
+        ],
+        "status": "descriptive_paired_tasks"
+      },
+      "per_family": {
+        "arith_compose": {
+          "baseline_evals": 450,
+          "baseline_prevented_attempts": 0,
+          "baseline_skill_ops": 0,
+          "baseline_solved": 3,
+          "bootstrap_ci_high": 1.0,
+          "bootstrap_ci_low": 0.7083333333333334,
+          "bootstrap_iterations": 2000,
+          "candidate_evals": 24,
+          "candidate_prevented_attempts": 0,
+          "candidate_skill_ops": 18308,
+          "candidate_solved": 24,
+          "delta_mean_solved_probability": 0.875,
+          "delta_sum_tasks": 21.0,
+          "evals_saved": 426,
+          "n_tasks": 24,
+          "regression_count": 0,
+          "regression_tasks": [],
+          "status": "descriptive_paired_tasks"
+        },
+        "list_transform": {
+          "baseline_evals": 375,
+          "baseline_prevented_attempts": 0,
+          "baseline_skill_ops": 0,
+          "baseline_solved": 9,
+          "bootstrap_ci_high": 0.2916666666666667,
+          "bootstrap_ci_low": -0.20833333333333334,
+          "bootstrap_iterations": 2000,
+          "candidate_evals": 387,
+          "candidate_prevented_attempts": 0,
+          "candidate_skill_ops": 0,
+          "candidate_solved": 10,
+          "delta_mean_solved_probability": 0.041666666666666664,
+          "delta_sum_tasks": 1.0,
+          "evals_saved": -12,
+          "n_tasks": 24,
+          "regression_count": 4,
+          "regression_tasks": [
+            "list_transform:tsk246_348fa7ed03ea818e",
+            "list_transform:tsk246_40501a01146f7750",
+            "list_transform:tsk246_a99075d5f4e400ea",
+            "list_transform:tsk246_c61107683135d669"
+          ],
+          "status": "descriptive_paired_tasks"
+        },
+        "token_rewrite": {
+          "baseline_evals": 377,
+          "baseline_prevented_attempts": 0,
+          "baseline_skill_ops": 0,
+          "baseline_solved": 10,
+          "bootstrap_ci_high": 0.2916666666666667,
+          "bootstrap_ci_low": -0.08333333333333333,
+          "bootstrap_iterations": 2000,
+          "candidate_evals": 350,
+          "candidate_prevented_attempts": 0,
+          "candidate_skill_ops": 0,
+          "candidate_solved": 12,
+          "delta_mean_solved_probability": 0.08333333333333333,
+          "delta_sum_tasks": 2.0,
+          "evals_saved": 27,
+          "n_tasks": 24,
+          "regression_count": 2,
+          "regression_tasks": [
+            "token_rewrite:tsk246_6ab308272fe7be2d",
+            "token_rewrite:tsk246_ffb3ed17cee4e869"
+          ],
+          "status": "descriptive_paired_tasks"
+        }
+      },
+      "trusted": true
+    }
+  },
+  "evaluation_suite_version": "adaptive-skills-eval/1.0",
+  "inappropriate_skill_degradation": {
+    "holdout_regressions_in_trusted_arms": {
+      "ABLATION_BOTH_NO_COMPOSITION": 6,
+      "ABLATION_FAILURE_ONLY": 3,
+      "ABLATION_SUCCESS_ONLY": 6,
+      "ADAPTIVE": 6
+    },
+    "rejected_skills": [
+      {
+        "baseline_solved": null,
+        "candidate_solved": null,
+        "observed_solved_rate": 0.08333333333333333,
+        "rejected_by_tests": [
+          "prevention_available"
+        ],
+        "skill_id": "skill-negative-avoid-fixed-program-reuse",
+        "solved_delta": null,
+        "status": "REJECTED",
+        "validation_status": "REJECTED",
+        "version": 1
+      },
+      {
+        "baseline_solved": null,
+        "candidate_solved": null,
+        "observed_solved_rate": 0.375,
+        "rejected_by_tests": [
+          "failure_condition_reproduced"
+        ],
+        "skill_id": "skill-rejected-negative-token-naive-claim",
+        "solved_delta": null,
+        "status": "REJECTED",
+        "validation_status": "REJECTED",
+        "version": 1
+      },
+      {
+        "baseline_solved": 9,
+        "candidate_solved": 7,
+        "observed_solved_rate": null,
+        "rejected_by_tests": [
+          "no_regression",
+          "improvement_or_material_cost_reduction"
+        ],
+        "skill_id": "skill-rejected-token-strip-digits",
+        "solved_delta": -2,
+        "status": "REJECTED",
+        "validation_status": "REJECTED",
+        "version": 1
+      }
+    ],
+    "untrusted_all_proposed_vs_adaptive": {
+      "adaptive_mean_tasks_solved": 15.333333333333334,
+      "adaptive_per_family": {
+        "arith_compose": 24.0,
+        "list_transform": 10.0,
+        "token_rewrite": 12.0
+      },
+      "all_proposed_mean_tasks_solved": 14.0,
+      "all_proposed_per_family": {
+        "arith_compose": 24.0,
+        "list_transform": 9.0,
+        "token_rewrite": 9.0
+      },
+      "mean_tasks_solved_delta": -1.333333333333334,
+      "note": "All-proposed is a diagnostic arm only and never feeds trusted benchmark paths. Its performance is reported to show degradation from inappropriate/unvalidated skills.",
+      "trusted": false
+    }
+  },
+  "limitations": [
+    "Evaluation uses frozen deterministic synthetic task families, not open-ended real-world tasks.",
+    "There are 24 holdout tasks per family (72 total); confidence intervals are correspondingly coarse.",
+    "Skill implementations are whitelisted declarative adapters; arbitrary executable skills are unsupported by design.",
+    "Negative knowledge prevention is measured as guard activation, not as a long-horizon repeated-mistake rate.",
+    "All-proposed is a diagnostic untrusted arm and is excluded from trusted comparisons."
+  ],
+  "negative_knowledge": {
+    "adaptive_prevented_attempts": 0.0,
+    "baseline_prevented_attempts": 0.0,
+    "failure_only_prevented_attempts": 8.0,
+    "guards": [
+      {
+        "forbidden_technique": "reuse_previous_program",
+        "observed_failure_rate": 0.9166666666666666,
+        "prevented_attempts_in_validation": 0,
+        "skill_id": "skill-negative-avoid-fixed-program-reuse",
+        "status": "REJECTED",
+        "version": 1
+      },
+      {
+        "forbidden_technique": "naive_enumeration",
+        "observed_failure_rate": 0.9166666666666666,
+        "prevented_attempts_in_validation": 24,
+        "skill_id": "skill-negative-avoid-naive-arith-bruteforce",
+        "status": "VALIDATED",
+        "version": 1
+      },
+      {
+        "forbidden_technique": "naive_enumeration",
+        "observed_failure_rate": 0.625,
+        "prevented_attempts_in_validation": 24,
+        "skill_id": "skill-rejected-negative-token-naive-claim",
+        "status": "REJECTED",
+        "version": 1
+      }
+    ],
+    "note": "A naive-enumeration guard vetoes search only when no guided positive strategy exists, so prevented_attempts counts aborted naive-only attempts. The reuse guard is not implemented as an engine behavior (baseline search does not reuse prior programs), so its validation probe measures zero prevention and the candidate is rejected rather than trusted as a prevention mechanism. Negative knowledge did not increase solve rate."
+  },
+  "pipeline_id": "adaptive-skills-v1",
+  "primary_metric": "task_solved_within_budget (per task; equal budget_per_task across arms)",
+  "secondary_metrics": [
+    "solved_per_100_evals",
+    "evals_used",
+    "skill_ops",
+    "total_ops",
+    "verification_success_rate",
+    "prevented_attempts",
+    "regression_count"
+  ],
+  "seed_variance_note": "The trial seeds are deterministic repeated-run labels, not stochastic RNG seeds: the evaluator yields byte-identical per-task outcomes for each seed. Confidence intervals resample paired holdout task deltas within the frozen synthetic suite; they are descriptive for these tasks, not a population claim. No seed variance was manufactured.",
+  "task_suite_version": "246.1.0",
+  "trial_seeds": [
+    101,
+    103
+  ],
+  "validation_rate": {
+    "by_status": {
+      "PROPOSED": [
+        "skill-proposed-list-confounded-sum",
+        "skill-proposed-token-confounded-vowels"
+      ],
+      "REJECTED": [
+        "skill-negative-avoid-fixed-program-reuse",
+        "skill-rejected-negative-token-naive-claim",
+        "skill-rejected-token-strip-digits"
+      ],
+      "RETIRED": [],
+      "VALIDATED": [
+        "composed_arith_compose_def25a4bb7f7",
+        "composed_list_transform_1f1622c3f250",
+        "composed_token_rewrite_69d0178034b6",
+        "skill-arith-affine-constraint-search",
+        "skill-list-feature-priority",
+        "skill-negative-avoid-naive-arith-bruteforce",
+        "skill-token-feature-priority"
+      ],
+      "VALIDATING": []
+    },
+    "generated_versions": 12,
+    "latest_skills": 12,
+    "proposed": 2,
+    "rejected": 3,
+    "validated": 7,
+    "validated_fraction_of_latest": 0.5833333333333334
+  }
+}
