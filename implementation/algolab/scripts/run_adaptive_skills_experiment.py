@@ -43,7 +43,9 @@ DEFAULT_TIMESTAMP = "2026-12-19T00:00:00+00:00"
 
 def _write_json(path: Path, payload: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
 
 
 def _rechecksum(out_dir: Path) -> None:
@@ -82,14 +84,19 @@ def _export_examples(out_dir: Path) -> None:
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes(src.read_bytes())
 
-    provenance = json.loads((out_dir / "provenance_events.json").read_text(encoding="utf-8"))
+    provenance = json.loads(
+        (out_dir / "provenance_events.json").read_text(encoding="utf-8")
+    )
     by_stage: dict[str, dict] = {}
     for entry in provenance["provenance"]:
         by_stage.setdefault(str(entry["stage"]), entry)
-    _write_json(examples_root / "provenance_examples.json", {
-        "note": "One representative event per provenance stage, copied from the full hash-chained log.",
-        "events": by_stage,
-    })
+    _write_json(
+        examples_root / "provenance_examples.json",
+        {
+            "note": "One representative event per provenance stage, copied from the full hash-chained log.",
+            "events": by_stage,
+        },
+    )
     (examples_root / "README.md").write_text(
         "# Adaptive-skills-v1 example packages\n\n"
         "- `validated/` — VALIDATED component and composed skill revisions (immutable JSON packages).\n"
@@ -103,23 +110,32 @@ def _export_examples(out_dir: Path) -> None:
 def main_cli(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--out", default=None,
+        "--out",
+        default=None,
         help="artifact directory (default: experiments/adaptive-skills-v1)",
     )
     parser.add_argument("--force", action="store_true", help="replace existing bundle")
-    parser.add_argument("--timestamp", default=DEFAULT_TIMESTAMP,
-                        help="fixed timestamp for deterministic artifacts")
-    parser.add_argument("--trial-seeds", default=",".join(str(s) for s in DEFAULT_TRIAL_SEEDS),
-                        help="comma-separated replication seeds")
+    parser.add_argument(
+        "--timestamp",
+        default=DEFAULT_TIMESTAMP,
+        help="fixed timestamp for deterministic artifacts",
+    )
+    parser.add_argument(
+        "--trial-seeds",
+        default=",".join(str(s) for s in DEFAULT_TRIAL_SEEDS),
+        help="comma-separated replication seeds",
+    )
     parser.add_argument("--budget-per-task", type=int, default=DEFAULT_BUDGET_PER_TASK)
     parser.add_argument("--bootstrap-iterations", type=int, default=2000)
-    parser.add_argument("--no-examples", action="store_true",
-                        help="skip standalone example package export")
+    parser.add_argument(
+        "--no-examples",
+        action="store_true",
+        help="skip standalone example package export",
+    )
     args = parser.parse_args(argv)
 
     out_dir = (
-        Path(args.out) if args.out
-        else REPO_ROOT / "experiments" / "adaptive-skills-v1"
+        Path(args.out) if args.out else REPO_ROOT / "experiments" / "adaptive-skills-v1"
     )
     if out_dir.exists() and args.force:
         shutil.rmtree(out_dir)
@@ -144,9 +160,14 @@ def main_cli(argv: list[str] | None = None) -> int:
     print(f"wrote {out_dir}")
     print(f"rows={result['n_rows']} audit_ok={audit['ok']}")
     summary = result["summary"]["summary"]
-    for condition in ("BASELINE", "ADAPTIVE", "ABLATION_SUCCESS_ONLY",
-                      "ABLATION_FAILURE_ONLY", "ABLATION_BOTH_NO_COMPOSITION",
-                      "ABLATION_ALL_PROPOSED"):
+    for condition in (
+        "BASELINE",
+        "ADAPTIVE",
+        "ABLATION_SUCCESS_ONLY",
+        "ABLATION_FAILURE_ONLY",
+        "ABLATION_BOTH_NO_COMPOSITION",
+        "ABLATION_ALL_PROPOSED",
+    ):
         row = summary[f"{condition}::ALL"]
         print(
             f"{condition}: mean_tasks_solved={row['mean_tasks_solved']:.3f} "

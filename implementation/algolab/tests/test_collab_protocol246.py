@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from algolab.collab_p246.runner import run_protocol_246
 from algolab.collab_p246.bundle import verify_bundle
+from algolab.collab_p246.runner import run_protocol_246
 
 
 def test_protocol246_deterministic_and_budget_invariants(tmp_path: Path):

@@ -15,7 +15,7 @@ from algolab.util import utc_now
 from .agents import CriticAgent, ProposerAgent, SelectorAgent
 from .evaluator import EvalResult, evaluate_strategy
 from .log import AppendOnlyLog
-from .strategy import StrategyPolicy, default_baseline_policy, policy_diff
+from .strategy import StrategyPolicy, default_baseline_policy
 from .tasks import FAMILIES, generate_suite, suite_manifest
 
 PROTOCOL_ID = "protocol-245"

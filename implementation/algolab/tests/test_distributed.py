@@ -1,8 +1,11 @@
-import json
-import sqlite3
 from pathlib import Path
 
-from algolab.control.config import AlgolabConfig, ExecutionConfig, RecoveryConfig, StorageConfig
+from algolab.control.config import (
+    AlgolabConfig,
+    ExecutionConfig,
+    RecoveryConfig,
+    StorageConfig,
+)
 from algolab.distributed.coordinator import Coordinator
 from algolab.distributed.verification import replay_task, verify_task_artifacts
 from algolab.evidence.package import build_package, transition, verify_package
@@ -130,7 +133,7 @@ def test_verification_and_evidence_package_promotion_guards(tmp_path: Path) -> N
     # cannot promote directly
     try:
         transition(conn, evidence_id=pkg["evidence_id"], target="PROMOTED", reason="nope")
-        assert False, "should have failed"
+        raise AssertionError("should have failed")
     except Exception:
         pass
     pkg2 = transition(conn, evidence_id=pkg["evidence_id"], target="VERIFIED", reason="all verifications passed")

@@ -12,7 +12,7 @@ import hashlib
 from functools import lru_cache
 from typing import Any
 
-from algolab.collab_p246.programs import program_key, programs_for_family, run_program
+from algolab.collab_p246.programs import programs_for_family, run_program
 from algolab.collab_p246.tasks import (
     DEV_COUNT,
     FAMILIES,
@@ -24,14 +24,27 @@ from algolab.collab_p246.tasks import (
 )
 from algolab.util import utc_now
 
-from .engine import baseline_order, evaluate_plan_on_tasks, plan_for_skills
-from .errors import CircularValidationError, InvalidTransitionError, LeakageError, SkillSchemaError
-from .models import REJECTED, VALIDATED, VALIDATING, PROPOSED, validate_validation_record
+from .engine import evaluate_plan_on_tasks, plan_for_skills
+from .errors import (
+    CircularValidationError,
+    InvalidTransitionError,
+    LeakageError,
+    SkillSchemaError,
+)
+from .models import (
+    PROPOSED,
+    REJECTED,
+    VALIDATED,
+    VALIDATING,
+    validate_validation_record,
+)
 from .provenance import canonical_json
 from .store import SkillStore
 
 
-def _validation_id(skill_id: str, version: int, validator: str, evidence_refs: list[str]) -> str:
+def _validation_id(
+    skill_id: str, version: int, validator: str, evidence_refs: list[str]
+) -> str:
     raw = "|".join([skill_id, str(version), validator, *sorted(evidence_refs)])
     return "val_" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
@@ -66,23 +79,41 @@ def _assert_validation_tasks(
         raise SkillSchemaError("validation requires at least one task")
     label = validation_label.lower()
     if any(token in label for token in ("holdout", "dev", "train", "generation")):
-        raise LeakageError(f"validation label must denote a fresh split: {validation_label!r}")
+        raise LeakageError(
+            f"validation label must denote a fresh split: {validation_label!r}"
+        )
     forbidden_ids = _frozen_generation_and_holdout_task_ids()
     seen_ids: set[str] = set()
-    skill_blob = canonical_json(skill.content) if skill is not None and hasattr(skill, "content") else ""
+    skill_blob = (
+        canonical_json(skill.content)
+        if skill is not None and hasattr(skill, "content")
+        else ""
+    )
     for task in tasks:
         if task.split == "holdout" or "holdout" in task.task_id.lower():
             raise LeakageError("holdout task passed to skill validation")
         if task.task_id in forbidden_ids or task.task_id == "holdout":
-            raise LeakageError(f"dev or holdout frozen task reused for skill validation: {task.task_id}")
+            raise LeakageError(
+                f"dev or holdout frozen task reused for skill validation: {task.task_id}"
+            )
         base = FAMILY_BASE_SEEDS.get(task.family)
         if base is not None:
             if base <= int(task.seed) < base + DEV_COUNT:
-                raise LeakageError(f"validation task seed overlaps frozen dev range: {task.task_id}")
-            if base + HOLDOUT_SEED_OFFSET <= int(task.seed) < base + HOLDOUT_SEED_OFFSET + HOLDOUT_COUNT:
-                raise LeakageError(f"validation task seed overlaps frozen holdout range: {task.task_id}")
+                raise LeakageError(
+                    f"validation task seed overlaps frozen dev range: {task.task_id}"
+                )
+            if (
+                base + HOLDOUT_SEED_OFFSET
+                <= int(task.seed)
+                < base + HOLDOUT_SEED_OFFSET + HOLDOUT_COUNT
+            ):
+                raise LeakageError(
+                    f"validation task seed overlaps frozen holdout range: {task.task_id}"
+                )
         if family is not None and task.family != family:
-            raise SkillSchemaError(f"validation task family {task.family!r} != requested {family!r}")
+            raise SkillSchemaError(
+                f"validation task family {task.family!r} != requested {family!r}"
+            )
         if task.task_id in seen_ids:
             raise LeakageError(f"duplicate validation task: {task.task_id}")
         seen_ids.add(task.task_id)
@@ -122,7 +153,9 @@ def apply_validation(
     if validator == generator:
         raise CircularValidationError("validator must differ from generator")
     gen_refs = set(skill.content.get("evidence_refs", []))
-    gen_refs |= set((skill.content.get("generation") or {}).get("generation_evidence_refs", []))
+    gen_refs |= set(
+        (skill.content.get("generation") or {}).get("generation_evidence_refs", [])
+    )
     overlap = sorted(gen_refs & set(evidence_refs))
     if overlap:
         raise CircularValidationError(
@@ -132,7 +165,9 @@ def apply_validation(
     passed = all(bool(t.get("passed")) for t in tests)
     outcome = VALIDATED if passed else REJECTED
     record: dict[str, Any] = {
-        "validation_id": _validation_id(skill.skill_id, skill.version, validator, evidence_refs),
+        "validation_id": _validation_id(
+            skill.skill_id, skill.version, validator, evidence_refs
+        ),
         "validator": validator,
         "validated_at": ts,
         "status": outcome,
@@ -148,7 +183,9 @@ def apply_validation(
     # cannot leave the skill stuck in VALIDATING.
     validate_validation_record(record)
     store.transition(
-        skill.skill_id, skill.version, VALIDATING,
+        skill.skill_id,
+        skill.version,
+        VALIDATING,
         reason="independent validation started",
         evidence_refs=list(evidence_refs),
         actor=validator,
@@ -156,25 +193,33 @@ def apply_validation(
     )
     store.record_validation(skill.skill_id, skill.version, record)
     store.transition(
-        skill.skill_id, skill.version, outcome,
-        reason=("independent validation passed" if passed else "independent validation failed"),
+        skill.skill_id,
+        skill.version,
+        outcome,
+        reason=(
+            "independent validation passed"
+            if passed
+            else "independent validation failed"
+        ),
         evidence_refs=sorted(set(evidence_refs)),
         actor=validator,
         timestamp=ts,
     )
-    store.append_provenance({
-        "stage": "validation",
-        "validator": validator,
-        "skill": {"skill_id": skill.skill_id, "version": skill.version},
-        "validation_id": record["validation_id"],
-        "outcome": outcome,
-        "tests": tests,
-        "metrics": metrics,
-        "evidence_refs": sorted(set(evidence_refs)),
-        "validation_tasks": validation_tasks,
-        "independent": True,
-        "timestamp": ts,
-    })
+    store.append_provenance(
+        {
+            "stage": "validation",
+            "validator": validator,
+            "skill": {"skill_id": skill.skill_id, "version": skill.version},
+            "validation_id": record["validation_id"],
+            "outcome": outcome,
+            "tests": tests,
+            "metrics": metrics,
+            "evidence_refs": sorted(set(evidence_refs)),
+            "validation_tasks": validation_tasks,
+            "independent": True,
+            "timestamp": ts,
+        }
+    )
     return store.get(skill.skill_id, skill.version), record
 
 
@@ -195,7 +240,8 @@ def _evaluation_metrics(base: dict[str, Any], cand: dict[str, Any]) -> dict[str,
         "prevented_attempts": cand["prevented_attempts"],
         "verification_success_rate": cand["verification_success_rate"],
         "regression_tasks": [
-            t["task_id"] for b, t in zip(base["per_task"], cand["per_task"], strict=True)
+            t["task_id"]
+            for b, t in zip(base["per_task"], cand["per_task"], strict=True)
             if b["solved"] and not t["solved"]
         ],
     }
@@ -218,8 +264,15 @@ def validate_positive_on_tasks(
     _assert_validation_tasks(tasks, validation_label, family=family, skill=skill)
     if skill.content.get("skill_kind") == "negative_knowledge":
         raise SkillSchemaError("use validate_negative_on_tasks for negative knowledge")
-    base = evaluate_plan_on_tasks(family=family, tasks=tasks, implementations=[], budget_per_task=budget_per_task)
-    cand = evaluate_plan_on_tasks(family=family, tasks=tasks, implementations=plan_for_skills([skill]), budget_per_task=budget_per_task)
+    base = evaluate_plan_on_tasks(
+        family=family, tasks=tasks, implementations=[], budget_per_task=budget_per_task
+    )
+    cand = evaluate_plan_on_tasks(
+        family=family,
+        tasks=tasks,
+        implementations=plan_for_skills([skill]),
+        budget_per_task=budget_per_task,
+    )
     metrics = _evaluation_metrics(base, cand)
     solved_improved = cand["tasks_solved"] - base["tasks_solved"] >= min_solved_delta
     # A skill that leaves solve count unchanged must show a material (>=10%)
@@ -231,17 +284,35 @@ def validate_positive_on_tasks(
         and cand["evals_used"] <= 0.90 * base["evals_used"]
     )
     tests = [
-        {"name": "validation_tasks_present", "passed": len(tasks) >= 2, "detail": f"n={len(tasks)}"},
-        {"name": "disjoint_validation_split", "passed": True,
-         "detail": f"label={validation_label}; fresh validation seeds; disjoint from generation tasks"},
-        {"name": "no_regression", "passed": cand["tasks_solved"] >= base["tasks_solved"],
-         "baseline": base["tasks_solved"], "candidate": cand["tasks_solved"]},
-        {"name": "improvement_or_material_cost_reduction", "passed": bool(solved_improved or cost_improved),
-         "solved_delta": cand["tasks_solved"] - base["tasks_solved"],
-         "evals_saved": base["evals_used"] - cand["evals_used"],
-         "material_cost_threshold_fraction": 0.10},
-        {"name": "budget_respected", "passed": bool(base["budget_respected"] and cand["budget_respected"]),
-         "max_evals": cand["max_evals"], "skill_evals_used": cand["evals_used"]},
+        {
+            "name": "validation_tasks_present",
+            "passed": len(tasks) >= 2,
+            "detail": f"n={len(tasks)}",
+        },
+        {
+            "name": "disjoint_validation_split",
+            "passed": True,
+            "detail": f"label={validation_label}; fresh validation seeds; disjoint from generation tasks",
+        },
+        {
+            "name": "no_regression",
+            "passed": cand["tasks_solved"] >= base["tasks_solved"],
+            "baseline": base["tasks_solved"],
+            "candidate": cand["tasks_solved"],
+        },
+        {
+            "name": "improvement_or_material_cost_reduction",
+            "passed": bool(solved_improved or cost_improved),
+            "solved_delta": cand["tasks_solved"] - base["tasks_solved"],
+            "evals_saved": base["evals_used"] - cand["evals_used"],
+            "material_cost_threshold_fraction": 0.10,
+        },
+        {
+            "name": "budget_respected",
+            "passed": bool(base["budget_respected"] and cand["budget_respected"]),
+            "max_evals": cand["max_evals"],
+            "skill_evals_used": cand["evals_used"],
+        },
     ]
     evidence_refs = [
         f"{validation_label}:{skill_id}:v{skill.version}:budget={budget_per_task}",
@@ -253,7 +324,9 @@ def validate_positive_on_tasks(
         f"skill={cand['tasks_solved']}/{len(tasks)}."
     )
     return apply_validation(
-        store, skill_id, version,
+        store,
+        skill_id,
+        version,
         validator=validator,
         tests=tests,
         evidence_refs=evidence_refs,
@@ -287,7 +360,9 @@ def validate_negative_on_tasks(
     skill = store.get(skill_id, version)
     _assert_validation_tasks(tasks, validation_label, family=family, skill=skill)
     if skill.content.get("skill_kind") != "negative_knowledge":
-        raise SkillSchemaError("validate_negative_on_tasks requires negative_knowledge skill")
+        raise SkillSchemaError(
+            "validate_negative_on_tasks requires negative_knowledge skill"
+        )
     impl = skill.content.get("implementation") or {}
     technique = str(impl.get("forbidden_technique", ""))
     guard_family = str(impl.get("family", ""))
@@ -297,7 +372,12 @@ def validate_negative_on_tasks(
     tasks_attempted = 0
     solved = 0
     if technique == "naive_enumeration":
-        probe = evaluate_plan_on_tasks(family=family, tasks=tasks, implementations=[], budget_per_task=budget_per_task)
+        probe = evaluate_plan_on_tasks(
+            family=family,
+            tasks=tasks,
+            implementations=[],
+            budget_per_task=budget_per_task,
+        )
         tasks_attempted = probe["tasks_total"]
         solved = probe["tasks_solved"]
         probe_evals = probe["evals_used"]
@@ -309,7 +389,9 @@ def validate_negative_on_tasks(
                 if first is None:
                     continue
                 probe_evals += 1
-                if all(run_program(first, ex["inp"]) == ex["out"] for ex in task.examples):
+                if all(
+                    run_program(first, ex["inp"]) == ex["out"] for ex in task.examples
+                ):
                     solved += 1
             probe_ops = len(programs_for_family(family)) if first is not None else 0
     else:
@@ -322,21 +404,45 @@ def validate_negative_on_tasks(
     # unguarded probe would have made. A guard with no engine effect fails this
     # check and the negative claim is rejected instead of being trusted.
     guard_eval = evaluate_plan_on_tasks(
-        family=family, tasks=tasks, implementations=[impl], budget_per_task=budget_per_task,
+        family=family,
+        tasks=tasks,
+        implementations=[impl],
+        budget_per_task=budget_per_task,
     )
     prevented = int(guard_eval["prevented_attempts"]) if applicable else 0
-    prevention_measured = bool(applicable and prevented > 0 and guard_eval["evals_used"] == 0)
+    prevention_measured = bool(
+        applicable and prevented > 0 and guard_eval["evals_used"] == 0
+    )
     tests = [
-        {"name": "validation_tasks_present", "passed": len(tasks) >= 2, "detail": f"n={len(tasks)}"},
-        {"name": "disjoint_validation_split", "passed": True,
-         "detail": f"label={validation_label}; fresh validation seeds; disjoint from generation tasks"},
-        {"name": "failure_condition_reproduced", "passed": condition_reproduced,
-         "observed_solved_rate": solved_rate, "max_allowed_solved_rate": max_failure_rate},
-        {"name": "guard_applicable", "passed": applicable, "guard_family": guard_family, "family": family},
-        {"name": "prevention_available", "passed": prevention_measured,
-         "measured_prevented_attempts": prevented,
-         "guard_probe_evals_used": guard_eval["evals_used"],
-         "detail": "engine guard-only run must abort attempts with zero evals"},
+        {
+            "name": "validation_tasks_present",
+            "passed": len(tasks) >= 2,
+            "detail": f"n={len(tasks)}",
+        },
+        {
+            "name": "disjoint_validation_split",
+            "passed": True,
+            "detail": f"label={validation_label}; fresh validation seeds; disjoint from generation tasks",
+        },
+        {
+            "name": "failure_condition_reproduced",
+            "passed": condition_reproduced,
+            "observed_solved_rate": solved_rate,
+            "max_allowed_solved_rate": max_failure_rate,
+        },
+        {
+            "name": "guard_applicable",
+            "passed": applicable,
+            "guard_family": guard_family,
+            "family": family,
+        },
+        {
+            "name": "prevention_available",
+            "passed": prevention_measured,
+            "measured_prevented_attempts": prevented,
+            "guard_probe_evals_used": guard_eval["evals_used"],
+            "detail": "engine guard-only run must abort attempts with zero evals",
+        },
     ]
     metrics = {
         "tasks_total": len(tasks),
@@ -361,7 +467,9 @@ def validate_negative_on_tasks(
         f"{'reproduced' if condition_reproduced else 'not reproduced'}."
     )
     return apply_validation(
-        store, skill_id, version,
+        store,
+        skill_id,
+        version,
         validator=validator,
         tests=tests,
         evidence_refs=evidence_refs,
@@ -401,8 +509,15 @@ def validate_composed_on_tasks(
                 components_ok = False
         except Exception:  # noqa: BLE001
             components_ok = False
-    base = evaluate_plan_on_tasks(family=family, tasks=tasks, implementations=[], budget_per_task=budget_per_task)
-    cand = evaluate_plan_on_tasks(family=family, tasks=tasks, implementations=plan_for_skills([skill]), budget_per_task=budget_per_task)
+    base = evaluate_plan_on_tasks(
+        family=family, tasks=tasks, implementations=[], budget_per_task=budget_per_task
+    )
+    cand = evaluate_plan_on_tasks(
+        family=family,
+        tasks=tasks,
+        implementations=plan_for_skills([skill]),
+        budget_per_task=budget_per_task,
+    )
     metrics = _evaluation_metrics(base, cand)
     solved_improved = cand["tasks_solved"] - base["tasks_solved"] >= min_solved_delta
     cost_improved = (
@@ -412,18 +527,36 @@ def validate_composed_on_tasks(
         and cand["evals_used"] <= 0.90 * base["evals_used"]
     )
     tests = [
-        {"name": "validation_tasks_present", "passed": len(tasks) >= 2, "detail": f"n={len(tasks)}"},
-        {"name": "disjoint_validation_split", "passed": True,
-         "detail": f"label={validation_label}; fresh validation seeds; disjoint from generation tasks"},
+        {
+            "name": "validation_tasks_present",
+            "passed": len(tasks) >= 2,
+            "detail": f"n={len(tasks)}",
+        },
+        {
+            "name": "disjoint_validation_split",
+            "passed": True,
+            "detail": f"label={validation_label}; fresh validation seeds; disjoint from generation tasks",
+        },
         {"name": "components_validated_and_unchanged", "passed": components_ok},
-        {"name": "no_regression", "passed": cand["tasks_solved"] >= base["tasks_solved"],
-         "baseline": base["tasks_solved"], "candidate": cand["tasks_solved"]},
-        {"name": "improvement_or_material_cost_reduction", "passed": bool(solved_improved or cost_improved),
-         "solved_delta": cand["tasks_solved"] - base["tasks_solved"],
-         "evals_saved": base["evals_used"] - cand["evals_used"],
-         "material_cost_threshold_fraction": 0.10},
-        {"name": "budget_respected", "passed": bool(base["budget_respected"] and cand["budget_respected"]),
-         "max_evals": cand["max_evals"], "skill_evals_used": cand["evals_used"]},
+        {
+            "name": "no_regression",
+            "passed": cand["tasks_solved"] >= base["tasks_solved"],
+            "baseline": base["tasks_solved"],
+            "candidate": cand["tasks_solved"],
+        },
+        {
+            "name": "improvement_or_material_cost_reduction",
+            "passed": bool(solved_improved or cost_improved),
+            "solved_delta": cand["tasks_solved"] - base["tasks_solved"],
+            "evals_saved": base["evals_used"] - cand["evals_used"],
+            "material_cost_threshold_fraction": 0.10,
+        },
+        {
+            "name": "budget_respected",
+            "passed": bool(base["budget_respected"] and cand["budget_respected"]),
+            "max_evals": cand["max_evals"],
+            "skill_evals_used": cand["evals_used"],
+        },
     ]
     evidence_refs = [
         f"{validation_label}:{skill_id}:v{skill.version}:budget={budget_per_task}",
@@ -434,7 +567,9 @@ def validate_composed_on_tasks(
         f"baseline={base['tasks_solved']}/{len(tasks)} composed={cand['tasks_solved']}/{len(tasks)}."
     )
     return apply_validation(
-        store, skill_id, version,
+        store,
+        skill_id,
+        version,
         validator=validator,
         tests=tests,
         evidence_refs=evidence_refs,
@@ -462,18 +597,38 @@ def validate_skill_on_tasks(
     kind = skill.content.get("skill_kind")
     if kind == "negative_knowledge":
         return validate_negative_on_tasks(
-            store, skill_id, version, family=family, tasks=tasks, validator=validator,
-            budget_per_task=budget_per_task, validation_label=validation_label,
+            store,
+            skill_id,
+            version,
+            family=family,
+            tasks=tasks,
+            validator=validator,
+            budget_per_task=budget_per_task,
+            validation_label=validation_label,
             timestamp=timestamp,
         )
     if kind == "composed":
         return validate_composed_on_tasks(
-            store, skill_id, version, family=family, tasks=tasks, validator=validator,
-            budget_per_task=budget_per_task, min_solved_delta=min_solved_delta,
-            validation_label=validation_label, timestamp=timestamp,
+            store,
+            skill_id,
+            version,
+            family=family,
+            tasks=tasks,
+            validator=validator,
+            budget_per_task=budget_per_task,
+            min_solved_delta=min_solved_delta,
+            validation_label=validation_label,
+            timestamp=timestamp,
         )
     return validate_positive_on_tasks(
-        store, skill_id, version, family=family, tasks=tasks, validator=validator,
-        budget_per_task=budget_per_task, validation_label=validation_label,
-        min_solved_delta=min_solved_delta, timestamp=timestamp,
+        store,
+        skill_id,
+        version,
+        family=family,
+        tasks=tasks,
+        validator=validator,
+        budget_per_task=budget_per_task,
+        validation_label=validation_label,
+        min_solved_delta=min_solved_delta,
+        timestamp=timestamp,
     )

@@ -55,7 +55,9 @@ def _collect(
         )
     ref = (skill.skill_id, skill.version)
     if skill.skill_id in visiting:
-        raise DependencyCycleError(f"composition dependency cycle involving {skill.skill_id}")
+        raise DependencyCycleError(
+            f"composition dependency cycle involving {skill.skill_id}"
+        )
     if len(nodes) >= MAX_COMPOSITION_NODES and ref not in nodes:
         raise CompositionLimitError("composition node limit exceeded")
     if ref in nodes:
@@ -66,17 +68,29 @@ def _collect(
     for dep in skill.content.get("dependencies", []):
         target = store.get(str(dep["skill_id"]), dep.get("version"))
         _collect(
-            store, target, depth=depth + 1, visiting=visiting, nodes=nodes,
-            top_refs=top_refs, allow_unvalidated=allow_unvalidated,
+            store,
+            target,
+            depth=depth + 1,
+            visiting=visiting,
+            nodes=nodes,
+            top_refs=top_refs,
+            allow_unvalidated=allow_unvalidated,
         )
     if skill.content.get("skill_kind") == "composed":
-        for comp in ((skill.content.get("composition") or {}).get("components", [])):
+        for comp in (skill.content.get("composition") or {}).get("components", []):
             target = store.get(str(comp["skill_id"]), int(comp["version"]))
             if target.revision_checksum_value != comp.get("revision_checksum"):
-                raise SkillSchemaError(f"composed component checksum mismatch for {comp['skill_id']}")
+                raise SkillSchemaError(
+                    f"composed component checksum mismatch for {comp['skill_id']}"
+                )
             _collect(
-                store, target, depth=depth + 1, visiting=visiting, nodes=nodes,
-                top_refs=top_refs, allow_unvalidated=allow_unvalidated,
+                store,
+                target,
+                depth=depth + 1,
+                visiting=visiting,
+                nodes=nodes,
+                top_refs=top_refs,
+                allow_unvalidated=allow_unvalidated,
             )
     visiting.remove(skill.skill_id)
     if skill.ref not in top_refs and depth == 0:
@@ -116,21 +130,37 @@ def compose_skills(
         for dep in skill.content.get("dependencies", []):
             target = store.get(str(dep["skill_id"]), dep.get("version"))
             if not allow_unvalidated and target.status != VALIDATED:
-                raise SkillSchemaError(f"dependency not validated: {target.skill_id} v{target.version}")
+                raise SkillSchemaError(
+                    f"dependency not validated: {target.skill_id} v{target.version}"
+                )
             _collect(
-                store, target, depth=1, visiting=visiting, nodes=nodes,
-                top_refs=top_refs, allow_unvalidated=allow_unvalidated,
+                store,
+                target,
+                depth=1,
+                visiting=visiting,
+                nodes=nodes,
+                top_refs=top_refs,
+                allow_unvalidated=allow_unvalidated,
             )
         if skill.content.get("skill_kind") == "composed":
-            for comp in ((skill.content.get("composition") or {}).get("components", [])):
+            for comp in (skill.content.get("composition") or {}).get("components", []):
                 target = store.get(str(comp["skill_id"]), int(comp["version"]))
                 if target.revision_checksum_value != comp.get("revision_checksum"):
-                    raise SkillSchemaError(f"composed component checksum mismatch for {comp['skill_id']}")
+                    raise SkillSchemaError(
+                        f"composed component checksum mismatch for {comp['skill_id']}"
+                    )
                 if not allow_unvalidated and target.status != VALIDATED:
-                    raise SkillSchemaError(f"dependency not validated: {target.skill_id} v{target.version}")
+                    raise SkillSchemaError(
+                        f"dependency not validated: {target.skill_id} v{target.version}"
+                    )
                 _collect(
-                    store, target, depth=1, visiting=visiting, nodes=nodes,
-                    top_refs=top_refs, allow_unvalidated=allow_unvalidated,
+                    store,
+                    target,
+                    depth=1,
+                    visiting=visiting,
+                    nodes=nodes,
+                    top_refs=top_refs,
+                    allow_unvalidated=allow_unvalidated,
                 )
         visiting.remove(skill.skill_id)
         if skill.ref not in top_refs:
@@ -161,48 +191,76 @@ def compose_skills(
             if kind_impl == "feature_priority":
                 feature_components += 1
                 positive_families.add(str(impl.get("family")))
-                merge_decisions.append({
-                    "decision": "retain_priority", "skill_id": skill.skill_id,
-                    "version": skill.version, "detail": "feature_priority weights merged additively",
-                })
+                merge_decisions.append(
+                    {
+                        "decision": "retain_priority",
+                        "skill_id": skill.skill_id,
+                        "version": skill.version,
+                        "detail": "feature_priority weights merged additively",
+                    }
+                )
             elif kind_impl == "affine_constraint_search":
                 affine_components += 1
                 positive_families.add(str(impl.get("family")))
-                merge_decisions.append({
-                    "decision": "retain_constraint_search", "skill_id": skill.skill_id,
-                    "version": skill.version,
-                    "detail": "constraint candidates ordered before priority/base enumeration",
-                })
+                merge_decisions.append(
+                    {
+                        "decision": "retain_constraint_search",
+                        "skill_id": skill.skill_id,
+                        "version": skill.version,
+                        "detail": "constraint candidates ordered before priority/base enumeration",
+                    }
+                )
             elif kind_impl == "negative_guard":
                 guards.append(dict(impl))
-                merge_decisions.append({
-                    "decision": "retain_negative_guard", "skill_id": skill.skill_id,
-                    "version": skill.version,
-                    "detail": f"guard forbids {impl.get('forbidden_technique')}",
-                })
+                merge_decisions.append(
+                    {
+                        "decision": "retain_negative_guard",
+                        "skill_id": skill.skill_id,
+                        "version": skill.version,
+                        "detail": f"guard forbids {impl.get('forbidden_technique')}",
+                    }
+                )
             elif kind_impl == "composed_plan":
-                merge_decisions.append({
-                    "decision": "flatten_nested_plan", "skill_id": skill.skill_id,
-                    "version": skill.version, "detail": "nested composed implementation flattened",
-                })
+                merge_decisions.append(
+                    {
+                        "decision": "flatten_nested_plan",
+                        "skill_id": skill.skill_id,
+                        "version": skill.version,
+                        "detail": "nested composed implementation flattened",
+                    }
+                )
             else:
-                raise SkillSchemaError(f"unsupported implementation in composition: {kind_impl!r}")
+                raise SkillSchemaError(
+                    f"unsupported implementation in composition: {kind_impl!r}"
+                )
         else:
-            merge_decisions.append({
-                "decision": "instructions_only", "skill_id": skill.skill_id,
-                "version": skill.version, "detail": "skill has no executable implementation",
-            })
+            merge_decisions.append(
+                {
+                    "decision": "instructions_only",
+                    "skill_id": skill.skill_id,
+                    "version": skill.version,
+                    "detail": "skill has no executable implementation",
+                }
+            )
     if len(positive_families) > 1:
-        raise SkillSchemaError(f"cannot compose skills from different families: {sorted(positive_families)}")
+        raise SkillSchemaError(
+            f"cannot compose skills from different families: {sorted(positive_families)}"
+        )
     family = next(iter(positive_families), "*")
     if feature_components > 1:
-        merge_decisions.append({
-            "decision": "sum_priority_weights", "detail": f"{feature_components} priority components merged additively",
-        })
+        merge_decisions.append(
+            {
+                "decision": "sum_priority_weights",
+                "detail": f"{feature_components} priority components merged additively",
+            }
+        )
     if affine_components and feature_components:
-        merge_decisions.append({
-            "decision": "strategy_order", "detail": "affine constraint candidates precede priority ordering",
-        })
+        merge_decisions.append(
+            {
+                "decision": "strategy_order",
+                "detail": "affine constraint candidates precede priority ordering",
+            }
+        )
     composed_impl_components = []
     for comp in components:
         cskill = nodes[(str(comp["skill_id"]), int(comp["version"]))]
@@ -213,11 +271,15 @@ def compose_skills(
             # weights/guards in the engine. Provenance still lists all nodes.
             if impl.get("kind") == "composed_plan":
                 continue
-            composed_impl_components.append({
-                "skill_id": cskill.skill_id, "version": cskill.version,
-                "revision_checksum": cskill.revision_checksum_value,
-                "role": comp["role"], "implementation": dict(impl),
-            })
+            composed_impl_components.append(
+                {
+                    "skill_id": cskill.skill_id,
+                    "version": cskill.version,
+                    "revision_checksum": cskill.revision_checksum_value,
+                    "role": comp["role"],
+                    "implementation": dict(impl),
+                }
+            )
     implementation = {
         "kind": "composed_plan",
         "family": family,
@@ -227,9 +289,16 @@ def compose_skills(
         "guards": [],
     }
     ts = timestamp or utc_now()
-    digest = hashlib.sha256(canonical_json({
-        "top_refs": top_refs, "name": name, "family": family, "components": components,
-    }).encode("utf-8")).hexdigest()[:12]
+    digest = hashlib.sha256(
+        canonical_json(
+            {
+                "top_refs": top_refs,
+                "name": name,
+                "family": family,
+                "components": components,
+            }
+        ).encode("utf-8")
+    ).hexdigest()[:12]
     sid = skill_id or f"composed_{family}_{digest}"
     source_experiments: set[str] = set()
     source_protocols: set[str] = set()
@@ -247,19 +316,28 @@ def compose_skills(
         evidence_refs.update(c.get("evidence_refs", []))
         for val in skill.validation_history:
             evidence_refs.update(val.get("evidence_refs", []))
-            observed.append({
-                "component": {"skill_id": skill.skill_id, "version": skill.version},
-                "validation_id": val.get("validation_id"),
-                "metrics": dict(val.get("metrics", {})),
-            })
+            observed.append(
+                {
+                    "component": {"skill_id": skill.skill_id, "version": skill.version},
+                    "validation_id": val.get("validation_id"),
+                    "metrics": dict(val.get("metrics", {})),
+                }
+            )
         expected.extend(str(x) for x in c.get("expected_benefits", []))
         limitations.extend(str(x) for x in c.get("limitations", []))
         failure_conditions.extend(c.get("failure_conditions", []))
         preconditions.extend(c.get("preconditions", []))
-        instructions.extend(f"[{skill.skill_id} v{skill.version}] {line}" for line in c.get("instructions", []))
-    limitations.append("Composed skill requires independent validation on a fresh split before deployment.")
+        instructions.extend(
+            f"[{skill.skill_id} v{skill.version}] {line}"
+            for line in c.get("instructions", [])
+        )
+    limitations.append(
+        "Composed skill requires independent validation on a fresh split before deployment."
+    )
     applicability_sets: dict[str, list[set[str]]] = {
-        "task_families": [], "algorithm_classes": [], "tags": [],
+        "task_families": [],
+        "algorithm_classes": [],
+        "tags": [],
     }
     for skill in ordered_nodes:
         app = skill.content.get("applicability") or {}
@@ -267,12 +345,14 @@ def compose_skills(
             vals = set(app.get(key, []))
             if vals:
                 applicability_sets[key].append(vals)
+
     def intersect(key: str) -> list[str]:
         groups = applicability_sets[key]
         if not groups:
             return []
         out = set.intersection(*groups)
         return sorted(out)
+
     applicability = {
         "task_families": intersect("task_families"),
         "algorithm_classes": intersect("algorithm_classes"),
@@ -330,24 +410,26 @@ def compose_skills(
         "change_summary": "composition of validated skills with provenance",
     }
     skill = store.create_version(draft, timestamp=ts)
-    store.append_provenance({
-        "stage": "composition",
-        "generator": generator,
-        "retrieval_id": retrieval_id,
-        "input_refs": top_refs,
-        "dependency_closure": deps,
-        "components": components,
-        "merge_decisions": merge_decisions,
-        "composed_skill": {
-            "skill_id": skill.skill_id,
-            "version": skill.version,
-            "revision_checksum": skill.revision_checksum_value,
-        },
-        "evidence_refs": generation_refs,
-        "timestamp": ts,
-        "combined": [
-            {"skill_id": c["skill_id"], "version": c["version"], "role": c["role"]}
-            for c in components
-        ],
-    })
+    store.append_provenance(
+        {
+            "stage": "composition",
+            "generator": generator,
+            "retrieval_id": retrieval_id,
+            "input_refs": top_refs,
+            "dependency_closure": deps,
+            "components": components,
+            "merge_decisions": merge_decisions,
+            "composed_skill": {
+                "skill_id": skill.skill_id,
+                "version": skill.version,
+                "revision_checksum": skill.revision_checksum_value,
+            },
+            "evidence_refs": generation_refs,
+            "timestamp": ts,
+            "combined": [
+                {"skill_id": c["skill_id"], "version": c["version"], "role": c["role"]}
+                for c in components
+            ],
+        }
+    )
     return skill

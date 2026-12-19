@@ -73,7 +73,7 @@ def evaluate_hypotheses(results: list[dict[str, Any]], *, alpha: float = 0.05, b
             per_family[fam] = rec
         # BH-FDR only over families with p-values
         adjusted = benjamini_hochberg(pvals) if pvals else []
-        q_by_fam = {f: q for f, q in zip(fams_with_stats, adjusted)}
+        q_by_fam = {f: q for f, q in zip(fams_with_stats, adjusted, strict=False)}
         pass_count = 0
         for f in families:
             rec = per_family[f]

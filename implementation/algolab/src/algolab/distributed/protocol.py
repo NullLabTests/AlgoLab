@@ -12,11 +12,11 @@ only after schema/identity checks; it never promotes evidence by itself.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
 import hashlib
 import json
 import socket
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 PROTOCOL_VERSION = "algolab.task.v1"

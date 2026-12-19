@@ -8,7 +8,7 @@ units. No skill implementation executes arbitrary code.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from typing import Any
 
 from algolab.collab_p246.programs import (
@@ -40,7 +40,7 @@ def feature_weights_from_programs(programs: list[dict[str, Any]]) -> dict[str, i
     return dict(sorted(weights.items()))
 
 
-@lru_cache(maxsize=None)
+@cache
 def _baseline_order_cached(family: str) -> tuple[dict[str, Any], ...]:
     progs = programs_for_family(family)
     return tuple(sorted(progs, key=lambda p: (float(program_cost(p)), program_key(p))))
@@ -50,7 +50,7 @@ def baseline_order(family: str) -> list[dict[str, Any]]:
     return list(_baseline_order_cached(family))
 
 
-@lru_cache(maxsize=None)
+@cache
 def _feature_priority_order_cached(
     family: str, weight_items: tuple[tuple[str, float], ...]
 ) -> tuple[dict[str, Any], ...]:
@@ -60,18 +60,24 @@ def _feature_priority_order_cached(
     def score(p: dict[str, Any]) -> float:
         return float(sum(float(weights.get(tok, 0.0)) for tok in feature_tokens(p)))
 
-    return tuple(sorted(
-        progs,
-        key=lambda p: (-score(p), float(program_cost(p)), program_key(p)),
-    ))
+    return tuple(
+        sorted(
+            progs,
+            key=lambda p: (-score(p), float(program_cost(p)), program_key(p)),
+        )
+    )
 
 
-def feature_priority_order(family: str, weights: dict[str, Any]) -> list[dict[str, Any]]:
+def feature_priority_order(
+    family: str, weights: dict[str, Any]
+) -> list[dict[str, Any]]:
     items = tuple(sorted((str(k), float(v)) for k, v in weights.items()))
     return list(_feature_priority_order_cached(family, items))
 
 
-def _affine_candidates(examples: tuple[dict[str, Any], ...] | list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
+def _affine_candidates(
+    examples: tuple[dict[str, Any], ...] | list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], int]:
     """Algebraic constraint ordering for arith_compose tasks.
 
     Candidates are still tested against all examples by the evaluator and each
@@ -113,8 +119,12 @@ def _affine_candidates(examples: tuple[dict[str, Any], ...] | list[dict[str, Any
                     if b % m != b_res:
                         continue
                     prog = {
-                        "family": "arith_compose", "op": "affine_mod_offset",
-                        "a": a, "b": b, "m": m, "c": c,
+                        "family": "arith_compose",
+                        "op": "affine_mod_offset",
+                        "a": a,
+                        "b": b,
+                        "m": m,
+                        "c": c,
                     }
                     key = program_key(prog)
                     if key in seen:
@@ -163,7 +173,9 @@ def flatten_implementations(
                         nested_ref = None
                         if isinstance(comp.get("skill_id"), str):
                             nested_ref = (str(comp["skill_id"]), comp.get("version"))
-                        consume(comp.get("implementation"), depth=depth + 1, ref=nested_ref)
+                        consume(
+                            comp.get("implementation"), depth=depth + 1, ref=nested_ref
+                        )
             return
         if ref is not None:
             seen_refs.add(ref)
@@ -236,16 +248,11 @@ def evaluate_plan_on_tasks(
     flat = flatten_implementations(implementations)
     base = baseline_order(family)
     priority = (
-        feature_priority_order(family, flat["weights"])
-        if flat["weights"]
-        else base
+        feature_priority_order(family, flat["weights"]) if flat["weights"] else base
     )
     guards = flat["guards"]
-    applicable_guards = [
-        g for g in guards if str(g.get("family")) in (family, "*")
-    ]
+    applicable_guards = [g for g in guards if str(g.get("family")) in (family, "*")]
     forbidden = {str(g.get("forbidden_technique")) for g in applicable_guards}
-    guard_applies = bool(applicable_guards)
     has_guided_strategy = bool(flat["use_affine"] or flat["weights"])
     per_task: list[dict[str, Any]] = []
     evals_used = 0
@@ -267,7 +274,11 @@ def evaluate_plan_on_tasks(
             # repeating the observed failure. The aborted attempt is counted.
             task_prevented += 1
             candidates = []
-        elif "naive_enumeration" in forbidden and flat["use_affine"] and family == "arith_compose":
+        elif (
+            "naive_enumeration" in forbidden
+            and flat["use_affine"]
+            and family == "arith_compose"
+        ):
             # Constraint-guided candidates are the targeted strategy; the
             # forbidden naive fallback enumeration is not used.
             candidates = list(prefix)
@@ -294,23 +305,27 @@ def evaluate_plan_on_tasks(
                 solved = True
                 chosen = program_key(prog)
                 # Independent replay of the five example checks for verification flag.
-                verified = all(run_program(prog, ex["inp"]) == ex["out"] for ex in task.examples)
+                verified = all(
+                    run_program(prog, ex["inp"]) == ex["out"] for ex in task.examples
+                )
                 if verified:
                     verified_solved += 1
                 break
         prevented_attempts += task_prevented
         skill_ops += task_skill_ops
-        per_task.append({
-            "task_id": task.task_id,
-            "split": task.split,
-            "solved": solved,
-            "verified": bool(verified),
-            "evals_used": task_evals,
-            "program": chosen,
-            "budget_exhausted": (not solved and task_evals >= budget_per_task),
-            "skill_ops": task_skill_ops,
-            "prevented_attempts": task_prevented,
-        })
+        per_task.append(
+            {
+                "task_id": task.task_id,
+                "split": task.split,
+                "solved": solved,
+                "verified": bool(verified),
+                "evals_used": task_evals,
+                "program": chosen,
+                "budget_exhausted": (not solved and task_evals >= budget_per_task),
+                "skill_ops": task_skill_ops,
+                "prevented_attempts": task_prevented,
+            }
+        )
     total_tasks = len(tasks)
     solved_count = sum(1 for r in per_task if r["solved"])
     return {
@@ -325,12 +340,16 @@ def evaluate_plan_on_tasks(
         "evals_used": evals_used,
         "max_evals": total_tasks * budget_per_task,
         "budget_respected": evals_used <= total_tasks * budget_per_task,
-        "solved_per_100_evals": (solved_count / evals_used * 100.0) if evals_used else 0.0,
+        "solved_per_100_evals": (solved_count / evals_used * 100.0)
+        if evals_used
+        else 0.0,
         "mean_evals_per_task": (evals_used / total_tasks) if total_tasks else 0.0,
         "skill_ops": skill_ops,
         "total_ops": evals_used + skill_ops,
         "verified_solved": verified_solved,
-        "verification_success_rate": (verified_solved / solved_count) if solved_count else 1.0,
+        "verification_success_rate": (verified_solved / solved_count)
+        if solved_count
+        else 1.0,
         "guards_applied": len(applicable_guards),
         "guard_techniques": sorted(forbidden),
         "prevented_attempts": prevented_attempts,

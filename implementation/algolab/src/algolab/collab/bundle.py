@@ -77,7 +77,6 @@ def verify_bundle(out_dir: Path) -> dict[str, Any]:
 
     # confirm no holdout task ids appear in proposer/critic message evidence? structural check on log
     entries = AppendOnlyLog(out_dir / "communication.jsonl").read_all() if (out_dir / "communication.jsonl").exists() else []
-    holdout_ids = set()
     # holdout IDs are not stored in manifest but we can detect split markers in logs; ensure no message references "split:holdout" as input
     for e in entries:
         rec = e.get("record", {})

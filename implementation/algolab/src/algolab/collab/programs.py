@@ -6,8 +6,7 @@ The grammar is intentionally small, closed, and deterministic.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 GRAMMAR_VERSION = "1.0.0"
 

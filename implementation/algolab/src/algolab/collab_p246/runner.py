@@ -12,14 +12,18 @@ Deterministic, CPU-only. No holdout use in search/selection/critique.
 from __future__ import annotations
 
 import json
-import time
 from pathlib import Path
 from typing import Any
 
 from algolab.util import utc_now
 
 from .agents import CriticAgent, ProposerAgent, SelectorAgent
-from .analysis import DEFAULT_BOOTSTRAP_ITERATIONS, MIN_PRACTICAL_DELTA, evaluate_hypotheses, summarize
+from .analysis import (
+    DEFAULT_BOOTSTRAP_ITERATIONS,
+    MIN_PRACTICAL_DELTA,
+    evaluate_hypotheses,
+    summarize,
+)
 from .evaluator import EvalResult, evaluate_strategy
 from .log import AppendOnlyLog
 from .strategy import StrategyPolicy, default_baseline_policy, policy_diff
@@ -111,7 +115,7 @@ def run_protocol_246(
     suite = generate_suite()
     log = AppendOnlyLog(out_dir / "communication.jsonl")
 
-    manifest = {
+    manifest: dict[str, Any] = {
         "protocol_id": PROTOCOL_ID,
         "protocol_version": PROTOCOL_VERSION,
         "created_at_utc": utc_now(),
@@ -139,7 +143,7 @@ def run_protocol_246(
         },
         "notes": "D2 critic is non-consequential control. D3 revision consumes candidate slot from same dev budget. Holdout evaluated once at end only.",
     }
-    for k,v in manifest["budget_accounting"].items():
+    for _k, v in manifest["budget_accounting"].items():
         if isinstance(v, dict) and "total_evals" in v:
             _assert_budget(v)
 
@@ -175,7 +179,7 @@ def run_protocol_246(
                 dev_candidate_evals_used = 0
                 dev_confirm_evals_used = 0
                 critique_history: list[dict[str, Any]] = []
-                resource_counters = {
+                resource_counters: dict[str, Any] = {
                     "proposal_calls": 0,
                     "critique_calls": 0,
                     "selector_calls": 0,
@@ -184,7 +188,6 @@ def run_protocol_246(
                     "holdout_evals": 0,
                     "wall_clock_seconds": 0.0,
                 }
-                t0 = time.perf_counter()
 
                 if condition == "D0_static_baseline":
                     # fixed confirmation blocks to equalize dev budget (no adaptation)

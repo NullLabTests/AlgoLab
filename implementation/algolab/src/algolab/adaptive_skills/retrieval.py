@@ -11,9 +11,9 @@ from algolab.util import utc_now
 from .errors import LeakageError, SkillNotFoundError
 from .models import (
     VALIDATED,
+    evaluate_condition,
     failure_condition_matches,
     preconditions_hold,
-    evaluate_condition,
 )
 from .provenance import canonical_json
 from .store import SkillStore
@@ -71,7 +71,8 @@ def _skill_summary(skill: Any) -> dict[str, Any]:
         "failure_conditions": list(c.get("failure_conditions", [])),
         "validation_metrics": (
             dict(skill.validation_history[-1].get("metrics", {}))
-            if skill.validation_history else {}
+            if skill.validation_history
+            else {}
         ),
     }
 
@@ -85,7 +86,9 @@ def _check_context_no_holdout(task_context: dict[str, Any]) -> None:
         raise LeakageError("retrieval context must not include task examples")
 
 
-def _dependency_ok(store: SkillStore, skill: Any, require_validated: bool) -> tuple[bool, str]:
+def _dependency_ok(
+    store: SkillStore, skill: Any, require_validated: bool
+) -> tuple[bool, str]:
     for dep in skill.content.get("dependencies", []):
         try:
             target = store.get(str(dep["skill_id"]), dep.get("version"))
@@ -96,14 +99,19 @@ def _dependency_ok(store: SkillStore, skill: Any, require_validated: bool) -> tu
     return True, ""
 
 
-def _score_skill(skill: Any, family: str | None) -> tuple[float, dict[str, Any], str | None]:
+def _score_skill(
+    skill: Any, family: str | None
+) -> tuple[float, dict[str, Any], str | None]:
     c = skill.content
     applicability = c.get("applicability") or {}
     families = list(applicability.get("task_families", []))
     if families and (family is None or family not in families):
         return 0.0, {}, "applicability_task_family_mismatch"
     score = 1.0
-    rationale: dict[str, Any] = {"base": 1.0, "family_match": bool(families and family in families)}
+    rationale: dict[str, Any] = {
+        "base": 1.0,
+        "family_match": bool(families and family in families),
+    }
     validation = skill.validation_history[-1] if skill.validation_history else {}
     metrics = validation.get("metrics", {})
     if c.get("skill_kind") == "negative_knowledge":
@@ -139,7 +147,9 @@ def retrieve_skills(
         raise ValueError("max_selected must be >= 1")
     _check_context_no_holdout(task_context)
     query = dict(task_context)
-    family = query.get("task_family") if isinstance(query.get("task_family"), str) else None
+    family = (
+        query.get("task_family") if isinstance(query.get("task_family"), str) else None
+    )
     algorithm_class = query.get("algorithm_class")
     tags = set(query.get("tags", [])) if isinstance(query.get("tags"), list) else set()
     considered: list[dict[str, Any]] = []
@@ -160,15 +170,20 @@ def retrieve_skills(
         chosen = allowed[-1] if allowed else versions[-1]
         chosen_versions.append(chosen)
         for other in versions:
-            considered.append({
-                "skill_id": other.skill_id, "version": other.version, "status": other.status,
-                "skill_kind": other.content.get("skill_kind"),
-                "revision_checksum": other.revision_checksum_value,
-            })
+            considered.append(
+                {
+                    "skill_id": other.skill_id,
+                    "version": other.version,
+                    "status": other.status,
+                    "skill_kind": other.content.get("skill_kind"),
+                    "revision_checksum": other.revision_checksum_value,
+                }
+            )
             if other is chosen:
                 continue
             reason = (
-                "superseded_by_newer_allowed_version" if other.version < chosen.version
+                "superseded_by_newer_allowed_version"
+                if other.version < chosen.version
                 else "newer_version_not_allowed_by_policy"
             )
             rejected.append({**_skill_summary(other), "reason": reason, "score": None})
@@ -178,8 +193,12 @@ def retrieve_skills(
         kind = str(c.get("skill_kind"))
         is_negative = kind == "negative_knowledge"
 
-        def reject(reason: str, score: float | None = None) -> None:
-            rejected.append({**summary, "reason": reason, "score": score})
+        def reject(
+            reason: str,
+            score: float | None = None,
+            _summary: dict[str, Any] = summary,
+        ) -> None:
+            rejected.append({**_summary, "reason": reason, "score": score})
 
         if skill.status not in policy.allowed_statuses:
             reject(f"status_not_allowed:{skill.status}")
@@ -196,7 +215,9 @@ def retrieve_skills(
         if kind == "composed" and not policy.include_positive:
             reject("positive_skills_excluded")
             continue
-        deps_ok, dep_reason = _dependency_ok(store, skill, policy.require_validated_dependencies)
+        deps_ok, dep_reason = _dependency_ok(
+            store, skill, policy.require_validated_dependencies
+        )
         if not deps_ok:
             reject(dep_reason)
             continue
@@ -211,9 +232,13 @@ def retrieve_skills(
             continue
         skill_features = applicability.get("features") or {}
         if skill_features:
-            query_features = query.get("features") if isinstance(query.get("features"), dict) else {}
+            raw_query_features = query.get("features")
+            query_features: dict[str, Any] = (
+                raw_query_features if isinstance(raw_query_features, dict) else {}
+            )
             if not isinstance(skill_features, dict) or any(
-                query_features.get(key) != expected for key, expected in skill_features.items()
+                query_features.get(key) != expected
+                for key, expected in skill_features.items()
             ):
                 reject("applicability_features_mismatch")
                 continue
@@ -227,12 +252,14 @@ def retrieve_skills(
             continue
         if is_negative:
             neg_conditions = (c.get("negative_knowledge") or {}).get("conditions", [])
-            if neg_conditions and not all(evaluate_condition(cond, query) for cond in neg_conditions):
+            if neg_conditions and not all(
+                evaluate_condition(cond, query) for cond in neg_conditions
+            ):
                 reject("negative_conditions_not_matched")
                 continue
-        score, rationale, reason = _score_skill(skill, family)
-        if reason:
-            reject(reason, score)
+        score, rationale, skip_reason = _score_skill(skill, family)
+        if skip_reason:
+            reject(skip_reason, score)
             continue
         if score < policy.min_score:
             reject("below_min_score", score)
@@ -240,7 +267,9 @@ def retrieve_skills(
         entry = {**summary, "score": score, "score_rationale": rationale}
         eligible.append(entry)
 
-    eligible.sort(key=lambda e: (-float(e["score"]), str(e["skill_id"]), int(e["version"])))
+    eligible.sort(
+        key=lambda e: (-float(e["score"]), str(e["skill_id"]), int(e["version"]))
+    )
     selected: list[dict[str, Any]] = []
     selected_refs: set[tuple[str, int]] = set()
     for entry in eligible:
@@ -254,11 +283,20 @@ def retrieve_skills(
             if sel.get("skill_kind") == "composed":
                 comps = {
                     (str(comp["skill_id"]), int(comp["version"]))
-                    for comp in ((store.get(sel["skill_id"], sel["version"]).content.get("composition") or {}).get("components", []))
+                    for comp in (
+                        (
+                            store.get(sel["skill_id"], sel["version"]).content.get(
+                                "composition"
+                            )
+                            or {}
+                        ).get("components", [])
+                    )
                 }
                 if (skill.skill_id, skill.version) in comps:
                     superseded = True
-                    rejected.append({**entry, "reason": "superseded_by_selected_composed_skill"})
+                    rejected.append(
+                        {**entry, "reason": "superseded_by_selected_composed_skill"}
+                    )
                     break
         if superseded:
             continue
@@ -271,13 +309,17 @@ def retrieve_skills(
             sup_refs: set[tuple[str, int]] = set()
             for comp_skill in composed:
                 full = store.get(comp_skill["skill_id"], comp_skill["version"])
-                for comp in ((full.content.get("composition") or {}).get("components", [])):
+                for comp in (full.content.get("composition") or {}).get(
+                    "components", []
+                ):
                     sup_refs.add((str(comp["skill_id"]), int(comp["version"])))
             kept: list[dict[str, Any]] = []
             for entry in selected:
                 ref = (str(entry["skill_id"]), int(entry["version"]))
                 if ref in sup_refs and entry.get("skill_kind") != "composed":
-                    rejected.append({**entry, "reason": "superseded_by_selected_composed_skill"})
+                    rejected.append(
+                        {**entry, "reason": "superseded_by_selected_composed_skill"}
+                    )
                 else:
                     kept.append(entry)
             selected = kept
@@ -286,40 +328,61 @@ def retrieve_skills(
     for entry in selected:
         skill = store.get(entry["skill_id"], entry["version"])
         if skill.content.get("skill_kind") == "negative_knowledge":
-            warnings.append({
-                "skill_id": entry["skill_id"], "version": entry["version"],
-                "recommendation": (skill.content.get("negative_knowledge") or {}).get("recommendation"),
-                "conditions": (skill.content.get("negative_knowledge") or {}).get("conditions", []),
-                "evidence_refs": entry["evidence_refs"],
-            })
+            warnings.append(
+                {
+                    "skill_id": entry["skill_id"],
+                    "version": entry["version"],
+                    "recommendation": (
+                        skill.content.get("negative_knowledge") or {}
+                    ).get("recommendation"),
+                    "conditions": (skill.content.get("negative_knowledge") or {}).get(
+                        "conditions", []
+                    ),
+                    "evidence_refs": entry["evidence_refs"],
+                }
+            )
         elif skill.content.get("skill_kind") == "composed":
-            for comp in ((skill.content.get("composition") or {}).get("components", [])):
+            for comp in (skill.content.get("composition") or {}).get("components", []):
                 cskill = store.get(str(comp["skill_id"]), int(comp["version"]))
                 if cskill.content.get("skill_kind") == "negative_knowledge":
-                    warnings.append({
-                        "skill_id": cskill.skill_id, "version": cskill.version,
-                        "component_of": skill.skill_id,
-                        "recommendation": (cskill.content.get("negative_knowledge") or {}).get("recommendation"),
-                        "conditions": (cskill.content.get("negative_knowledge") or {}).get("conditions", []),
-                        "evidence_refs": cskill.content.get("evidence_refs", []),
-                    })
+                    warnings.append(
+                        {
+                            "skill_id": cskill.skill_id,
+                            "version": cskill.version,
+                            "component_of": skill.skill_id,
+                            "recommendation": (
+                                cskill.content.get("negative_knowledge") or {}
+                            ).get("recommendation"),
+                            "conditions": (
+                                cskill.content.get("negative_knowledge") or {}
+                            ).get("conditions", []),
+                            "evidence_refs": cskill.content.get("evidence_refs", []),
+                        }
+                    )
     # Record which selected skills are intended to be combined into a plan:
     # a multi-skill selection, or the validated components of a selected
     # composed skill (single-skill selections need no combination).
     combined: list[dict[str, Any]] = []
     if len(selected) > 1:
         for entry in selected:
-            combined.append({
-                "skill_id": entry["skill_id"], "version": entry["version"],
-                "role": entry.get("skill_kind"),
-            })
+            combined.append(
+                {
+                    "skill_id": entry["skill_id"],
+                    "version": entry["version"],
+                    "role": entry.get("skill_kind"),
+                }
+            )
     elif len(selected) == 1 and selected[0].get("skill_kind") == "composed":
         full = store.get(selected[0]["skill_id"], selected[0]["version"])
-        for comp in ((full.content.get("composition") or {}).get("components", [])):
-            combined.append({
-                "skill_id": comp["skill_id"], "version": comp["version"],
-                "role": comp.get("role"), "component_of": full.skill_id,
-            })
+        for comp in (full.content.get("composition") or {}).get("components", []):
+            combined.append(
+                {
+                    "skill_id": comp["skill_id"],
+                    "version": comp["version"],
+                    "role": comp.get("role"),
+                    "component_of": full.skill_id,
+                }
+            )
     ts = timestamp or utc_now()
     raw = {
         "query": query,
@@ -333,7 +396,9 @@ def retrieve_skills(
             "max_selected": policy.max_selected,
         },
     }
-    retrieval_id = "ret_" + hashlib.sha256(canonical_json(raw).encode("utf-8")).hexdigest()[:16]
+    retrieval_id = (
+        "ret_" + hashlib.sha256(canonical_json(raw).encode("utf-8")).hexdigest()[:16]
+    )
     result = RetrievalResult(
         retrieval_id=retrieval_id,
         query=query,
@@ -345,24 +410,26 @@ def retrieve_skills(
         combined=combined,
     )
     if record_provenance:
-        store.append_provenance({
-            "stage": "retrieval",
-            "retrieval_id": retrieval_id,
-            "query": query,
-            "trusted": policy.trusted,
-            "policy": {
-                "allowed_statuses": list(policy.allowed_statuses),
-                "include_positive": policy.include_positive,
-                "include_negative": policy.include_negative,
-                "include_composed": policy.include_composed,
-                "max_selected": policy.max_selected,
-                "min_score": policy.min_score,
-            },
-            "considered": result.considered,
-            "selected": result.selected,
-            "rejected": result.rejected,
-            "warnings": result.warnings,
-            "combined": result.combined,
-            "timestamp": ts,
-        })
+        store.append_provenance(
+            {
+                "stage": "retrieval",
+                "retrieval_id": retrieval_id,
+                "query": query,
+                "trusted": policy.trusted,
+                "policy": {
+                    "allowed_statuses": list(policy.allowed_statuses),
+                    "include_positive": policy.include_positive,
+                    "include_negative": policy.include_negative,
+                    "include_composed": policy.include_composed,
+                    "max_selected": policy.max_selected,
+                    "min_score": policy.min_score,
+                },
+                "considered": result.considered,
+                "selected": result.selected,
+                "rejected": result.rejected,
+                "warnings": result.warnings,
+                "combined": result.combined,
+                "timestamp": ts,
+            }
+        )
     return result

@@ -38,8 +38,6 @@ from algolab.util import utc_now
 from .composition import compose_skills
 from .engine import (
     evaluate_plan_on_tasks,
-    feature_weights_from_programs,
-    plan_for_skills,
 )
 from .errors import LeakageError
 from .extraction import extract_skills
@@ -77,10 +75,15 @@ CONDITIONS: tuple[str, ...] = (
     "ABLATION_ALL_PROPOSED",
 )
 
-TRUSTED_CONDITIONS: frozenset[str] = frozenset({
-    "BASELINE", "ADAPTIVE", "ABLATION_SUCCESS_ONLY",
-    "ABLATION_FAILURE_ONLY", "ABLATION_BOTH_NO_COMPOSITION",
-})
+TRUSTED_CONDITIONS: frozenset[str] = frozenset(
+    {
+        "BASELINE",
+        "ADAPTIVE",
+        "ABLATION_SUCCESS_ONLY",
+        "ABLATION_FAILURE_ONLY",
+        "ABLATION_BOTH_NO_COMPOSITION",
+    }
+)
 
 SKILL_NAMES = {
     "list_positive": "skill-list-feature-priority",
@@ -100,10 +103,14 @@ def _base_seed_guard(family: str, seed: int) -> None:
     if base <= seed < base + 24:
         raise ValueError(f"validation seed {seed} overlaps dev task seeds for {family}")
     if base + 1000 <= seed < base + 1024:
-        raise ValueError(f"validation seed {seed} overlaps holdout task seeds for {family}")
+        raise ValueError(
+            f"validation seed {seed} overlaps holdout task seeds for {family}"
+        )
 
 
-def validation_tasks(family: str, *, offset: int = VALIDATION_SEED_OFFSET, count: int = VALIDATION_COUNT) -> list[TaskInstance]:
+def validation_tasks(
+    family: str, *, offset: int = VALIDATION_SEED_OFFSET, count: int = VALIDATION_COUNT
+) -> list[TaskInstance]:
     base = FAMILY_BASE_SEEDS[family]
     tasks: list[TaskInstance] = []
     for i in range(count):
@@ -145,138 +152,199 @@ def _reuse_probe(family: str, tasks: list[TaskInstance]) -> dict[str, Any]:
             evals += 1
             if all(run_program(first, ex["inp"]) == ex["out"] for ex in task.examples):
                 solved += 1
-    return {"tasks_attempted": len(tasks), "solved": solved, "evals": evals, "reused_program": program_key(first) if first else None}
+    return {
+        "tasks_attempted": len(tasks),
+        "solved": solved,
+        "evals": evals,
+        "reused_program": program_key(first) if first else None,
+    }
 
 
-def build_generation_evidence(*, budget_per_task: int = DEFAULT_BUDGET_PER_TASK) -> list[dict[str, Any]]:
+def build_generation_evidence(
+    *, budget_per_task: int = DEFAULT_BUDGET_PER_TASK
+) -> list[dict[str, Any]]:
     """Construct real structured observations from dev-split experiments."""
     records: list[dict[str, Any]] = []
     suite = generate_suite()
     for family in ("list_transform", "token_rewrite"):
         tasks = suite[family]["dev"]
         successful = _solution_programs(family, tasks)
-        baseline = evaluate_plan_on_tasks(family=family, tasks=tasks, implementations=[], budget_per_task=budget_per_task)
-        skill_id = SKILL_NAMES["list_positive" if family == "list_transform" else "token_positive"]
-        records.append({
-            "experiment_id": f"EXP-AKS-DEV-SWEEP-{family.upper()}",
-            "protocol_id": PIPELINE_ID,
-            "split": "dev",
-            "task": {"family": family, "algorithm_class": "program_synthesis"},
-            "evidence_refs": [f"dev:grammar-sweep:{family}"],
-            "techniques": [{
-                "skill_id": skill_id,
-                "name": f"{family.replace('_', '-')}-feature-priority",
-                "skill_kind": "technique",
-                "description": f"Prioritize {family} programs by feature frequencies observed among dev successes.",
-                "instructions": [
-                    f"Order {family} candidates by learned feature weights (descending), then lower cost and canonical key.",
-                    "Use only as a search ordering; every candidate still consumes one eval-budget unit.",
+        baseline = evaluate_plan_on_tasks(
+            family=family,
+            tasks=tasks,
+            implementations=[],
+            budget_per_task=budget_per_task,
+        )
+        skill_id = SKILL_NAMES[
+            "list_positive" if family == "list_transform" else "token_positive"
+        ]
+        records.append(
+            {
+                "experiment_id": f"EXP-AKS-DEV-SWEEP-{family.upper()}",
+                "protocol_id": PIPELINE_ID,
+                "split": "dev",
+                "task": {"family": family, "algorithm_class": "program_synthesis"},
+                "evidence_refs": [f"dev:grammar-sweep:{family}"],
+                "techniques": [
+                    {
+                        "skill_id": skill_id,
+                        "name": f"{family.replace('_', '-')}-feature-priority",
+                        "skill_kind": "technique",
+                        "description": f"Prioritize {family} programs by feature frequencies observed among dev successes.",
+                        "instructions": [
+                            f"Order {family} candidates by learned feature weights (descending), then lower cost and canonical key.",
+                            "Use only as a search ordering; every candidate still consumes one eval-budget unit.",
+                        ],
+                        "applicability": {
+                            "task_families": [family],
+                            "algorithm_classes": ["program_synthesis"],
+                            "tags": [],
+                            "features": {},
+                        },
+                        "expected_benefits": [
+                            "Find satisfying programs in fewer evaluations on the frozen grammar."
+                        ],
+                        "limitations": [
+                            "Feature-frequency association can overfit the dev subset; validate independently."
+                        ],
+                        "failure_conditions": [
+                            {"field": "task_family", "op": "ne", "value": family}
+                        ],
+                    }
                 ],
-                "applicability": {
-                    "task_families": [family],
-                    "algorithm_classes": ["program_synthesis"],
-                    "tags": [],
-                    "features": {},
+                "observed": {
+                    "tasks_attempted": baseline["tasks_total"],
+                    "baseline_tasks_solved": baseline["tasks_solved"],
+                    "baseline_evals_used": baseline["evals_used"],
+                    "successful_programs": successful,
                 },
-                "expected_benefits": ["Find satisfying programs in fewer evaluations on the frozen grammar."],
-                "limitations": ["Feature-frequency association can overfit the dev subset; validate independently."],
-                "failure_conditions": [{"field": "task_family", "op": "ne", "value": family}],
-            }],
-            "observed": {
-                "tasks_attempted": baseline["tasks_total"],
-                "baseline_tasks_solved": baseline["tasks_solved"],
-                "baseline_evals_used": baseline["evals_used"],
-                "successful_programs": successful,
-            },
-            "inferred_explanations": [
-                "Programs sharing features with dev successes may be more likely to solve nearby tasks; this is an inference, not an isolated causal claim.",
-            ],
-        })
+                "inferred_explanations": [
+                    "Programs sharing features with dev successes may be more likely to solve nearby tasks; this is an inference, not an isolated causal claim.",
+                ],
+            }
+        )
     # Arith constraint-search evidence (measured trial, not just a claim).
     arith_dev = suite["arith_compose"]["dev"]
-    arith_base = evaluate_plan_on_tasks(family="arith_compose", tasks=arith_dev, implementations=[], budget_per_task=budget_per_task)
-    arith_skill = evaluate_plan_on_tasks(
-        family="arith_compose", tasks=arith_dev,
-        implementations=[{"kind": "affine_constraint_search", "family": "arith_compose"}],
+    arith_base = evaluate_plan_on_tasks(
+        family="arith_compose",
+        tasks=arith_dev,
+        implementations=[],
         budget_per_task=budget_per_task,
     )
-    records.append({
-        "experiment_id": "EXP-AKS-DEV-ARITH-CONSTRAINT",
-        "protocol_id": PIPELINE_ID,
-        "split": "dev",
-        "task": {"family": "arith_compose", "algorithm_class": "program_synthesis"},
-        "evidence_refs": ["dev:trial:arith_compose:affine_constraint_search"],
-        "techniques": [{
-            "skill_id": SKILL_NAMES["arith_positive"],
-            "name": "arith-affine-constraint-search",
-            "skill_kind": "technique",
-            "description": "Order affine_mod_offset candidates from example constraints before fallback enumeration.",
-            "instructions": [
-                "Use task examples to derive consistent affine_mod_offset parameter candidates.",
-                "Test generated candidates first, then fall back to lower-cost canonical enumeration.",
-                "Every candidate test consumes one eval-budget unit; inference ops are counted separately.",
-            ],
-            "implementation": {"kind": "affine_constraint_search", "family": "arith_compose"},
-            "applicability": {
-                "task_families": ["arith_compose"],
-                "algorithm_classes": ["program_synthesis"],
-                "tags": [], "features": {},
-            },
-            "expected_benefits": ["Avoid wasting the small eval budget on an ineffective naive axis order."],
-            "limitations": ["Assumes integer affine task family and sufficiently informative examples."],
-            "failure_conditions": [
-                {"field": "task_family", "op": "ne", "value": "arith_compose"},
-                {"field": "features.examples_count", "op": "lt", "value": 2},
-            ],
-        }],
-        "observed": {
-            "tasks_attempted": arith_base["tasks_total"],
-            "baseline_tasks_solved": arith_base["tasks_solved"],
-            "baseline_evals_used": arith_base["evals_used"],
-            "trial_tasks_solved": arith_skill["tasks_solved"],
-            "trial_evals_used": arith_skill["evals_used"],
-            "trial_skill_ops": arith_skill["skill_ops"],
-        },
-        "inferred_explanations": [
-            "Constraint ordering is associated with higher dev solve rate; independent validation is required.",
+    arith_skill = evaluate_plan_on_tasks(
+        family="arith_compose",
+        tasks=arith_dev,
+        implementations=[
+            {"kind": "affine_constraint_search", "family": "arith_compose"}
         ],
-    })
+        budget_per_task=budget_per_task,
+    )
+    records.append(
+        {
+            "experiment_id": "EXP-AKS-DEV-ARITH-CONSTRAINT",
+            "protocol_id": PIPELINE_ID,
+            "split": "dev",
+            "task": {"family": "arith_compose", "algorithm_class": "program_synthesis"},
+            "evidence_refs": ["dev:trial:arith_compose:affine_constraint_search"],
+            "techniques": [
+                {
+                    "skill_id": SKILL_NAMES["arith_positive"],
+                    "name": "arith-affine-constraint-search",
+                    "skill_kind": "technique",
+                    "description": "Order affine_mod_offset candidates from example constraints before fallback enumeration.",
+                    "instructions": [
+                        "Use task examples to derive consistent affine_mod_offset parameter candidates.",
+                        "Test generated candidates first, then fall back to lower-cost canonical enumeration.",
+                        "Every candidate test consumes one eval-budget unit; inference ops are counted separately.",
+                    ],
+                    "implementation": {
+                        "kind": "affine_constraint_search",
+                        "family": "arith_compose",
+                    },
+                    "applicability": {
+                        "task_families": ["arith_compose"],
+                        "algorithm_classes": ["program_synthesis"],
+                        "tags": [],
+                        "features": {},
+                    },
+                    "expected_benefits": [
+                        "Avoid wasting the small eval budget on an ineffective naive axis order."
+                    ],
+                    "limitations": [
+                        "Assumes integer affine task family and sufficiently informative examples."
+                    ],
+                    "failure_conditions": [
+                        {"field": "task_family", "op": "ne", "value": "arith_compose"},
+                        {"field": "features.examples_count", "op": "lt", "value": 2},
+                    ],
+                }
+            ],
+            "observed": {
+                "tasks_attempted": arith_base["tasks_total"],
+                "baseline_tasks_solved": arith_base["tasks_solved"],
+                "baseline_evals_used": arith_base["evals_used"],
+                "trial_tasks_solved": arith_skill["tasks_solved"],
+                "trial_evals_used": arith_skill["evals_used"],
+                "trial_skill_ops": arith_skill["skill_ops"],
+            },
+            "inferred_explanations": [
+                "Constraint ordering is associated with higher dev solve rate; independent validation is required.",
+            ],
+        }
+    )
     # Negative arith evidence: observed repeated failure of naive enumeration.
-    records.append({
-        "experiment_id": "EXP-AKS-DEV-NEG-ARITH",
-        "protocol_id": PIPELINE_ID,
-        "split": "dev",
-        "task": {"family": "arith_compose", "algorithm_class": "program_synthesis"},
-        "evidence_refs": ["dev:failure-probe:arith_compose:naive_enumeration"],
-        "techniques": [{
-            "skill_id": SKILL_NAMES["arith_negative"],
-            "name": "negative-avoid-naive-arith-bruteforce",
-            "skill_kind": "negative_knowledge",
-            "description": "Record that naive enumeration of arith_compose wastes the budget and rarely solves tasks.",
-            "instructions": ["Do not rely on naive enumeration alone for arith_compose; use a targeted procedure or explicit guard."],
-            "recommendation": "Avoid naive enumeration of arith_compose programs as the primary strategy within a small budget.",
-            "implementation": {
-                "kind": "negative_guard", "family": "arith_compose",
-                "forbidden_technique": "naive_enumeration",
+    records.append(
+        {
+            "experiment_id": "EXP-AKS-DEV-NEG-ARITH",
+            "protocol_id": PIPELINE_ID,
+            "split": "dev",
+            "task": {"family": "arith_compose", "algorithm_class": "program_synthesis"},
+            "evidence_refs": ["dev:failure-probe:arith_compose:naive_enumeration"],
+            "techniques": [
+                {
+                    "skill_id": SKILL_NAMES["arith_negative"],
+                    "name": "negative-avoid-naive-arith-bruteforce",
+                    "skill_kind": "negative_knowledge",
+                    "description": "Record that naive enumeration of arith_compose wastes the budget and rarely solves tasks.",
+                    "instructions": [
+                        "Do not rely on naive enumeration alone for arith_compose; use a targeted procedure or explicit guard."
+                    ],
+                    "recommendation": "Avoid naive enumeration of arith_compose programs as the primary strategy within a small budget.",
+                    "implementation": {
+                        "kind": "negative_guard",
+                        "family": "arith_compose",
+                        "forbidden_technique": "naive_enumeration",
+                    },
+                    "negative_conditions": [
+                        {"field": "task_family", "op": "eq", "value": "arith_compose"}
+                    ],
+                    "applicability": {
+                        "task_families": ["arith_compose"],
+                        "algorithm_classes": ["program_synthesis"],
+                        "tags": [],
+                        "features": {},
+                    },
+                    "expected_benefits": [
+                        "Prevent repeating an observed low-yield strategy."
+                    ],
+                    "limitations": [
+                        "Failure evidence is specific to the frozen grammar and small budget."
+                    ],
+                    "failure_conditions": [],
+                }
+            ],
+            "observed": {
+                "tasks_attempted": arith_base["tasks_total"],
+                "tasks_solved": arith_base["tasks_solved"],
+                "evals_used": arith_base["evals_used"],
+                "budget_per_task": budget_per_task,
+                "observed_failure_rate": 1.0 - arith_base["solved_rate"],
             },
-            "negative_conditions": [{"field": "task_family", "op": "eq", "value": "arith_compose"}],
-            "applicability": {
-                "task_families": ["arith_compose"],
-                "algorithm_classes": ["program_synthesis"], "tags": [], "features": {},
-            },
-            "expected_benefits": ["Prevent repeating an observed low-yield strategy."],
-            "limitations": ["Failure evidence is specific to the frozen grammar and small budget."],
-            "failure_conditions": [],
-        }],
-        "observed": {
-            "tasks_attempted": arith_base["tasks_total"],
-            "tasks_solved": arith_base["tasks_solved"],
-            "evals_used": arith_base["evals_used"],
-            "budget_per_task": budget_per_task,
-            "observed_failure_rate": 1.0 - arith_base["solved_rate"],
-        },
-        "inferred_explanations": ["Naive enumeration is unlikely to succeed under comparable budgets; treat as proposed negative knowledge until validated."],
-    })
+            "inferred_explanations": [
+                "Naive enumeration is unlikely to succeed under comparable budgets; treat as proposed negative knowledge until validated."
+            ],
+        }
+    )
     # Negative reuse evidence across families.
     reuse_obs: list[dict[str, Any]] = []
     for family in FAMILIES:
@@ -284,132 +352,223 @@ def build_generation_evidence(*, budget_per_task: int = DEFAULT_BUDGET_PER_TASK)
         reuse_obs.append({"task_family": family, **probe})
     tickets = sum(int(o["tasks_attempted"]) for o in reuse_obs)
     solved = sum(int(o["solved"]) for o in reuse_obs)
-    records.append({
-        "experiment_id": "EXP-AKS-DEV-NEG-REUSE",
-        "protocol_id": PIPELINE_ID,
-        "split": "dev",
-        "task": {"family": "*", "algorithm_class": "program_synthesis"},
-        "evidence_refs": ["dev:failure-probe:all_families:fixed_program_reuse"],
-        "techniques": [{
-            "skill_id": SKILL_NAMES["reuse_negative"],
-            "name": "negative-avoid-fixed-program-reuse",
-            "skill_kind": "negative_knowledge",
-            "description": "Record that reusing a program solved on another task rarely solves a new task.",
-            "instructions": ["Do not reuse another task's program as a shortcut; search from the current task's examples."],
-            "recommendation": "Avoid reusing a fixed solved program across tasks without re-validation.",
-            "implementation": {
-                "kind": "negative_guard", "family": "*",
-                "forbidden_technique": "reuse_previous_program",
+    records.append(
+        {
+            "experiment_id": "EXP-AKS-DEV-NEG-REUSE",
+            "protocol_id": PIPELINE_ID,
+            "split": "dev",
+            "task": {"family": "*", "algorithm_class": "program_synthesis"},
+            "evidence_refs": ["dev:failure-probe:all_families:fixed_program_reuse"],
+            "techniques": [
+                {
+                    "skill_id": SKILL_NAMES["reuse_negative"],
+                    "name": "negative-avoid-fixed-program-reuse",
+                    "skill_kind": "negative_knowledge",
+                    "description": "Record that reusing a program solved on another task rarely solves a new task.",
+                    "instructions": [
+                        "Do not reuse another task's program as a shortcut; search from the current task's examples."
+                    ],
+                    "recommendation": "Avoid reusing a fixed solved program across tasks without re-validation.",
+                    "implementation": {
+                        "kind": "negative_guard",
+                        "family": "*",
+                        "forbidden_technique": "reuse_previous_program",
+                    },
+                    "negative_conditions": [
+                        {"field": "task_family", "op": "in", "value": list(FAMILIES)}
+                    ],
+                    "applicability": {
+                        "task_families": [],
+                        "algorithm_classes": ["program_synthesis"],
+                        "tags": [],
+                        "features": {},
+                    },
+                    "expected_benefits": [
+                        "Prevent repeating a failed shortcut across task families."
+                    ],
+                    "limitations": [
+                        "Probe reuses one solved program per family; inter-task transfer may still exist for related tasks."
+                    ],
+                    "failure_conditions": [],
+                }
+            ],
+            "observed": {
+                "tasks_attempted": tickets,
+                "tasks_solved": solved,
+                "observed_failure_rate": (1.0 - solved / tickets) if tickets else 0.0,
+                "per_family": reuse_obs,
             },
-            "negative_conditions": [{"field": "task_family", "op": "in", "value": list(FAMILIES)}],
-            "applicability": {"task_families": [], "algorithm_classes": ["program_synthesis"], "tags": [], "features": {}},
-            "expected_benefits": ["Prevent repeating a failed shortcut across task families."],
-            "limitations": ["Probe reuses one solved program per family; inter-task transfer may still exist for related tasks."],
-            "failure_conditions": [],
-        }],
-        "observed": {
-            "tasks_attempted": tickets, "tasks_solved": solved,
-            "observed_failure_rate": (1.0 - solved / tickets) if tickets else 0.0,
-            "per_family": reuse_obs,
-        },
-        "inferred_explanations": ["Fixed-program reuse is likely ineffective for unrelated generated tasks."],
-    })
+            "inferred_explanations": [
+                "Fixed-program reuse is likely ineffective for unrelated generated tasks."
+            ],
+        }
+    )
     # Overbroad negative claim (should be rejected by fresh validation).
-    records.append({
-        "experiment_id": "EXP-AKS-DEV-NEG-OVERBROAD",
-        "protocol_id": PIPELINE_ID,
-        "split": "dev",
-        "task": {"family": "token_rewrite", "algorithm_class": "program_synthesis"},
-        "evidence_refs": ["dev:single-failure:token_rewrite:naive_enumeration"],
-        "techniques": [{
-            "skill_id": SKILL_NAMES["rejected_negative"],
-            "name": "negative-token-naive-claim",
-            "skill_kind": "negative_knowledge",
-            "description": "An overbroad claim that naive enumeration always fails on token_rewrite (from one early failure).",
-            "instructions": ["Avoid naive enumeration for token_rewrite."],
-            "recommendation": "Avoid naive enumeration on every token_rewrite task.",
-            "implementation": {
-                "kind": "negative_guard", "family": "token_rewrite",
-                "forbidden_technique": "naive_enumeration",
+    records.append(
+        {
+            "experiment_id": "EXP-AKS-DEV-NEG-OVERBROAD",
+            "protocol_id": PIPELINE_ID,
+            "split": "dev",
+            "task": {"family": "token_rewrite", "algorithm_class": "program_synthesis"},
+            "evidence_refs": ["dev:single-failure:token_rewrite:naive_enumeration"],
+            "techniques": [
+                {
+                    "skill_id": SKILL_NAMES["rejected_negative"],
+                    "name": "negative-token-naive-claim",
+                    "skill_kind": "negative_knowledge",
+                    "description": "An overbroad claim that naive enumeration always fails on token_rewrite (from one early failure).",
+                    "instructions": ["Avoid naive enumeration for token_rewrite."],
+                    "recommendation": "Avoid naive enumeration on every token_rewrite task.",
+                    "implementation": {
+                        "kind": "negative_guard",
+                        "family": "token_rewrite",
+                        "forbidden_technique": "naive_enumeration",
+                    },
+                    "negative_conditions": [
+                        {"field": "task_family", "op": "eq", "value": "token_rewrite"}
+                    ],
+                    "applicability": {
+                        "task_families": ["token_rewrite"],
+                        "algorithm_classes": ["program_synthesis"],
+                        "tags": [],
+                        "features": {},
+                    },
+                    "expected_benefits": ["Avoid wasting budget on naive enumeration."],
+                    "limitations": [
+                        "Based on a single early failure; overbroad generalization."
+                    ],
+                    "failure_conditions": [],
+                }
+            ],
+            "observed": {
+                "tasks_attempted": 1,
+                "tasks_solved": 0,
+                "note": "single early failure only",
             },
-            "negative_conditions": [{"field": "task_family", "op": "eq", "value": "token_rewrite"}],
-            "applicability": {"task_families": ["token_rewrite"], "algorithm_classes": ["program_synthesis"], "tags": [], "features": {}},
-            "expected_benefits": ["Avoid wasting budget on naive enumeration."],
-            "limitations": ["Based on a single early failure; overbroad generalization."],
-            "failure_conditions": [],
-        }],
-        "observed": {"tasks_attempted": 1, "tasks_solved": 0, "note": "single early failure only"},
-        "inferred_explanations": ["Overbroad failure generalization proposed from one observation; must be rejected if not replicated."],
-    })
+            "inferred_explanations": [
+                "Overbroad failure generalization proposed from one observation; must be rejected if not replicated."
+            ],
+        }
+    )
     # Bad positive skill (should be rejected by independent validation because
     # it degrades solve rate relative to baseline).
     token_dev = suite["token_rewrite"]["dev"]
     bad_trial = evaluate_plan_on_tasks(
-        family="token_rewrite", tasks=token_dev,
-        implementations=[{"kind": "feature_priority", "family": "token_rewrite", "weights": {"step1=strip_digits": 1.0}}],
+        family="token_rewrite",
+        tasks=token_dev,
+        implementations=[
+            {
+                "kind": "feature_priority",
+                "family": "token_rewrite",
+                "weights": {"step1=strip_digits": 1.0},
+            }
+        ],
         budget_per_task=budget_per_task,
     )
-    records.append({
-        "experiment_id": "EXP-AKS-DEV-BAD-TOKEN-STRIP-DIGITS",
-        "protocol_id": PIPELINE_ID,
-        "split": "dev",
-        "task": {"family": "token_rewrite", "algorithm_class": "program_synthesis"},
-        "evidence_refs": ["dev:pilot:token_rewrite:strip_digits_first"],
-        "techniques": [{
-            "skill_id": SKILL_NAMES["rejected_positive"],
-            "name": "token-strip-digits-first",
-            "skill_kind": "technique",
-            "description": "Prioritize step1=strip_digits programs first for token_rewrite.",
-            "instructions": ["Try step1=strip_digits programs before other token rewrites."],
-            "implementation": {"kind": "feature_priority", "family": "token_rewrite", "weights": {"step1=strip_digits": 1.0}},
-            "applicability": {"task_families": ["token_rewrite"], "algorithm_classes": ["program_synthesis"], "tags": [], "features": {}},
-            "expected_benefits": ["Faster solve for digit-stripping tasks."],
-            "limitations": ["Narrow pilot hypothesis."],
-            "failure_conditions": [],
-        }],
-        "observed": {
-            "tasks_attempted": bad_trial["tasks_total"],
-            "tasks_solved": bad_trial["tasks_solved"],
-            "evals_used": bad_trial["evals_used"],
-        },
-        "inferred_explanations": ["Strip-digits-first ordering was inferred from pilot inspection, not yet validated."],
-    })
+    records.append(
+        {
+            "experiment_id": "EXP-AKS-DEV-BAD-TOKEN-STRIP-DIGITS",
+            "protocol_id": PIPELINE_ID,
+            "split": "dev",
+            "task": {"family": "token_rewrite", "algorithm_class": "program_synthesis"},
+            "evidence_refs": ["dev:pilot:token_rewrite:strip_digits_first"],
+            "techniques": [
+                {
+                    "skill_id": SKILL_NAMES["rejected_positive"],
+                    "name": "token-strip-digits-first",
+                    "skill_kind": "technique",
+                    "description": "Prioritize step1=strip_digits programs first for token_rewrite.",
+                    "instructions": [
+                        "Try step1=strip_digits programs before other token rewrites."
+                    ],
+                    "implementation": {
+                        "kind": "feature_priority",
+                        "family": "token_rewrite",
+                        "weights": {"step1=strip_digits": 1.0},
+                    },
+                    "applicability": {
+                        "task_families": ["token_rewrite"],
+                        "algorithm_classes": ["program_synthesis"],
+                        "tags": [],
+                        "features": {},
+                    },
+                    "expected_benefits": ["Faster solve for digit-stripping tasks."],
+                    "limitations": ["Narrow pilot hypothesis."],
+                    "failure_conditions": [],
+                }
+            ],
+            "observed": {
+                "tasks_attempted": bad_trial["tasks_total"],
+                "tasks_solved": bad_trial["tasks_solved"],
+                "evals_used": bad_trial["evals_used"],
+            },
+            "inferred_explanations": [
+                "Strip-digits-first ordering was inferred from pilot inspection, not yet validated."
+            ],
+        }
+    )
     # Confounded record: two techniques in one successful experiment, no isolated attribution.
-    records.append({
-        "experiment_id": "EXP-AKS-DEV-CONFOUNDED-TOKEN",
-        "protocol_id": PIPELINE_ID,
-        "split": "dev",
-        "task": {"family": "token_rewrite", "algorithm_class": "program_synthesis"},
-        "evidence_refs": ["dev:confounded-run:token_rewrite"],
-        "techniques": [
-            {
-                "skill_id": SKILL_NAMES["confounded_proposed"],
-                "name": "token-confounded-vowels-first",
-                "skill_kind": "technique",
-                "description": "Vowels-first ordering used together with another technique (confounded attribution).",
-                "instructions": ["Try replace_vowels programs first."],
-                "implementation": {"kind": "feature_priority", "family": "token_rewrite", "weights": {"step1=replace_vowels": 1.0}},
-                "applicability": {"task_families": ["token_rewrite"], "algorithm_classes": ["program_synthesis"], "tags": [], "features": {}},
-                "expected_benefits": ["Hypothesized faster search."],
-                "limitations": ["Co-occurred with another technique."],
-                "failure_conditions": [],
+    records.append(
+        {
+            "experiment_id": "EXP-AKS-DEV-CONFOUNDED-TOKEN",
+            "protocol_id": PIPELINE_ID,
+            "split": "dev",
+            "task": {"family": "token_rewrite", "algorithm_class": "program_synthesis"},
+            "evidence_refs": ["dev:confounded-run:token_rewrite"],
+            "techniques": [
+                {
+                    "skill_id": SKILL_NAMES["confounded_proposed"],
+                    "name": "token-confounded-vowels-first",
+                    "skill_kind": "technique",
+                    "description": "Vowels-first ordering used together with another technique (confounded attribution).",
+                    "instructions": ["Try replace_vowels programs first."],
+                    "implementation": {
+                        "kind": "feature_priority",
+                        "family": "token_rewrite",
+                        "weights": {"step1=replace_vowels": 1.0},
+                    },
+                    "applicability": {
+                        "task_families": ["token_rewrite"],
+                        "algorithm_classes": ["program_synthesis"],
+                        "tags": [],
+                        "features": {},
+                    },
+                    "expected_benefits": ["Hypothesized faster search."],
+                    "limitations": ["Co-occurred with another technique."],
+                    "failure_conditions": [],
+                },
+                {
+                    "skill_id": SKILL_NAMES["confounded_proposed_list"],
+                    "name": "list-confounded-sum-first",
+                    "skill_kind": "technique",
+                    "description": "Sum-first ordering used together with another technique (confounded attribution).",
+                    "instructions": ["Try agg=sum programs first."],
+                    "implementation": {
+                        "kind": "feature_priority",
+                        "family": "list_transform",
+                        "weights": {"agg=sum": 1.0},
+                    },
+                    "applicability": {
+                        "task_families": ["list_transform"],
+                        "algorithm_classes": ["program_synthesis"],
+                        "tags": [],
+                        "features": {},
+                    },
+                    "expected_benefits": ["Hypothesized faster search."],
+                    "limitations": ["Co-occurred with another technique."],
+                    "failure_conditions": [],
+                },
+            ],
+            "observed": {
+                "tasks_attempted": 24,
+                "tasks_solved": 18,
+                "note": "two techniques applied jointly",
             },
-            {
-                "skill_id": SKILL_NAMES["confounded_proposed_list"],
-                "name": "list-confounded-sum-first",
-                "skill_kind": "technique",
-                "description": "Sum-first ordering used together with another technique (confounded attribution).",
-                "instructions": ["Try agg=sum programs first."],
-                "implementation": {"kind": "feature_priority", "family": "list_transform", "weights": {"agg=sum": 1.0}},
-                "applicability": {"task_families": ["list_transform"], "algorithm_classes": ["program_synthesis"], "tags": [], "features": {}},
-                "expected_benefits": ["Hypothesized faster search."],
-                "limitations": ["Co-occurred with another technique."],
-                "failure_conditions": [],
-            },
-        ],
-        "observed": {"tasks_attempted": 24, "tasks_solved": 18, "note": "two techniques applied jointly"},
-        "inferred_explanations": ["Both techniques were active; cannot credit either alone."],
-    })
+            "inferred_explanations": [
+                "Both techniques were active; cannot credit either alone."
+            ],
+        }
+    )
     return records
 
 
@@ -421,7 +580,9 @@ def _find_skill_id(store: SkillStore, name: str) -> str | None:
 
 
 def _write_json(path: Path, payload: Any) -> None:
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
 
 
 def _file_checksums(out_dir: Path) -> dict[str, str]:
@@ -440,15 +601,24 @@ def _condition_policy_and_query(condition: str) -> tuple[RetrievalPolicy, bool]:
     if condition == "ADAPTIVE":
         return RetrievalPolicy(), True
     if condition == "ABLATION_SUCCESS_ONLY":
-        return RetrievalPolicy(include_negative=False, include_composed=False, include_positive=True), True
+        return RetrievalPolicy(
+            include_negative=False, include_composed=False, include_positive=True
+        ), True
     if condition == "ABLATION_FAILURE_ONLY":
-        return RetrievalPolicy(include_negative=True, include_positive=False, include_composed=False), True
+        return RetrievalPolicy(
+            include_negative=True, include_positive=False, include_composed=False
+        ), True
     if condition == "ABLATION_BOTH_NO_COMPOSITION":
-        return RetrievalPolicy(include_negative=True, include_positive=True, include_composed=False), True
+        return RetrievalPolicy(
+            include_negative=True, include_positive=True, include_composed=False
+        ), True
     if condition == "ABLATION_ALL_PROPOSED":
         return RetrievalPolicy(
-            trusted=False, allowed_statuses=(VALIDATED, PROPOSED),
-            include_negative=True, include_positive=True, include_composed=False,
+            trusted=False,
+            allowed_statuses=(VALIDATED, PROPOSED),
+            include_negative=True,
+            include_positive=True,
+            include_composed=False,
             max_selected=4,
         ), False
     raise ValueError(f"no retrieval policy for condition {condition!r}")
@@ -480,20 +650,28 @@ def run_adaptive_skills_evaluation(
 
     # Stage 1: extraction (dev only; all proposed)
     evidence_records = build_generation_evidence(budget_per_task=budget_per_task)
-    proposed = extract_skills(store, evidence_records, timestamp=ts)
+    extract_skills(store, evidence_records, timestamp=ts)
     validation_tasks_by_family = {
-        fam: validation_tasks(fam, offset=VALIDATION_SEED_OFFSET, count=VALIDATION_COUNT)
+        fam: validation_tasks(
+            fam, offset=VALIDATION_SEED_OFFSET, count=VALIDATION_COUNT
+        )
         for fam in FAMILIES
     }
     composition_validation_tasks_by_family = {
-        fam: validation_tasks(fam, offset=COMPOSITION_VALIDATION_SEED_OFFSET, count=VALIDATION_COUNT)
+        fam: validation_tasks(
+            fam, offset=COMPOSITION_VALIDATION_SEED_OFFSET, count=VALIDATION_COUNT
+        )
         for fam in FAMILIES
     }
 
     # Stage 2: independent component validation
     validate_ids = list(SKILL_NAMES.values())
-    validate_ids = [v for v in validate_ids if v != SKILL_NAMES["confounded_proposed"] and v != SKILL_NAMES["confounded_proposed_list"]]
-    skill_name_by_id = {skill.skill_id: skill.content.get("name") for skill in store.list_skills(latest_only=True)}
+    validate_ids = [
+        v
+        for v in validate_ids
+        if v != SKILL_NAMES["confounded_proposed"]
+        and v != SKILL_NAMES["confounded_proposed_list"]
+    ]
     validated_ids: list[str] = []
     rejected_ids: list[str] = []
     for skill_id in validate_ids:
@@ -502,53 +680,85 @@ def run_adaptive_skills_evaluation(
         except Exception:  # noqa: BLE001
             continue
         name = str(skill.content.get("name"))
-        if name in ("list-transform-feature-priority", "token-rewrite-feature-priority"):
-            family = str((skill.content.get("applicability") or {}).get("task_families", [""])[0])
+        if name in (
+            "list-transform-feature-priority",
+            "token-rewrite-feature-priority",
+        ):
+            family = str(
+                (skill.content.get("applicability") or {}).get("task_families", [""])[0]
+            )
             updated, _ = validate_positive_on_tasks(
-                store, skill_id, None, family=family,
+                store,
+                skill_id,
+                None,
+                family=family,
                 tasks=validation_tasks_by_family[family],
                 validator="validator.component/1.0",
                 budget_per_task=budget_per_task,
                 validation_label="validation",
                 timestamp=ts,
             )
-            (validated_ids if updated.status == VALIDATED else rejected_ids).append(skill_id)
+            (validated_ids if updated.status == VALIDATED else rejected_ids).append(
+                skill_id
+            )
         elif name == "arith-affine-constraint-search":
             updated, _ = validate_positive_on_tasks(
-                store, skill_id, None, family="arith_compose",
+                store,
+                skill_id,
+                None,
+                family="arith_compose",
                 tasks=validation_tasks_by_family["arith_compose"],
                 validator="validator.component/1.0",
                 budget_per_task=budget_per_task,
                 validation_label="validation",
                 timestamp=ts,
             )
-            (validated_ids if updated.status == VALIDATED else rejected_ids).append(skill_id)
+            (validated_ids if updated.status == VALIDATED else rejected_ids).append(
+                skill_id
+            )
         elif name == "negative-avoid-naive-arith-bruteforce":
             updated, _ = validate_negative_on_tasks(
-                store, skill_id, None, family="arith_compose",
+                store,
+                skill_id,
+                None,
+                family="arith_compose",
                 tasks=validation_tasks_by_family["arith_compose"],
                 validator="validator.component/1.0",
                 budget_per_task=budget_per_task,
                 validation_label="validation",
                 timestamp=ts,
             )
-            (validated_ids if updated.status == VALIDATED else rejected_ids).append(skill_id)
+            (validated_ids if updated.status == VALIDATED else rejected_ids).append(
+                skill_id
+            )
         elif name == "negative-avoid-fixed-program-reuse":
             updated, _ = validate_negative_on_tasks(
-                store, skill_id, None, family="list_transform",
+                store,
+                skill_id,
+                None,
+                family="list_transform",
                 tasks=validation_tasks_by_family["list_transform"],
                 validator="validator.component/1.0",
                 budget_per_task=budget_per_task,
                 validation_label="validation",
                 timestamp=ts,
             )
-            (validated_ids if updated.status == VALIDATED else rejected_ids).append(skill_id)
+            (validated_ids if updated.status == VALIDATED else rejected_ids).append(
+                skill_id
+            )
         elif name in ("token-strip-digits-first", "negative-token-naive-claim"):
             # Rejected skills still undergo independent validation to record rejection evidence.
-            family = str((skill.content.get("applicability") or {}).get("task_families", ["token_rewrite"])[0])
+            family = str(
+                (skill.content.get("applicability") or {}).get(
+                    "task_families", ["token_rewrite"]
+                )[0]
+            )
             if skill.content.get("skill_kind") == "negative_knowledge":
                 updated, _ = validate_negative_on_tasks(
-                    store, skill_id, None, family=family,
+                    store,
+                    skill_id,
+                    None,
+                    family=family,
                     tasks=validation_tasks_by_family[family],
                     validator="validator.component/1.0",
                     budget_per_task=budget_per_task,
@@ -557,15 +767,19 @@ def run_adaptive_skills_evaluation(
                 )
             else:
                 updated, _ = validate_positive_on_tasks(
-                    store, skill_id, None, family=family,
+                    store,
+                    skill_id,
+                    None,
+                    family=family,
                     tasks=validation_tasks_by_family[family],
                     validator="validator.component/1.0",
                     budget_per_task=budget_per_task,
                     validation_label="validation",
                     timestamp=ts,
                 )
-            (validated_ids if updated.status == VALIDATED else rejected_ids).append(skill_id)
-    skill_name_by_id = {skill.skill_id: skill.content.get("name") for skill in store.list_skills(latest_only=True)}
+            (validated_ids if updated.status == VALIDATED else rejected_ids).append(
+                skill_id
+            )
 
     # Stage 3/4: retrieval + composition + independent composition validation
     composed_ids: dict[str, str] = {}
@@ -579,13 +793,20 @@ def run_adaptive_skills_evaluation(
             "tags": [],
             "features": {"examples_count": 5},
         }
-        retrieval = retrieve_skills(store, query, policy=RetrievalPolicy(), timestamp=ts)
+        retrieval = retrieve_skills(
+            store, query, policy=RetrievalPolicy(), timestamp=ts
+        )
         retrieval_summaries[family] = retrieval.to_dict()
         if len(retrieval.selected) < 1:
-            raise ValueError(f"expected at least 1 selected skill to compose for {family}, got 0")
+            raise ValueError(
+                f"expected at least 1 selected skill to compose for {family}, got 0"
+            )
         composed = compose_skills(
             store,
-            [{"skill_id": s["skill_id"], "version": s["version"]} for s in retrieval.selected],
+            [
+                {"skill_id": s["skill_id"], "version": s["version"]}
+                for s in retrieval.selected
+            ],
             name=f"composed-{family}-validated-plan",
             description=f"Independently validated composition for {family} search guidance.",
             retrieval_id=retrieval.retrieval_id,
@@ -593,14 +814,21 @@ def run_adaptive_skills_evaluation(
         )
         composed_ids[family] = composed.skill_id
         updated, _ = validate_composed_on_tasks(
-            store, composed.skill_id, None, family=family,
+            store,
+            composed.skill_id,
+            None,
+            family=family,
             tasks=composition_validation_tasks_by_family[family],
             validator="validator.composition/1.0",
             budget_per_task=budget_per_task,
             validation_label="composition_validation",
             timestamp=ts,
         )
-        (composition_validated_ids if updated.status == VALIDATED else composition_rejected_ids).append(composed.skill_id)
+        (
+            composition_validated_ids
+            if updated.status == VALIDATED
+            else composition_rejected_ids
+        ).append(composed.skill_id)
 
     # Leakage guard before stage 5: holdout string must not appear in pre-eval provenance.
     for entry in store.provenance_entries():
@@ -635,17 +863,23 @@ def run_adaptive_skills_evaluation(
                 implementations = []
                 for entry in retrieval.selected:
                     skill = store.get(entry["skill_id"], entry["version"])
-                    used_skills.append({
-                        "skill_id": skill.skill_id, "version": skill.version,
-                        "status": skill.status, "skill_kind": skill.content.get("skill_kind"),
-                        "revision_checksum": skill.revision_checksum_value,
-                        "trusted": is_trusted,
-                    })
+                    used_skills.append(
+                        {
+                            "skill_id": skill.skill_id,
+                            "version": skill.version,
+                            "status": skill.status,
+                            "skill_kind": skill.content.get("skill_kind"),
+                            "revision_checksum": skill.revision_checksum_value,
+                            "trusted": is_trusted,
+                        }
+                    )
                     impl = skill.content.get("implementation")
                     if isinstance(impl, dict):
                         implementations.append(impl)
                 if is_trusted and any(s["status"] != VALIDATED for s in used_skills):
-                    raise LeakageError("trusted benchmark arm selected a non-validated skill")
+                    raise LeakageError(
+                        "trusted benchmark arm selected a non-validated skill"
+                    )
                 retrieval_record = retrieval.to_dict()
             plan_cache[(condition, family)] = {
                 "used_skills": used_skills,
@@ -653,18 +887,20 @@ def run_adaptive_skills_evaluation(
             }
             if retrieval_record is not None:
                 retrieval_cache[(condition, family)] = retrieval_record
-            store.append_provenance({
-                "stage": "deployment",
-                "condition": condition,
-                "trusted": is_trusted,
-                "task_family": family,
-                "evaluation_split": "holdout",
-                "used_skills": used_skills,
-                "retrieval": retrieval_record,
-                "budget_per_task": budget_per_task,
-                "notes": "Skills selected before holdout evaluation; holdout tasks are not passed to retrieval.",
-                "timestamp": ts,
-            })
+            store.append_provenance(
+                {
+                    "stage": "deployment",
+                    "condition": condition,
+                    "trusted": is_trusted,
+                    "task_family": family,
+                    "evaluation_split": "holdout",
+                    "used_skills": used_skills,
+                    "retrieval": retrieval_record,
+                    "budget_per_task": budget_per_task,
+                    "notes": "Skills selected before holdout evaluation; holdout tasks are not passed to retrieval.",
+                    "timestamp": ts,
+                }
+            )
             for seed in seeds:
                 result = evaluate_plan_on_tasks(
                     family=family,
@@ -697,32 +933,44 @@ def run_adaptive_skills_evaluation(
                     "prevented_attempts": result["prevented_attempts"],
                     "attempts": result["evals_used"],
                     "used_skills": used_skills,
-                    "retrieval_id": retrieval_record["retrieval_id"] if retrieval_record else None,
+                    "retrieval_id": retrieval_record["retrieval_id"]
+                    if retrieval_record
+                    else None,
                     "per_task": result["per_task"],
                 }
                 raw_results.append(row)
             # evaluation provenance per condition/family (aggregate seed metrics)
-            rows = [r for r in raw_results if r["condition"] == condition and r["family"] == family]
-            store.append_provenance({
-                "stage": "evaluation",
-                "condition": condition,
-                "trusted": is_trusted,
-                "task_family": family,
-                "evaluation_split": "holdout",
-                "used_skills": used_skills,
-                "budget_per_task": budget_per_task,
-                "seeds": seeds,
-                "tasks_solved": [r["tasks_solved"] for r in rows],
-                "evals_used": [r["evals_used"] for r in rows],
-                "prevented_attempts": [r["prevented_attempts"] for r in rows],
-                "timestamp": ts,
-            })
+            rows = [
+                r
+                for r in raw_results
+                if r["condition"] == condition and r["family"] == family
+            ]
+            store.append_provenance(
+                {
+                    "stage": "evaluation",
+                    "condition": condition,
+                    "trusted": is_trusted,
+                    "task_family": family,
+                    "evaluation_split": "holdout",
+                    "used_skills": used_skills,
+                    "budget_per_task": budget_per_task,
+                    "seeds": seeds,
+                    "tasks_solved": [r["tasks_solved"] for r in rows],
+                    "evals_used": [r["evals_used"] for r in rows],
+                    "prevented_attempts": [r["prevented_attempts"] for r in rows],
+                    "timestamp": ts,
+                }
+            )
 
     # Summary and paired analysis
     summary_rows: dict[str, Any] = {}
     for condition in CONDITIONS:
         for family in FAMILIES:
-            rows = [r for r in raw_results if r["condition"] == condition and r["family"] == family]
+            rows = [
+                r
+                for r in raw_results
+                if r["condition"] == condition and r["family"] == family
+            ]
             if not rows:
                 continue
             summary_rows[f"{condition}::{family}"] = {
@@ -730,19 +978,31 @@ def run_adaptive_skills_evaluation(
                 "trusted": rows[0]["trusted"],
                 "family": family,
                 "n_seeds": len(rows),
-                "mean_tasks_solved": statistics.fmean([r["tasks_solved"] for r in rows]),
+                "mean_tasks_solved": statistics.fmean(
+                    [r["tasks_solved"] for r in rows]
+                ),
                 "mean_solved_rate": statistics.fmean([r["solved_rate"] for r in rows]),
                 "mean_evals_used": statistics.fmean([r["evals_used"] for r in rows]),
-                "mean_solved_per_100_evals": statistics.fmean([r["solved_per_100_evals"] for r in rows]),
+                "mean_solved_per_100_evals": statistics.fmean(
+                    [r["solved_per_100_evals"] for r in rows]
+                ),
                 "mean_skill_ops": statistics.fmean([r["skill_ops"] for r in rows]),
                 "mean_total_ops": statistics.fmean([r["total_ops"] for r in rows]),
-                "mean_attempts_per_task": statistics.fmean([r["mean_evals_per_task"] for r in rows]),
+                "mean_attempts_per_task": statistics.fmean(
+                    [r["mean_evals_per_task"] for r in rows]
+                ),
                 "mean_completion": statistics.fmean([r["completion"] for r in rows]),
                 "mean_quality": statistics.fmean([r["quality"] for r in rows]),
-                "mean_prevented_attempts": statistics.fmean([r["prevented_attempts"] for r in rows]),
-                "verification_success_rate": statistics.fmean([r["verification_success_rate"] for r in rows]),
+                "mean_prevented_attempts": statistics.fmean(
+                    [r["prevented_attempts"] for r in rows]
+                ),
+                "verification_success_rate": statistics.fmean(
+                    [r["verification_success_rate"] for r in rows]
+                ),
                 "budget_respected": all(r["budget_respected"] for r in rows),
-                "used_skill_ids": sorted({s["skill_id"] for r in rows for s in r["used_skills"]}),
+                "used_skill_ids": sorted(
+                    {s["skill_id"] for r in rows for s in r["used_skills"]}
+                ),
             }
     for condition in CONDITIONS:
         rows = [r for r in raw_results if r["condition"] == condition]
@@ -754,25 +1014,38 @@ def run_adaptive_skills_evaluation(
             "mean_tasks_solved": statistics.fmean([r["tasks_solved"] for r in rows]),
             "mean_solved_rate": statistics.fmean([r["solved_rate"] for r in rows]),
             "mean_evals_used": statistics.fmean([r["evals_used"] for r in rows]),
-            "mean_solved_per_100_evals": statistics.fmean([r["solved_per_100_evals"] for r in rows]),
+            "mean_solved_per_100_evals": statistics.fmean(
+                [r["solved_per_100_evals"] for r in rows]
+            ),
             "mean_skill_ops": statistics.fmean([r["skill_ops"] for r in rows]),
             "mean_total_ops": statistics.fmean([r["total_ops"] for r in rows]),
-            "mean_attempts_per_task": statistics.fmean([r["mean_evals_per_task"] for r in rows]),
+            "mean_attempts_per_task": statistics.fmean(
+                [r["mean_evals_per_task"] for r in rows]
+            ),
             "mean_completion": statistics.fmean([r["completion"] for r in rows]),
             "mean_quality": statistics.fmean([r["quality"] for r in rows]),
-            "mean_prevented_attempts": statistics.fmean([r["prevented_attempts"] for r in rows]),
-            "verification_success_rate": statistics.fmean([r["verification_success_rate"] for r in rows]),
+            "mean_prevented_attempts": statistics.fmean(
+                [r["prevented_attempts"] for r in rows]
+            ),
+            "verification_success_rate": statistics.fmean(
+                [r["verification_success_rate"] for r in rows]
+            ),
             "budget_respected": all(r["budget_respected"] for r in rows),
         }
 
-    def paired_compare(condition: str, family: str | None, seed: int, rng_seed: int) -> dict[str, Any]:
+    def paired_compare(
+        condition: str, family: str | None, seed: int, rng_seed: int
+    ) -> dict[str, Any]:
         def rows_for(cond: str) -> list[dict[str, Any]]:
             return [
-                r for r in raw_results
-                if r["condition"] == cond and r["seed"] == seed
+                r
+                for r in raw_results
+                if r["condition"] == cond
+                and r["seed"] == seed
                 and (family is None or r["family"] == family)
                 and r["trusted"]
             ]
+
         base_rows = rows_for("BASELINE")
         cand_rows = rows_for(condition)
         if condition not in TRUSTED_CONDITIONS or not base_rows or not cand_rows:
@@ -786,11 +1059,17 @@ def run_adaptive_skills_evaluation(
             for t in r["per_task"]:
                 cand_task[(r["family"], t["task_id"])] = t
         keys = sorted(set(base_task) & set(cand_task))
-        deltas = [float(cand_task[k]["solved"]) - float(base_task[k]["solved"]) for k in keys]
+        deltas = [
+            float(cand_task[k]["solved"]) - float(base_task[k]["solved"]) for k in keys
+        ]
         if not deltas:
             return {"status": "insufficient_data", "n": 0}
         rng = random.Random(rng_seed)
-        ci_low, ci_high = bootstrap_ci(deltas, rng=rng, iterations=bootstrap_iterations) if len(deltas) >= 1 else (0.0, 0.0)
+        ci_low, ci_high = (
+            bootstrap_ci(deltas, rng=rng, iterations=bootstrap_iterations)
+            if len(deltas) >= 1
+            else (0.0, 0.0)
+        )
         regression_tasks = [
             k for k in keys if base_task[k]["solved"] and not cand_task[k]["solved"]
         ]
@@ -808,11 +1087,18 @@ def run_adaptive_skills_evaluation(
             "regression_count": len(regression_tasks),
             "baseline_evals": sum(int(base_task[k]["evals_used"]) for k in keys),
             "candidate_evals": sum(int(cand_task[k]["evals_used"]) for k in keys),
-            "evals_saved": sum(int(base_task[k]["evals_used"]) - int(cand_task[k]["evals_used"]) for k in keys),
+            "evals_saved": sum(
+                int(base_task[k]["evals_used"]) - int(cand_task[k]["evals_used"])
+                for k in keys
+            ),
             "baseline_skill_ops": sum(int(base_task[k]["skill_ops"]) for k in keys),
             "candidate_skill_ops": sum(int(cand_task[k]["skill_ops"]) for k in keys),
-            "baseline_prevented_attempts": sum(int(base_task[k]["prevented_attempts"]) for k in keys),
-            "candidate_prevented_attempts": sum(int(cand_task[k]["prevented_attempts"]) for k in keys),
+            "baseline_prevented_attempts": sum(
+                int(base_task[k]["prevented_attempts"]) for k in keys
+            ),
+            "candidate_prevented_attempts": sum(
+                int(cand_task[k]["prevented_attempts"]) for k in keys
+            ),
         }
 
     primary_seed = seeds[0]
@@ -820,7 +1106,10 @@ def run_adaptive_skills_evaluation(
     for condition in CONDITIONS:
         if condition == "BASELINE":
             continue
-        per_family = {fam: paired_compare(condition, fam, primary_seed, 1000 + i) for i, fam in enumerate(FAMILIES)}
+        per_family = {
+            fam: paired_compare(condition, fam, primary_seed, 1000 + i)
+            for i, fam in enumerate(FAMILIES)
+        }
         overall = paired_compare(condition, None, primary_seed, 900)
         comparisons[f"{condition}_vs_BASELINE"] = {
             "trusted": condition in TRUSTED_CONDITIONS,
@@ -837,8 +1126,13 @@ def run_adaptive_skills_evaluation(
         "proposed": sum(1 for s in all_skills if s.status == PROPOSED),
         "validated_fraction_of_latest": (
             sum(1 for s in all_skills if s.status == VALIDATED) / len(all_skills)
-        ) if all_skills else 0.0,
-        "by_status": {st: [s.skill_id for s in all_skills if s.status == st] for st in (PROPOSED, VALIDATING, VALIDATED, RETIRED, REJECTED)},
+        )
+        if all_skills
+        else 0.0,
+        "by_status": {
+            st: [s.skill_id for s in all_skills if s.status == st]
+            for st in (PROPOSED, VALIDATING, VALIDATED, RETIRED, REJECTED)
+        },
     }
     negative_guards = []
     inappropriate_degradation = []
@@ -846,39 +1140,50 @@ def run_adaptive_skills_evaluation(
         if s.content.get("skill_kind") == "negative_knowledge":
             v = s.validation_history[-1] if s.validation_history else {}
             m = v.get("metrics", {})
-            negative_guards.append({
-                "skill_id": s.skill_id,
-                "version": s.version,
-                "status": s.status,
-                "forbidden_technique": (s.content.get("implementation") or {}).get("forbidden_technique"),
-                "observed_failure_rate": m.get("observed_failure_rate"),
-                "prevented_attempts_in_validation": m.get("prevented_attempts"),
-            })
+            negative_guards.append(
+                {
+                    "skill_id": s.skill_id,
+                    "version": s.version,
+                    "status": s.status,
+                    "forbidden_technique": (s.content.get("implementation") or {}).get(
+                        "forbidden_technique"
+                    ),
+                    "observed_failure_rate": m.get("observed_failure_rate"),
+                    "prevented_attempts_in_validation": m.get("prevented_attempts"),
+                }
+            )
     for s in all_skills:
         if s.status == REJECTED:
             v = s.validation_history[-1] if s.validation_history else {}
             m = v.get("metrics", {})
-            inappropriate_degradation.append({
-                "skill_id": s.skill_id,
-                "version": s.version,
-                "status": s.status,
-                "validation_status": v.get("status"),
-                "baseline_solved": m.get("baseline_solved"),
-                "candidate_solved": m.get("skill_solved"),
-                "solved_delta": m.get("solved_delta"),
-                "observed_solved_rate": m.get("observed_solved_rate"),
-                "rejected_by_tests": [
-                    t.get("name") for t in v.get("tests", []) if not t.get("passed")
-                ],
-            })
+            inappropriate_degradation.append(
+                {
+                    "skill_id": s.skill_id,
+                    "version": s.version,
+                    "status": s.status,
+                    "validation_status": v.get("status"),
+                    "baseline_solved": m.get("baseline_solved"),
+                    "candidate_solved": m.get("skill_solved"),
+                    "solved_delta": m.get("solved_delta"),
+                    "observed_solved_rate": m.get("observed_solved_rate"),
+                    "rejected_by_tests": [
+                        t.get("name") for t in v.get("tests", []) if not t.get("passed")
+                    ],
+                }
+            )
     analysis = {
         "pipeline_id": PIPELINE_ID,
         "evaluation_suite_version": EVALUATION_SUITE_VERSION,
         "task_suite_version": TASK_SUITE_VERSION,
         "primary_metric": "task_solved_within_budget (per task; equal budget_per_task across arms)",
         "secondary_metrics": [
-            "solved_per_100_evals", "evals_used", "skill_ops", "total_ops",
-            "verification_success_rate", "prevented_attempts", "regression_count",
+            "solved_per_100_evals",
+            "evals_used",
+            "skill_ops",
+            "total_ops",
+            "verification_success_rate",
+            "prevented_attempts",
+            "regression_count",
         ],
         "trial_seeds": seeds,
         "seed_variance_note": (
@@ -906,9 +1211,15 @@ def run_adaptive_skills_evaluation(
         "comparisons": comparisons,
         "validation_rate": validation_rate,
         "negative_knowledge": {
-            "adaptive_prevented_attempts": summary_rows["ADAPTIVE::ALL"]["mean_prevented_attempts"],
-            "baseline_prevented_attempts": summary_rows["BASELINE::ALL"]["mean_prevented_attempts"],
-            "failure_only_prevented_attempts": summary_rows["ABLATION_FAILURE_ONLY::ALL"]["mean_prevented_attempts"],
+            "adaptive_prevented_attempts": summary_rows["ADAPTIVE::ALL"][
+                "mean_prevented_attempts"
+            ],
+            "baseline_prevented_attempts": summary_rows["BASELINE::ALL"][
+                "mean_prevented_attempts"
+            ],
+            "failure_only_prevented_attempts": summary_rows[
+                "ABLATION_FAILURE_ONLY::ALL"
+            ]["mean_prevented_attempts"],
             "guards": negative_guards,
             "note": (
                 "A naive-enumeration guard vetoes search only when no guided positive strategy exists, "
@@ -926,14 +1237,20 @@ def run_adaptive_skills_evaluation(
                     "All-proposed is a diagnostic arm only and never feeds trusted benchmark paths. "
                     "Its performance is reported to show degradation from inappropriate/unvalidated skills."
                 ),
-                "adaptive_mean_tasks_solved": summary_rows["ADAPTIVE::ALL"]["mean_tasks_solved"],
-                "all_proposed_mean_tasks_solved": summary_rows["ABLATION_ALL_PROPOSED::ALL"]["mean_tasks_solved"],
+                "adaptive_mean_tasks_solved": summary_rows["ADAPTIVE::ALL"][
+                    "mean_tasks_solved"
+                ],
+                "all_proposed_mean_tasks_solved": summary_rows[
+                    "ABLATION_ALL_PROPOSED::ALL"
+                ]["mean_tasks_solved"],
                 "mean_tasks_solved_delta": (
                     summary_rows["ABLATION_ALL_PROPOSED::ALL"]["mean_tasks_solved"]
                     - summary_rows["ADAPTIVE::ALL"]["mean_tasks_solved"]
                 ),
                 "all_proposed_per_family": {
-                    fam: summary_rows[f"ABLATION_ALL_PROPOSED::{fam}"]["mean_tasks_solved"]
+                    fam: summary_rows[f"ABLATION_ALL_PROPOSED::{fam}"][
+                        "mean_tasks_solved"
+                    ]
                     for fam in FAMILIES
                 },
                 "adaptive_per_family": {
@@ -942,8 +1259,11 @@ def run_adaptive_skills_evaluation(
                 },
             },
             "holdout_regressions_in_trusted_arms": {
-                cond: comparisons.get(f"{cond}_vs_BASELINE", {}).get("overall", {}).get("regression_count")
-                for cond in CONDITIONS if cond not in ("BASELINE", "ABLATION_ALL_PROPOSED")
+                cond: comparisons.get(f"{cond}_vs_BASELINE", {})
+                .get("overall", {})
+                .get("regression_count")
+                for cond in CONDITIONS
+                if cond not in ("BASELINE", "ABLATION_ALL_PROPOSED")
             },
         },
         "limitations": [
@@ -969,14 +1289,29 @@ def run_adaptive_skills_evaluation(
         "trusted_conditions": sorted(TRUSTED_CONDITIONS),
         "untracked_existing_protocol_246_untouched": True,
         "task_suite": suite_manifest(),
-        "validation_split": {"seed_offset": VALIDATION_SEED_OFFSET, "count_per_family": VALIDATION_COUNT},
-        "composition_validation_split": {"seed_offset": COMPOSITION_VALIDATION_SEED_OFFSET, "count_per_family": VALIDATION_COUNT},
+        "validation_split": {
+            "seed_offset": VALIDATION_SEED_OFFSET,
+            "count_per_family": VALIDATION_COUNT,
+        },
+        "composition_validation_split": {
+            "seed_offset": COMPOSITION_VALIDATION_SEED_OFFSET,
+            "count_per_family": VALIDATION_COUNT,
+        },
         "trial_seed_note": (
             "Trial seeds are deterministic repeat labels for this frozen evaluator; they are not "
             "independent stochastic replications and are not used to claim seed variance."
         ),
-        "holdout_task_ids": {fam: [t.task_id for t in holdout_tasks_by_family[fam]] for fam in FAMILIES},
-        "stage_provenance": ["generation", "validation", "retrieval", "composition", "deployment", "evaluation"],
+        "holdout_task_ids": {
+            fam: [t.task_id for t in holdout_tasks_by_family[fam]] for fam in FAMILIES
+        },
+        "stage_provenance": [
+            "generation",
+            "validation",
+            "retrieval",
+            "composition",
+            "deployment",
+            "evaluation",
+        ],
         "budget_accounting": analysis["budget_accounting"],
         "provenance_notes": (
             "Holdout split is used only in evaluation/deployment provenance. Retrieval queries contain "
@@ -997,17 +1332,23 @@ def run_adaptive_skills_evaluation(
     _write_json(out_dir / "raw_results.json", raw_results)
     _write_json(out_dir / "summary.json", summary)
     _write_json(out_dir / "analysis.json", analysis)
-    _write_json(out_dir / "skills.json", {
-        "skills": store.export_all(),
-        "store_verification": store.verify(),
-        "validation_rate": validation_rate,
-    })
-    _write_json(out_dir / "provenance_events.json", {
-        "provenance": store.provenance_entries(),
-        "lifecycle_events": store.events.read_entries(),
-        "retrieval_summaries": retrieval_summaries,
-        "composed_ids": composed_ids,
-    })
+    _write_json(
+        out_dir / "skills.json",
+        {
+            "skills": store.export_all(),
+            "store_verification": store.verify(),
+            "validation_rate": validation_rate,
+        },
+    )
+    _write_json(
+        out_dir / "provenance_events.json",
+        {
+            "provenance": store.provenance_entries(),
+            "lifecycle_events": store.events.read_entries(),
+            "retrieval_summaries": retrieval_summaries,
+            "composed_ids": composed_ids,
+        },
+    )
     _write_json(out_dir / "evidence_records.json", evidence_records)
     checksums = _file_checksums(out_dir)
     (out_dir / "checksums.sha256").write_text(
@@ -1016,7 +1357,9 @@ def run_adaptive_skills_evaluation(
     )
     store_verification = store.verify()
     if not store_verification["ok"]:
-        raise RuntimeError(f"skill store verification failed: {store_verification['errors']}")
+        raise RuntimeError(
+            f"skill store verification failed: {store_verification['errors']}"
+        )
     return {
         "out_dir": str(out_dir),
         "n_rows": len(raw_results),

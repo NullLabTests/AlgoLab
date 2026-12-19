@@ -14,10 +14,10 @@ All generation is seeded and pure; no network, no data download.
 from __future__ import annotations
 
 import hashlib
-import json
 import random
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
-from typing import Any, Callable
+from typing import Any
 
 TASK_SUITE_VERSION = "1.0.0"
 

@@ -8,8 +8,8 @@ from __future__ import annotations
 from dataclasses import asdict
 from typing import Any
 
+from .programs import programs_for_family, run_program
 from .strategy import StrategyPolicy, policy_diff
-from .programs import programs_for_family, program_key, run_program
 
 
 def _best_ops_for_family(family: str, dev_tasks: list[dict[str, Any]], top_n: int = 5) -> list[str]:
@@ -95,7 +95,13 @@ class CriticAgent:
         soft: list[str] = []
         checks: dict[str, dict[str, Any]] = {}
 
-        def mark(rule: str, passed: bool, severity: str, detail: str, evidence: list[str] | None = None):
+        def mark(
+            rule: str,
+            passed: bool,
+            severity: str,
+            detail: str,
+            evidence: list[str] | None = None,
+        ) -> None:
             checks[rule] = {"passed": passed, "severity": severity, "detail": detail, "evidence_refs": evidence or []}
             if not passed:
                 (hard if severity == "hard" else soft).append(rule)
@@ -137,7 +143,7 @@ class CriticAgent:
             beam_delta = 0
             bw = diff.get("beam_width")
             if isinstance(bw, dict):
-                beam_delta = int((bw.get("after") or 0)) - int((bw.get("before") or 0))
+                beam_delta = int(bw.get("after") or 0) - int(bw.get("before") or 0)
             eps = float(cand_policy.get("exploration_epsilon", 0.0))
             mark("R6", not (weight_changes > max_weight_changes or eps > 0.35 or beam_delta > 2), "soft",
                  f"bounded churn (weight_changes={weight_changes}, eps={eps}, beam_delta={beam_delta})", ["proposal"])
@@ -197,7 +203,7 @@ class SelectorAgent:
         if rec == "revise" and revision_available and soft:
             return {"role": self.name, "type": "decision", "decision": "revise", "binding": True, "delta_dev_solved_per_100": delta, "reason": "binding_revise_requested", "soft_fails": soft}
         # accept only with meaningful improvement and no unresolved soft fails except R8 handled by revise path
-        if delta >= (2 * min_delta) and not ("R5" in soft):
+        if delta >= (2 * min_delta) and "R5" not in soft:
             return {"role": self.name, "type": "decision", "decision": "accept", "binding": True, "delta_dev_solved_per_100": delta, "reason": "binding_accept_strong_delta"}
         if delta > 0 and not soft:
             return {"role": self.name, "type": "decision", "decision": "accept", "binding": True, "delta_dev_solved_per_100": delta, "reason": "binding_accept_no_soft_fails"}

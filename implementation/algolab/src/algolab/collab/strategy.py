@@ -49,7 +49,7 @@ class StrategyPolicy:
         payload = json.dumps(self.content(), sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
-    def with_updates(self, **changes: Any) -> "StrategyPolicy":
+    def with_updates(self, **changes: Any) -> StrategyPolicy:
         base = asdict(self)
         base.update(changes)
         # new id if content changes

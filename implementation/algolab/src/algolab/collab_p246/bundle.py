@@ -105,10 +105,10 @@ def verify_bundle(out_dir: Path) -> dict[str, Any]:
                 budget_errors.append(f"row {i}: holdout_eval.split!=holdout")
             if he.get("budget_evals") != 600:
                 budget_errors.append(f"row {i}: holdout_eval.budget_evals!=600")
-            key = (r.get("condition"), r.get("family"), r.get("seed"))
-            if key in seen:
-                coverage_errors.append(f"duplicate_row:{key}")
-            seen.add(key)
+            row_key = (r.get("condition"), r.get("family"), r.get("seed"))
+            if row_key in seen:
+                coverage_errors.append(f"duplicate_row:{row_key}")
+            seen.add(row_key)
         # coverage vs manifest
         if manifest:
             expected = {(c,f,s) for c in manifest.get("conditions",[]) for f in manifest.get("families",[]) for s in manifest.get("seeds",[])}

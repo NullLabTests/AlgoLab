@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from algolab.collab.agents import CriticAgent, ProposerAgent, SelectorAgent
+from algolab.collab.agents import ProposerAgent
 from algolab.collab.analysis import evaluate_hypotheses, summarize
 from algolab.collab.evaluator import evaluate_strategy
 from algolab.collab.log import AppendOnlyLog
@@ -121,8 +121,8 @@ def test_decision_replay_reconstructs_final_policy(tmp_path: Path):
 def test_run_protocol_245_dry_run_budgets_and_determinism(tmp_path: Path):
     out1 = tmp_path / "r1"
     out2 = tmp_path / "r2"
-    res1 = run_protocol_245(out_dir=out1, trial_seeds=[101], rounds=4)
-    res2 = run_protocol_245(out_dir=out2, trial_seeds=[101], rounds=4)
+    run_protocol_245(out_dir=out1, trial_seeds=[101], rounds=4)
+    run_protocol_245(out_dir=out2, trial_seeds=[101], rounds=4)
     r1 = json.loads((out1 / "raw_results.json").read_text())
     r2 = json.loads((out2 / "raw_results.json").read_text())
     assert r1 == r2

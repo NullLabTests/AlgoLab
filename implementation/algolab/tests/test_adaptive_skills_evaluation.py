@@ -8,15 +8,15 @@ import pytest
 
 from algolab.adaptive_skills import (
     CONDITIONS,
-    LeakageError,
-    REJECTED,
     PROPOSED,
+    REJECTED,
     RETIRED,
-    SkillStore,
     VALIDATED,
+    InvalidTransitionError,
+    LeakageError,
     RetrievalPolicy,
     SkillSchemaError,
-    InvalidTransitionError,
+    SkillStore,
     compose_skills,
     retrieve_skills,
     run_adaptive_skills_evaluation,
@@ -24,7 +24,7 @@ from algolab.adaptive_skills import (
     validate_positive_on_tasks,
     validation_tasks,
 )
-from algolab.adaptive_skills.evaluation import TRUSTED_CONDITIONS, SKILL_NAMES
+from algolab.adaptive_skills.evaluation import SKILL_NAMES, TRUSTED_CONDITIONS
 from algolab.collab_p246.tasks import FAMILIES, generate_suite
 
 TS = "2026-12-19T00:00:00+00:00"
@@ -58,7 +58,9 @@ def test_end_to_end_artifacts_provenance_and_audit(bundle: dict):
     assert len(manifest["holdout_task_ids"]) == 3
     frozen = generate_suite()
     for fam in FAMILIES:
-        assert manifest["holdout_task_ids"][fam] == [t.task_id for t in frozen[fam]["holdout"]]
+        assert manifest["holdout_task_ids"][fam] == [
+            t.task_id for t in frozen[fam]["holdout"]
+        ]
         assert len(manifest["holdout_task_ids"][fam]) == 24
     # Validation and composition-validation splits are disjoint from dev/holdout.
     assert manifest["validation_split"]["seed_offset"] == 5000
@@ -86,7 +88,9 @@ def test_end_to_end_artifacts_provenance_and_audit(bundle: dict):
             for used in row["used_skills"]:
                 assert used["status"] == VALIDATED
                 assert used["trusted"] is True
-                stored = SkillStore(out / "skill_store").get(used["skill_id"], used["version"])
+                stored = SkillStore(out / "skill_store").get(
+                    used["skill_id"], used["version"]
+                )
                 assert stored.status == VALIDATED
                 assert stored.revision_checksum_value == used["revision_checksum"]
         else:
@@ -96,11 +100,21 @@ def test_end_to_end_artifacts_provenance_and_audit(bundle: dict):
             assert all(s["status"] in (VALIDATED, PROPOSED) for s in row["used_skills"])
     # The diagnostic all-proposed arm does surface unvalidated proposed skills.
     all_proposed_rows = [r for r in raw if r["condition"] == "ABLATION_ALL_PROPOSED"]
-    assert any(any(s["status"] == PROPOSED for s in r["used_skills"]) for r in all_proposed_rows)
+    assert any(
+        any(s["status"] == PROPOSED for s in r["used_skills"])
+        for r in all_proposed_rows
+    )
 
     # Provenance stages are distinct and holdout only appears in evaluation/deployment.
     stages = {entry["stage"] for entry in provenance["provenance"]}
-    assert {"generation", "validation", "retrieval", "composition", "deployment", "evaluation"} <= stages
+    assert {
+        "generation",
+        "validation",
+        "retrieval",
+        "composition",
+        "deployment",
+        "evaluation",
+    } <= stages
     for entry in provenance["provenance"]:
         if entry["stage"] in ("generation", "validation", "retrieval", "composition"):
             assert "holdout" not in json.dumps(entry).lower()
@@ -109,7 +123,9 @@ def test_end_to_end_artifacts_provenance_and_audit(bundle: dict):
             assert "used_skills" in entry
             assert "retrieval" in entry or entry["stage"] == "evaluation"
     # Retrieved/used/influencing skills are recorded per condition/family.
-    deployment_events = [e for e in provenance["provenance"] if e["stage"] == "deployment"]
+    deployment_events = [
+        e for e in provenance["provenance"] if e["stage"] == "deployment"
+    ]
     assert len(deployment_events) == len(CONDITIONS) * len(FAMILIES)
     for ev in deployment_events:
         assert ev["condition"] in CONDITIONS
@@ -130,9 +146,14 @@ def test_end_to_end_artifacts_provenance_and_audit(bundle: dict):
 
     # Analysis explicitly reports required measures and limitations.
     for key in (
-        "comparisons", "validation_rate", "negative_knowledge",
-        "inappropriate_skill_degradation", "ablation_design", "limitations",
-        "budget_accounting", "seed_variance_note",
+        "comparisons",
+        "validation_rate",
+        "negative_knowledge",
+        "inappropriate_skill_degradation",
+        "ablation_design",
+        "limitations",
+        "budget_accounting",
+        "seed_variance_note",
     ):
         assert key in analysis
     assert "not a population claim" in analysis["seed_variance_note"].lower()
@@ -161,7 +182,10 @@ def test_adaptive_outperforms_baseline_and_ablations_are_measured(bundle: dict):
     assert adaptive["mean_solved_per_100_evals"] > baseline["mean_solved_per_100_evals"]
     assert adaptive["mean_evals_used"] <= baseline["mean_evals_used"]
     # Guided strategies solve arith tasks much more often on held-out tasks.
-    assert summary["ADAPTIVE::arith_compose"]["mean_tasks_solved"] > summary["BASELINE::arith_compose"]["mean_tasks_solved"]
+    assert (
+        summary["ADAPTIVE::arith_compose"]["mean_tasks_solved"]
+        > summary["BASELINE::arith_compose"]["mean_tasks_solved"]
+    )
 
     # Success-only and both-no-composition carry the positive performance gain;
     # failure-only does not improve and shows prevention counter with lower solves.
@@ -193,10 +217,15 @@ def test_adaptive_outperforms_baseline_and_ablations_are_measured(bundle: dict):
     neg = result["analysis"]["negative_knowledge"]
     assert neg["baseline_prevented_attempts"] == 0.0
     assert neg["failure_only_prevented_attempts"] > 0.0
-    reuse_guard = next(g for g in neg["guards"] if g["forbidden_technique"] == "reuse_previous_program")
+    reuse_guard = next(
+        g for g in neg["guards"] if g["forbidden_technique"] == "reuse_previous_program"
+    )
     assert reuse_guard["status"] == REJECTED
     assert reuse_guard["prevented_attempts_in_validation"] == 0
-    assert any(g["forbidden_technique"] == "naive_enumeration" and g["status"] == VALIDATED for g in neg["guards"])
+    assert any(
+        g["forbidden_technique"] == "naive_enumeration" and g["status"] == VALIDATED
+        for g in neg["guards"]
+    )
     degrad = result["analysis"]["inappropriate_skill_degradation"]
     rejected = {r["skill_id"]: r for r in degrad["rejected_skills"]}
     bad_positive = rejected[SKILL_NAMES["rejected_positive"]]
@@ -226,7 +255,10 @@ def test_skill_lifecycle_statuses_and_rejected_skills_isolated(bundle: dict):
     assert by_id[SKILL_NAMES["confounded_proposed"]]["status"] == PROPOSED
     assert by_id[SKILL_NAMES["confounded_proposed_list"]]["status"] == PROPOSED
     # Confounded proposals retain explicit limitation and stay unvalidated.
-    for sid in (SKILL_NAMES["confounded_proposed"], SKILL_NAMES["confounded_proposed_list"]):
+    for sid in (
+        SKILL_NAMES["confounded_proposed"],
+        SKILL_NAMES["confounded_proposed_list"],
+    ):
         content = by_id[sid]
         assert content["generation"]["confounded"] is True
         assert any("Attribution confounded" in text for text in content["limitations"])
@@ -267,7 +299,12 @@ def test_skill_lifecycle_statuses_and_rejected_skills_isolated(bundle: dict):
     # Trusted retrieval never selects rejected/proposed skills.
     result = retrieve_skills(
         store,
-        {"task_family": "token_rewrite", "algorithm_class": "program_synthesis", "tags": [], "features": {"examples_count": 5}},
+        {
+            "task_family": "token_rewrite",
+            "algorithm_class": "program_synthesis",
+            "tags": [],
+            "features": {"examples_count": 5},
+        },
         policy=RetrievalPolicy(max_selected=5),
         record_provenance=False,
         timestamp=TS,
@@ -276,20 +313,33 @@ def test_skill_lifecycle_statuses_and_rejected_skills_isolated(bundle: dict):
     assert SKILL_NAMES["rejected_positive"] not in selected_ids
     assert SKILL_NAMES["confounded_proposed"] not in selected_ids
     rejected_reasons = {r["skill_id"]: r["reason"] for r in result.rejected}
-    assert rejected_reasons[SKILL_NAMES["rejected_positive"]] == "status_not_allowed:REJECTED"
-    assert rejected_reasons[SKILL_NAMES["confounded_proposed"]] == "status_not_allowed:PROPOSED"
+    assert (
+        rejected_reasons[SKILL_NAMES["rejected_positive"]]
+        == "status_not_allowed:REJECTED"
+    )
+    assert (
+        rejected_reasons[SKILL_NAMES["confounded_proposed"]]
+        == "status_not_allowed:PROPOSED"
+    )
 
     # Composed skill retrieval has provenance and warnings; no automatic application.
     arith_result = retrieve_skills(
         store,
-        {"task_family": "arith_compose", "algorithm_class": "program_synthesis", "tags": [], "features": {"examples_count": 5}},
+        {
+            "task_family": "arith_compose",
+            "algorithm_class": "program_synthesis",
+            "tags": [],
+            "features": {"examples_count": 5},
+        },
         policy=RetrievalPolicy(),
         record_provenance=False,
         timestamp=TS,
     )
     assert arith_result.selected
     assert all(s["status"] == VALIDATED for s in arith_result.selected)
-    assert arith_result.warnings  # negative knowledge recommendations surface as warnings
+    assert (
+        arith_result.warnings
+    )  # negative knowledge recommendations surface as warnings
 
 
 def test_validation_refuses_holdout_and_harmful_skill_is_rejected(tmp_path: Path):
@@ -319,7 +369,8 @@ def test_validation_refuses_holdout_and_harmful_skill_is_rejected(tmp_path: Path
         },
         "instructions": ["Try wrong programs first."],
         "implementation": {
-            "kind": "feature_priority", "family": "token_rewrite",
+            "kind": "feature_priority",
+            "family": "token_rewrite",
             "weights": {"step1=strip_digits": 1.0},
         },
         "expected_benefits": ["None."],
@@ -336,45 +387,79 @@ def test_validation_refuses_holdout_and_harmful_skill_is_rejected(tmp_path: Path
     holdout = generate_suite()["token_rewrite"]["holdout"]
     with pytest.raises(LeakageError):
         validate_positive_on_tasks(
-            store, "skill-harmful-unit", None, family="token_rewrite",
-            tasks=holdout, validator="validator.audit/1.0",
-            budget_per_task=20, validation_label="holdout", timestamp=TS,
+            store,
+            "skill-harmful-unit",
+            None,
+            family="token_rewrite",
+            tasks=holdout,
+            validator="validator.audit/1.0",
+            budget_per_task=20,
+            validation_label="holdout",
+            timestamp=TS,
         )
     # Even mislabeled non-holdout label with holdout tasks is refused.
     with pytest.raises(LeakageError):
         validate_positive_on_tasks(
-            store, "skill-harmful-unit", None, family="token_rewrite",
-            tasks=holdout, validator="validator.audit/1.0",
-            budget_per_task=20, validation_label="validation", timestamp=TS,
+            store,
+            "skill-harmful-unit",
+            None,
+            family="token_rewrite",
+            tasks=holdout,
+            validator="validator.audit/1.0",
+            budget_per_task=20,
+            validation_label="validation",
+            timestamp=TS,
         )
     assert store.get("skill-harmful-unit").status == PROPOSED
 
     fresh = validation_tasks("token_rewrite", offset=5000, count=24)
     updated, record = validate_positive_on_tasks(
-        store, "skill-harmful-unit", None, family="token_rewrite",
-        tasks=fresh, validator="validator.audit/1.0",
-        budget_per_task=20, validation_label="validation", timestamp=TS,
+        store,
+        "skill-harmful-unit",
+        None,
+        family="token_rewrite",
+        tasks=fresh,
+        validator="validator.audit/1.0",
+        budget_per_task=20,
+        validation_label="validation",
+        timestamp=TS,
     )
     assert updated.status == REJECTED
     assert record["metrics"]["solved_delta"] < 0
-    assert any(t["name"] == "no_regression" and not t["passed"] for t in record["tests"])
+    assert any(
+        t["name"] == "no_regression" and not t["passed"] for t in record["tests"]
+    )
     # Rejected skill cannot be composed into a trusted plan.
     with pytest.raises(SkillSchemaError):
         compose_skills(
-            store, [{"skill_id": "skill-harmful-unit", "version": 1}],
-            name="invalid-compose", description="must fail", timestamp=TS,
+            store,
+            [{"skill_id": "skill-harmful-unit", "version": 1}],
+            name="invalid-compose",
+            description="must fail",
+            timestamp=TS,
         )
     # Terminal rejection cannot later transition to validated/retired.
     with pytest.raises(InvalidTransitionError):
-        store.transition("skill-harmful-unit", 1, RETIRED, reason="retire rejected", evidence_refs=["x"], timestamp=TS)
+        store.transition(
+            "skill-harmful-unit",
+            1,
+            RETIRED,
+            reason="retire rejected",
+            evidence_refs=["x"],
+            timestamp=TS,
+        )
 
 
 def test_evaluation_reproducible_with_fixed_timestamp(tmp_path: Path):
     ts = "2026-12-19T01:02:03+00:00"
     out_a = tmp_path / "a"
     out_b = tmp_path / "b"
-    run_adaptive_skills_evaluation(out_a, trial_seeds=[101], bootstrap_iterations=50, timestamp=ts)
-    run_adaptive_skills_evaluation(out_b, trial_seeds=[101], bootstrap_iterations=50, timestamp=ts)
+    run_adaptive_skills_evaluation(
+        out_a, trial_seeds=[101], bootstrap_iterations=50, timestamp=ts
+    )
+    run_adaptive_skills_evaluation(
+        out_b, trial_seeds=[101], bootstrap_iterations=50, timestamp=ts
+    )
     checksums_a = (out_a / "checksums.sha256").read_text()
     checksums_b = (out_b / "checksums.sha256").read_text()
     assert checksums_a == checksums_b
@@ -384,6 +469,7 @@ def test_evaluation_reproducible_with_fixed_timestamp(tmp_path: Path):
 
 def _rechecksum_bundle(out_dir: Path) -> None:
     import hashlib
+
     lines: list[str] = []
     for path in sorted(out_dir.rglob("*")):
         if not path.is_file():
@@ -427,7 +513,9 @@ def test_audit_detects_tampering_and_missing_artifacts(bundle: dict, tmp_path: P
     _rechecksum_bundle(copy3)
     audit3 = validate_evidence_bundle(copy3)
     assert audit3["ok"] is False
-    assert any("candidate_solved" in e for e in audit3["checks"]["derived_artifact_errors"])
+    assert any(
+        "candidate_solved" in e for e in audit3["checks"]["derived_artifact_errors"]
+    )
 
     # Re-checksummed duplicate/missing raw rows must fail uniqueness/completeness.
     copy4 = tmp_path / "bundle_row_tamper"
@@ -452,4 +540,9 @@ def test_audit_detects_tampering_and_missing_artifacts(bundle: dict, tmp_path: P
 
     # Invalid bootstrap iterations are rejected rather than indexing empty CIs.
     with pytest.raises(ValueError):
-        run_adaptive_skills_evaluation(tmp_path / "bad_boot", trial_seeds=[101], bootstrap_iterations=0, timestamp=TS)
+        run_adaptive_skills_evaluation(
+            tmp_path / "bad_boot",
+            trial_seeds=[101],
+            bootstrap_iterations=0,
+            timestamp=TS,
+        )

@@ -41,7 +41,11 @@ def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
             invalid.append({"index": i, "reason": reason, "row": {k: r.get(k) for k in ("condition","family","seed")}})
             continue
         by.setdefault((r["condition"], r["family"]), []).append(r)
-    summary = {"invalid_rows": invalid, "invalid_row_count": len(invalid), "groups": {}}
+    summary: dict[str, Any] = {
+        "invalid_rows": invalid,
+        "invalid_row_count": len(invalid),
+        "groups": {},
+    }
     for (cond, fam), rows in sorted(by.items()):
         vals = [float(r["holdout_eval"]["solved_per_100_evals"]) for r in rows]
         summary["groups"][f"{cond}::{fam}"] = {
@@ -156,7 +160,7 @@ def evaluate_hypotheses(
             per_family[fam] = rec
 
         adjusted = benjamini_hochberg(pvals) if pvals else []
-        q_by_fam = {f: q for f, q in zip(fams_with_stats, adjusted)}
+        q_by_fam = {f: q for f, q in zip(fams_with_stats, adjusted, strict=False)}
         pass_count = 0
         inconclusive_count = 0
         for f in families:

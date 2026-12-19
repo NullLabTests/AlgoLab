@@ -14,8 +14,8 @@ from __future__ import annotations
 from dataclasses import asdict
 from typing import Any
 
-from .strategy import StrategyPolicy, default_baseline_policy, policy_diff
-from .programs import programs_for_family, program_key, run_program
+from .programs import program_key, programs_for_family, run_program
+from .strategy import StrategyPolicy, policy_diff
 
 
 def _best_ops_for_family(family: str, dev_tasks: list[dict[str, Any]], top_n: int = 5) -> list[str]:

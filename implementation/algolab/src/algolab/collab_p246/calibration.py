@@ -6,7 +6,6 @@ Uses development split only. Never reads or evaluates holdout.
 from __future__ import annotations
 
 import json
-from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +18,7 @@ from .tasks import FAMILIES, generate_suite, suite_manifest
 CALIBRATION_VERSION = "246-calibration-v1"
 
 
-def _task_signature(task: dict[str, Any]) -> tuple:
+def _task_signature(task: dict[str, Any]) -> tuple[Any, ...]:
     examples = tuple((json.dumps(ex["inp"], sort_keys=True), json.dumps(ex["out"], sort_keys=True)) for ex in task.get("examples", []))
     return (task.get("family"), task.get("spec", {}).get("op") or task.get("spec", {}).get("step1") or task.get("spec", {}).get("map_op"), examples)
 

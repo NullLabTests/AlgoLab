@@ -12,8 +12,9 @@ from __future__ import annotations
 
 import hashlib
 import random
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
-from typing import Any, Callable
+from typing import Any
 
 TASK_SUITE_VERSION = "246.1.0"
 FAMILIES: tuple[str, ...] = ("arith_compose", "list_transform", "token_rewrite")

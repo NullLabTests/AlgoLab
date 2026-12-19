@@ -44,9 +44,16 @@ from .models import (
 from .provenance import HashChainedLog, canonical_json
 
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-_PROVENANCE_STAGES = frozenset({
-    "generation", "validation", "retrieval", "composition", "deployment", "evaluation",
-})
+_PROVENANCE_STAGES = frozenset(
+    {
+        "generation",
+        "validation",
+        "retrieval",
+        "composition",
+        "deployment",
+        "evaluation",
+    }
+)
 
 
 class SkillStore:
@@ -60,7 +67,11 @@ class SkillStore:
 
     # ---- paths ----
     def _safe_skill_id(self, skill_id: str) -> str:
-        if not isinstance(skill_id, str) or not _ID_RE.match(skill_id) or ".." in skill_id:
+        if (
+            not isinstance(skill_id, str)
+            or not _ID_RE.match(skill_id)
+            or ".." in skill_id
+        ):
             raise SkillSchemaError(f"unsafe skill_id: {skill_id!r}")
         return skill_id
 
@@ -93,7 +104,9 @@ class SkillStore:
             sid = skill_dir.name
             graph.setdefault(sid, set())
             for version in self._versions(sid):
-                obj = json.loads(self._revision_path(sid, version).read_text(encoding="utf-8"))
+                obj = json.loads(
+                    self._revision_path(sid, version).read_text(encoding="utf-8")
+                )
                 for dep in obj.get("dependencies", []):
                     graph[sid].add(str(dep["skill_id"]))
         return graph
@@ -128,7 +141,9 @@ class SkillStore:
             if ver is not None and ver not in self._versions(sid):
                 raise SkillNotFoundError(f"dependency version not found: {sid} v{ver}")
 
-    def create_version(self, draft: dict[str, Any], *, timestamp: str | None = None) -> Skill:
+    def create_version(
+        self, draft: dict[str, Any], *, timestamp: str | None = None
+    ) -> Skill:
         content = dict(draft)
         content.setdefault("schema_version", SKILL_SCHEMA_VERSION)
         content.setdefault("created_at", timestamp or utc_now())
@@ -143,7 +158,9 @@ class SkillStore:
         if not isinstance(version, int) or isinstance(version, bool) or version < 1:
             raise ValueError("version must be int >= 1")
         if version in existing:
-            raise ImmutableVersionError(f"skill {skill_id} v{version} already exists; create a new version")
+            raise ImmutableVersionError(
+                f"skill {skill_id} v{version} already exists; create a new version"
+            )
         generation = content.get("generation")
         if isinstance(generation, dict):
             generation = dict(generation)
@@ -161,16 +178,20 @@ class SkillStore:
             with path.open("x", encoding="utf-8") as fh:
                 fh.write(payload)
         except FileExistsError as exc:
-            raise ImmutableVersionError(f"skill {skill_id} v{version} already exists") from exc
-        self.events.append({
-            "type": "version_created",
-            "skill_id": skill_id,
-            "version": version,
-            "status": PROPOSED,
-            "revision_checksum": content["revision_checksum"],
-            "evidence_refs": list(content.get("evidence_refs", [])),
-            "timestamp": content["created_at"],
-        })
+            raise ImmutableVersionError(
+                f"skill {skill_id} v{version} already exists"
+            ) from exc
+        self.events.append(
+            {
+                "type": "version_created",
+                "skill_id": skill_id,
+                "version": version,
+                "status": PROPOSED,
+                "revision_checksum": content["revision_checksum"],
+                "evidence_refs": list(content.get("evidence_refs", [])),
+                "timestamp": content["created_at"],
+            }
+        )
         return self.get(skill_id, version)
 
     # ---- read/projection ----
@@ -189,35 +210,42 @@ class SkillStore:
         lifecycle_history: list[dict[str, Any]] = []
         updated_at = content.get("created_at")
         for entry in self.events.read_entries():
-            if entry.get("skill_id") != skill_id or int(entry.get("version", -1)) != version:
+            if (
+                entry.get("skill_id") != skill_id
+                or int(entry.get("version", -1)) != version
+            ):
                 continue
             etype = entry.get("type")
             if etype == "transition":
-                lifecycle_history.append({
-                    "from": entry.get("from_status"),
-                    "to": entry.get("to_status"),
-                    "reason": entry.get("reason"),
-                    "evidence_refs": list(entry.get("evidence_refs", [])),
-                    "actor": entry.get("actor", "system"),
-                    "timestamp": entry.get("timestamp") or entry.get("recorded_at"),
-                    "event_seq": entry.get("seq"),
-                })
+                lifecycle_history.append(
+                    {
+                        "from": entry.get("from_status"),
+                        "to": entry.get("to_status"),
+                        "reason": entry.get("reason"),
+                        "evidence_refs": list(entry.get("evidence_refs", [])),
+                        "actor": entry.get("actor", "system"),
+                        "timestamp": entry.get("timestamp") or entry.get("recorded_at"),
+                        "event_seq": entry.get("seq"),
+                    }
+                )
                 status = str(entry.get("to_status"))
                 updated_at = entry.get("timestamp") or entry.get("recorded_at")
             elif etype == "validation_recorded":
-                validation_history.append({
-                    "validation_id": entry.get("validation_id"),
-                    "validator": entry.get("validator"),
-                    "validated_at": entry.get("validated_at"),
-                    "status": entry.get("status"),
-                    "independent": entry.get("independent"),
-                    "tests": list(entry.get("tests", [])),
-                    "metrics": dict(entry.get("metrics", {})),
-                    "evidence_refs": list(entry.get("evidence_refs", [])),
-                    "validation_tasks": list(entry.get("validation_tasks", [])),
-                    "notes": entry.get("notes"),
-                    "stage": "validation",
-                })
+                validation_history.append(
+                    {
+                        "validation_id": entry.get("validation_id"),
+                        "validator": entry.get("validator"),
+                        "validated_at": entry.get("validated_at"),
+                        "status": entry.get("status"),
+                        "independent": entry.get("independent"),
+                        "tests": list(entry.get("tests", [])),
+                        "metrics": dict(entry.get("metrics", {})),
+                        "evidence_refs": list(entry.get("evidence_refs", [])),
+                        "validation_tasks": list(entry.get("validation_tasks", [])),
+                        "notes": entry.get("notes"),
+                        "stage": "validation",
+                    }
+                )
                 updated_at = entry.get("validated_at") or entry.get("recorded_at")
         version_history: list[dict[str, Any]] = []
         for v in self._versions(skill_id):
@@ -225,15 +253,21 @@ class SkillStore:
             # status of each version from events
             v_status = PROPOSED
             for entry in self.events.read_entries():
-                if entry.get("skill_id") == skill_id and int(entry.get("version", -1)) == v and entry.get("type") == "transition":
+                if (
+                    entry.get("skill_id") == skill_id
+                    and int(entry.get("version", -1)) == v
+                    and entry.get("type") == "transition"
+                ):
                     v_status = str(entry.get("to_status"))
-            version_history.append({
-                "version": v,
-                "created_at": rev.get("created_at"),
-                "revision_checksum": rev.get("revision_checksum"),
-                "change_summary": rev.get("change_summary"),
-                "status": v_status,
-            })
+            version_history.append(
+                {
+                    "version": v,
+                    "created_at": rev.get("created_at"),
+                    "revision_checksum": rev.get("revision_checksum"),
+                    "change_summary": rev.get("change_summary"),
+                    "status": v_status,
+                }
+            )
         return Skill(
             content=content,
             status=status,
@@ -253,7 +287,9 @@ class SkillStore:
         content = self._load_revision(skill_id, version)
         return self._project(skill_id, version, content)
 
-    def list_skills(self, *, status: str | None = None, latest_only: bool = True) -> list[Skill]:
+    def list_skills(
+        self, *, status: str | None = None, latest_only: bool = True
+    ) -> list[Skill]:
         out: list[Skill] = []
         if not self.revisions_dir.exists():
             return out
@@ -300,27 +336,39 @@ class SkillStore:
         validate_lifecycle_transition(skill.status, to_status)
         refs = list(evidence_refs or [])
         if to_status in (VALIDATED, REJECTED, "RETIRED") and not refs:
-            raise InvalidTransitionError(f"transition to {to_status} requires evidence_refs")
+            raise InvalidTransitionError(
+                f"transition to {to_status} requires evidence_refs"
+            )
         if to_status == VALIDATED:
-            latest_val = skill.validation_history[-1] if skill.validation_history else None
+            latest_val = (
+                skill.validation_history[-1] if skill.validation_history else None
+            )
             if not latest_val or latest_val.get("status") != VALIDATED:
-                raise InvalidTransitionError("cannot transition to VALIDATED without a passing validation record")
+                raise InvalidTransitionError(
+                    "cannot transition to VALIDATED without a passing validation record"
+                )
         if to_status == REJECTED and skill.status == VALIDATING:
-            latest_val = skill.validation_history[-1] if skill.validation_history else None
+            latest_val = (
+                skill.validation_history[-1] if skill.validation_history else None
+            )
             if not latest_val or latest_val.get("status") != REJECTED:
-                raise InvalidTransitionError("cannot reject a validating skill without a failing validation record")
+                raise InvalidTransitionError(
+                    "cannot reject a validating skill without a failing validation record"
+                )
         ts = timestamp or utc_now()
-        self.events.append({
-            "type": "transition",
-            "skill_id": skill.skill_id,
-            "version": skill.version,
-            "from_status": skill.status,
-            "to_status": to_status,
-            "reason": reason,
-            "evidence_refs": refs,
-            "actor": actor,
-            "timestamp": ts,
-        })
+        self.events.append(
+            {
+                "type": "transition",
+                "skill_id": skill.skill_id,
+                "version": skill.version,
+                "from_status": skill.status,
+                "to_status": to_status,
+                "reason": reason,
+                "evidence_refs": refs,
+                "actor": actor,
+                "timestamp": ts,
+            }
+        )
         return self.get(skill.skill_id, skill.version)
 
     def record_validation(
@@ -331,27 +379,35 @@ class SkillStore:
     ) -> Skill:
         skill = self.get(skill_id, version)
         if skill.status != VALIDATING:
-            raise InvalidTransitionError("validation can only be recorded in VALIDATING state")
+            raise InvalidTransitionError(
+                "validation can only be recorded in VALIDATING state"
+            )
         validate_validation_record(record)
         if not record["independent"]:
             raise CircularValidationError("validation must be independent")
         generator = str((skill.content.get("generation") or {}).get("generator", ""))
         if record["validator"] == generator:
-            raise CircularValidationError("validator must differ from the skill generator")
+            raise CircularValidationError(
+                "validator must differ from the skill generator"
+            )
         gen_refs = set(skill.content.get("evidence_refs", []))
-        gen_refs |= set((skill.content.get("generation") or {}).get("generation_evidence_refs", []))
+        gen_refs |= set(
+            (skill.content.get("generation") or {}).get("generation_evidence_refs", [])
+        )
         overlap = sorted(gen_refs & set(record["evidence_refs"]))
         if overlap:
             raise CircularValidationError(
                 f"validation reuses generation evidence (circular validation): {overlap[:5]}"
             )
-        self.events.append({
-            "type": "validation_recorded",
-            "skill_id": skill.skill_id,
-            "version": skill.version,
-            "timestamp": record["validated_at"],
-            **record,
-        })
+        self.events.append(
+            {
+                "type": "validation_recorded",
+                "skill_id": skill.skill_id,
+                "version": skill.version,
+                "timestamp": record["validated_at"],
+                **record,
+            }
+        )
         return self.get(skill.skill_id, skill.version)
 
     # ---- provenance ----
@@ -381,7 +437,9 @@ class SkillStore:
         ok_prov, prov_errors = self.provenance.verify()
         errors.extend(f"events: {e}" for e in event_errors)
         errors.extend(f"provenance: {e}" for e in prov_errors)
-        for directory in sorted(self.revisions_dir.iterdir()) if self.revisions_dir.exists() else []:
+        for directory in (
+            sorted(self.revisions_dir.iterdir()) if self.revisions_dir.exists() else []
+        ):
             if not directory.is_dir():
                 continue
             for version in self._versions(directory.name):
@@ -390,7 +448,9 @@ class SkillStore:
                     obj = json.loads(path.read_text(encoding="utf-8"))
                     validate_revision_content(obj)
                     if obj.get("revision_checksum") != revision_checksum(obj):
-                        errors.append(f"{directory.name} v{version}: revision checksum mismatch")
+                        errors.append(
+                            f"{directory.name} v{version}: revision checksum mismatch"
+                        )
                 except Exception as exc:  # noqa: BLE001 - verification reports all failures
                     errors.append(f"{directory.name} v{version}: {exc}")
         return {"ok": ok_events and ok_prov and not errors, "errors": errors}
