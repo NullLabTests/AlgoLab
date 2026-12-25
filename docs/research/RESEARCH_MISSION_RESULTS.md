@@ -6,12 +6,15 @@
   prerequisite; audit Protocol 237 and make its frozen grid reproducible;
   analyze Protocol 243 vs 244 transfer; document bounded recursive-improvement
   and meta-search benchmark designs; preserve historical evidence.
-- **Bottom line:** the registered alpha-margin lever for Protocol 236 is now
+- **Bottom line:** the registered alpha-margin lever for Protocol 236 is
   implemented and tested, and Protocol 237 has an exact frozen-grid driver.
-  **Neither Protocol 236 nor Protocol 237 was executed**, so no new
-  confirmatory result is claimed. Existing evidence remains: a promoted toy
-  meta-search policy (Protocol 243) that did **not** transfer to two real
-  workloads (Protocol 244).
+  The full frozen **Protocol 236 grid was executed on 2026-12-25, but its
+  pre-registered machinery-invariant control failed** (cross-episode RNG
+  coupling in 3 adaptive arms; 42 beta records differ). That comparison is
+  **void**, its raw run is archived as non-evidence, and **no new confirmatory
+  result is claimed**. Protocol 237 has not been executed yet. Existing
+  evidence remains: a promoted toy meta-search policy (Protocol 243) that did
+  **not** transfer to two real workloads (Protocol 244).
 
 ## A. What changed
 
@@ -80,15 +83,32 @@
 
 ## B. What experiments ran
 
-### New confirmatory experiments: none
+### Protocol 236 execution — completed, control FAILED, comparison VOID
 
-No `protocol-236-v1` or `protocol-237-v1` bundle was sealed in this mission.
-The mission explicitly forbids silently reducing the registered sample size;
-both remaining runs are CPU-hour-scale grids on the frozen specification:
+The full frozen 96-trial grid was executed (10 arms, 57,640 attempts,
+workload/task versions 1.2.0, gate 1.1.0, alpha margin 0.0035 / beta-gamma
+0.005). `scripts/check_236_machinery_control.py` returned `"pass": false`:
+all 4,800 held-out-gamma control records and 7 arms' beta records matched
+`protocol-235-v1`, but 42 of 4,800 main-beta records differed in `adaptive`
+(15 records; trials 3, 16, 26), `adaptive-cost-aware` (9; trials 3, 16), and
+`adaptive-cost-aware-family` (18; trials 16, 26).
+
+Root cause: one policy/RNG instance is seeded per trial and shared across the
+alpha and beta episodes; Python `betavariate` acceptance-rejection sampling
+consumes a posterior-dependent number of RNG values, so alpha posterior
+updates from the margin change shift the RNG state entering beta for adaptive
+arms. This is deterministic policy/seed-path coupling, not ML nondeterminism.
+Under spec §4/§5 the comparison is **void**. The complete run is preserved
+unchanged as non-evidence at
+`experiments/_void/protocol-236-v1-2026-12-25/` with `VOID.md` and
+`machinery-control.json`; see `docs/quality/protocol-236-control-failure.md`.
+No `statistics.json` or `report.md` value from this run may be interpreted or
+cited. The canonical `experiments/protocol-236-v1/` path remains unused.
+
+Protocol 237's frozen grid has not been executed yet:
 
 | Protocol | Grid | Frozen seeds/config | Attempt estimate | Historical timing basis | Estimated CPU wall time |
 |---|---|---|---|---|---|
-| 236 | `hpo`, trials 96, episodes 2, budget 150, prior 20/family, 10 arms, no ablations | `seed_base=7`, `prior_seed=101`, `analysis_seed=11`, `top_k=3`; alpha margin 0.0035, beta/gamma 0.005; versions 1.2.0 / gate 1.1.0 | 57,640 attempts | `protocol-235-v1`: 19,240 attempts, 1,792.53 operator seconds at 32 trials | ≈ 5,378 s ≈ **90 min** single-core |
 | 237 | `s2` (iris/digits-300/held-out wine), trials 32, episodes 2, budget 150, prior 20/family, 10 arms, no ablations | `seed_base=7`, `prior_seed=101`, `analysis_seed=11`, `top_k=3`; all margins 0.005; versions 1.0.0 / gate 1.0.0 | 19,240 attempts (same shape as 235) | 235 attempt geometry; S2 datasets differ in cost | order **30 min** single-core |
 
 Environment reference for the frozen datasets/estimator (from sealed
@@ -100,18 +120,11 @@ scikit-learn 1.9.0. Protocol 237 uses `s2`: iris (alpha), digits-300
 (`RandomState(0)` subsample; beta), and held-out wine (gamma), same seven KNN
 operator knobs and flat 10-credit cost.
 
-Reproducible execution commands (run sequentially when a ~1.5–2 hour CPU
-budget is available; never reduce `trials` or change margins):
-
-```bash
-cd implementation/algolab
-.venv/bin/python scripts/run_protocol_236.py --force --db /tmp/algolab-236.sqlite3
-.venv/bin/python scripts/check_236_machinery_control.py
-.venv/bin/python scripts/run_protocol_237.py --force --db /tmp/algolab-237.sqlite3
-```
-
-Only if the 236 control passes (`"pass": true`) may the sealed 236 bundle be
-interpreted through the pre-registered decision branches in spec §5.
+To re-ask the higher-n HPO question without the RNG coupling, a fresh
+pre-registration/amendment must freeze episode-scoped RNG derivation (or an
+explicit per-family stream) and acknowledge that trajectories will differ
+from 235. The existing Protocol 236 implementation/tests remain valid; only
+this execution is void.
 
 ### Analysis of existing sealed evidence (no new measurements)
 
@@ -148,8 +161,10 @@ interpreted through the pre-registered decision branches in spec §5.
    flag now pin the registered grid; the manifest-ablation reconstruction gap
    in `verify_bundle.py` was fixed for future reproducibility.
 3. **No new scientific performance claim is available from this session.**
-   The only new evidence is implementation/test/control-infrastructure
-   evidence, not a sealed experimental result.
+   Protocol 236's full run is void due to its pre-registered control failure;
+   the new evidence is implementation/test/control-infrastructure evidence
+   plus a documented negative machinery-control result, not a valid sealed
+   performance result.
 4. **The existing meta-search evidence is asymmetric and strictly scoped.**
    The evolved policy improves toy discovery efficiency with a large effect
    and positive held-out toy result, but shows only small positive,
@@ -165,8 +180,10 @@ interpreted through the pre-registered decision branches in spec §5.
   real workloads were rejected prospectively under the unchanged gate.
 - **Cross-substrate (`s2`, Protocol 237): not executed.** No transfer claim
   exists.
-- **HPO higher-n (Protocol 236): not executed.** The prior n=32 HPO ordering
-  remains scoped and the ≥2-family promotion bar was not met.
+- **HPO higher-n (Protocol 236): executed but void.** The pre-registered
+  machinery control failed via cross-episode RNG coupling, so the higher-n
+  comparison is not interpretable. The prior n=32 HPO ordering remains scoped
+  and the ≥2-family promotion bar was not met.
 
 ## E. Did AlgoLab improve its own search process?
 
@@ -189,15 +206,15 @@ interpreted through the pre-registered decision branches in spec §5.
 **No demonstrated generalization to real workloads or across substrates.**
 Protocol 243's improvement generalized across fresh seeds and the toy
 held-out family; Protocol 244 did not show transfer to either real workload.
-Protocol 236's higher-n real HPO test and Protocol 237's second substrate are
-implemented/ready but unexecuted, so cross-substrate generalization remains
-open.
+Protocol 236's higher-n real HPO execution is void (control failure), and
+Protocol 237's second substrate is prepared but unexecuted, so cross-substrate
+generalization remains open.
 
 ## G. What remains unresolved
 
-1. Run Protocol 236 at the full frozen grid and apply the machinery-invariant
-   control against 235. Until then, the powered real-HPO promotion question is
-   open.
+1. Freeze a fresh Protocol 236 amendment with episode-scoped RNG derivation
+   to remove the cross-episode coupling that voided the executed comparison.
+   Until then, the powered real-HPO promotion question is open.
 2. Run Protocol 237 on S2 (all margins 0.005) to test substrate stability.
 3. Collect per-attempt logs for real-workload meta-transfer to discriminate
    low-power vs sparse-signal vs policy-prior/cost/horizon failure modes
@@ -225,11 +242,8 @@ open.
 
 ## I. Recommended next mission
 
-Execute the now-conformant **Protocol 236** at its frozen 96-trial grid,
-verify `check_236_machinery_control.py` passes against the sealed 235 bundle,
-and interpret it strictly through its pre-registered branches. This is the
-single highest-value pending experiment because its implementation blocker is
-resolved and it directly tests whether the real-workload knowledge-loop
-promotion claim survives higher statistical power. If compute permits, run
-Protocol 237 immediately afterward, then use instrumented transfer diagnostics
-before any new policy tuning.
+Preregister and freeze a Protocol 236 amendment with episode-scoped RNG
+isolation, then rerun at the same full frozen 96-trial grid and verify a new
+machinery-invariant control. The completed 2026-12-25 run is void and must not
+be reinterpreted. If compute permits, run Protocol 237 on S2, then use
+instrumented transfer diagnostics before any new policy tuning.

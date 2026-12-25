@@ -4,10 +4,13 @@ Updated: 2026-12-25 — protocols 239 (transform) and 240 (compose) remain
 independently reproduced; the meta-search line now includes protocol 244, a
 preregistered **negative transfer** result on real workloads. The protocol-236
 designation was resolved (D-2: 236 = higher-N real workload, S2 = protocol 237)
-— see `docs/quality/protocol-236-conflict.md`. As of 2026-12-25 the registered
-Protocol 236 alpha-margin lever is implemented and tested, and Protocol 237 has
-an exact frozen-grid driver; neither bundle has been sealed yet. Entry format: **claim** —
-substrate, n, register link, evidence bundle.
+— see `docs/quality/protocol-236-conflict.md`. The full frozen Protocol 236
+grid was executed on 2026-12-25, but its pre-registered machinery-invariant
+control **failed** (42 beta records in three adaptive arms due to shared
+trial RNG across alpha/beta episodes), so the comparison is **void** and its
+raw run is archived non-evidence at `experiments/_void/`. Protocol 237 has an
+exact frozen-grid driver; no `protocol-237-v1` bundle has been sealed yet.
+Entry format: **claim** — substrate, n, register link, evidence bundle.
 
 ## toy substrate (deterministic planted-truth generator)
 
@@ -24,7 +27,7 @@ substrate, n, register link, evidence bundle.
 | # | Claim | n | Spec | Evidence |
 |---|---|---|---|---|
 | 6 | On real KNN hyperparameter search, static < B < C ≈ C+ ordering reproduces on beta; held-out gamma shows the adaptive loop surviving knob inversion (k21 29%→0% for frozen commitment); **strict ≥2-family promotion bar NOT met at n=32** | 32 | `spec/research/235_REAL_WORKLOAD_BRIDGE.md` | `experiments/protocol-235-v1/` |
-| 7 | *UNRESOLVED-POWER* — powered higher-n replication of finding 6 (protocol 236: trials 32→96, alpha margin 0.005→0.0035) is pre-registered with its alpha-margin lever now implemented and tested (workload/gate versions 1.2.0/1.1.0), but not executed; no bundle sealed | — | `spec/research/236_HIGHER_N_REAL_WORKLOAD_PROMOTION.md` | *no bundle* |
+| 7 | *NO CONFIRMATORY CLAIM — VOID* — powered higher-n replication of finding 6 (protocol 236: trials 32→96, alpha margin 0.005→0.0035; workload/gate versions 1.2.0/1.1.0) executed at the full frozen 96-trial grid, but the pre-registered machinery-invariant control **failed**: 42/4,800 beta control records differ in 3 adaptive arms (shared trial RNG across alpha/beta; Python `betavariate` consumes parameter-dependent draws), so comparison void; all 4,800 gamma records and other 7 arms matched. Raw artifacts preserved only as non-evidence | 96 trials/family (executed; void) | `spec/research/236_HIGHER_N_REAL_WORKLOAD_PROMOTION.md`, `docs/quality/protocol-236-control-failure.md` | `experiments/_void/protocol-236-v1-2026-12-25/` (void, not evidence) |
 
 ## s2 substrate (protocol 237, second-substrate transfer; KNN on a shifted sklearn suite)
 

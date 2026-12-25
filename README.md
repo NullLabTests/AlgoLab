@@ -74,7 +74,7 @@ substrate.
 |---|---|---|
 | 230–234 | planted-truth toy discovery | Delivered (findings 1–5 below) |
 | 235 | real workload — KNN micro-HPO | Delivered at n=32 (finding 6); promotion bar honestly not met |
-| 236 | real workload — KNN micro-HPO, higher n | Pre-registered (`spec/research/236_HIGHER_N_REAL_WORKLOAD_PROMOTION.md`); **not run** — alpha-margin lever implemented and tested (workload/gate 1.2.0/1.1.0; see `docs/quality/protocol-236-implementation-note.md`) |
+| 236 | real workload — KNN micro-HPO, higher n | **Executed; comparison void** — full frozen 96-trial grid run 2026-12-25, but pre-registered machinery-invariant control failed (cross-episode RNG coupling in adaptive arms; 42 beta records differ); raw artifacts archived non-evidence (`docs/quality/protocol-236-control-failure.md`) |
 | 237 | second substrate (S2) — KNN on a shifted sklearn suite | Pre-registered (`spec/research/237_SECOND_SUBSTRATE_TRANSFER.md`); **not run** — exact-grid driver `scripts/run_protocol_237.py` ready; CLI-reachable as `search-run --workload s2` |
 
 ## What we learned (knowledge-loop protocols 230–235; scoped by substrate)

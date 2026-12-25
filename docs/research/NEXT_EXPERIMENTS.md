@@ -7,9 +7,9 @@
 
 ## 0. Ordered priorities
 
-1. **Execute Protocol 236** (full frozen grid; implementation complete; high
-   value, ~90 min single-core). Prerequisite for interpreting the powered
-   real-HPO promotion question.
+1. **Freeze a Protocol 236 revision with episode-scoped RNG** (the executed
+   full frozen 236 run is void: its pre-registered machinery control failed; 
+   high value, but requires a new preregistration before re-running).
 2. **Execute Protocol 237** (frozen S2 grid; ~30 min order; second substrate).
 3. **Instrumented real-workload transfer diagnostics** (new preregistered
    protocol; causal mechanism for the 243→244 gap).
@@ -18,29 +18,24 @@
 5. **Bounded recursive-improvement protocol** (iterative versioned policy
    improvement with independent confirmation and rollback).
 
-## 1. Priority 0 — Execute Protocol 236 (ready)
+## 1. Priority 0 — Resolve Protocol 236 RNG coupling under a fresh registration
 
 - **Spec:** `spec/research/236_HIGHER_N_REAL_WORKLOAD_PROMOTION.md`.
-- **Status:** registered alpha-margin lever implemented and tested; no
-  `protocol-236-v1` bundle yet.
-- **Exact frozen grid:** `hpo`, trials 96, episodes 2, budget 150, prior 20,
-  seeds `prior=101`, `analysis=11`, `seed_base=7`, `top_k=3`, 10 protocol-234
-  arms, `ablations=()`; family margins alpha 0.0035 / beta 0.005 / gamma
-  0.005; workload/task versions 1.2.0, gate 1.1.0; global manifest threshold
-  0.005.
-- **Run:**
-  ```bash
-  cd implementation/algolab
-  .venv/bin/python scripts/run_protocol_236.py --force --db /tmp/algolab-236.sqlite3
-  .venv/bin/python scripts/check_236_machinery_control.py
-  ```
-- **Frozen decision rule:** do not interpret the sealed bundle unless the
-  control passes (candidate trials 0..31 beta main and gamma held-out records
-  byte-match `experiments/protocol-235-v1`). Then apply spec §5 H1–H4 and
-  interpretation branches unchanged. If H1 fails while alpha remains starved,
-  that is the registered honest negative and routes to the deferred
-  third-family amendment; if beta/gamma fail too, treat the n=32 result as a
-  possible small-sample artifact.
+- **Status:** the full frozen 96-trial `protocol-236-v1` grid was executed on
+  2026-12-25 and archived as **void/non-evidence** at
+  `experiments/_void/protocol-236-v1-2026-12-25/` because the pre-registered
+  machinery-invariant control failed (42 beta records in 3 adaptive arms).
+  Root cause and audit: `docs/quality/protocol-236-control-failure.md`.
+- **Why void:** adaptive policies share one trial RNG across the alpha and
+  beta episodes; `random.Random.betavariate` draws a parameter-dependent number
+  of values, so alpha posterior changes from the new margin shift the RNG
+  state entering beta. No post-hoc redirectivation of this run is valid.
+- **Proposed next design (must be preregistered before execution):** freeze
+  episode-scoped RNG derivation (or a per-family stream) in a new protocol/
+  amendment, explicitly acknowledging trajectories will differ from 235; keep
+  the alpha 0.0035 / beta-gamma 0.005 lever, full 96 trials/episodes 2/budget
+  150/prior 20/10 arms frozen. Include a fresh control proving that alpha
+  changes cannot alter beta/gamma RNG consumption or outcomes.
 - **Resource:** ≈57,640 attempts; scale from 235's measured 1,792.53 operator
   seconds gives ≈5,378 s (~90 min) single-core; no n reduction permitted.
 

@@ -1,0 +1,18 @@
+{
+  "check": "protocol-236 machinery-invariant control",
+  "families": [
+    "beta",
+    "gamma"
+  ],
+  "pass": false,
+  "problems": [
+    "adaptive/beta[45]: differs in ['discovery', 'effect_1', 'effect_2', 'mean_effect', 'operator']",
+    "adaptive-cost-aware/beta[57]: differs in ['discovery', 'effect_1', 'effect_2', 'mean_effect', 'operator']",
+    "adaptive-cost-aware-family/beta[242]: differs in ['effect_1', 'effect_2', 'mean_effect', 'operator']"
+  ],
+  "records_compared": 14400,
+  "trials": [
+    0,
+    31
+  ]
+}

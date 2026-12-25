@@ -3,9 +3,14 @@
 - **Date:** 2026-12-25
 - **Protocol spec (frozen, unchanged):**
   `spec/research/236_HIGHER_N_REAL_WORKLOAD_PROMOTION.md`
-- **Status:** registered lever implemented and tested; **no `protocol-236-v1`
-  bundle has been sealed**. Execution remains a separate, reproducible step
-  because the full grid is approximately one CPU-hour (see §6).
+- **Status:** registered lever implemented and tested; the full frozen
+  `protocol-236-v1` grid was executed on 2026-12-25, but its pre-registered
+  machinery-invariant control **failed** (42 beta records differ in 3 adaptive
+  arms). The comparison is **void** and the complete run is archived as
+  non-evidence at
+  `implementation/algolab/experiments/_void/protocol-236-v1-2026-12-25/`.
+  No conformant `protocol-236-v1` evidence bundle exists. See
+  `docs/quality/protocol-236-control-failure.md`.
 
 ## 1. What was missing
 
@@ -126,17 +131,38 @@ its pre-registration (documented as D-2 in `docs/audits/initial-audit.md`).
 - The machinery-invariant control remains a precondition before treating a
   sealed 236 bundle as evidence; failing control voids interpretation.
 
-## 6. Execution status and resource requirement
+## 6. Execution status and control outcome
 
-No `protocol-236-v1` run was executed in this mission because the frozen grid
-is not a short smoke test. From the sealed `protocol-235-v1` environment
-record, 32 trials required 19,240 measured attempts and 1,792.53 measured
-operator seconds on CPU (~30 min). Scaling linearly to the frozen 96-trial
-grid gives **57,640 attempts** and roughly **90 minutes** single-core wall
-time (plus a small baseline-cache term); no sample-size reduction was made.
+The frozen 96-trial grid was executed on 2026-12-25: 57,640 attempts across
+the 10 arms (roughly 80 minutes single-core CPU). The harness completed and
+its metadata self-consistency check passed, but the pre-registered
+machinery-invariant control FAILED against sealed `protocol-235-v1`:
 
-Reproduce the registered grid in a fresh process when a CPU budget of roughly
-1–1.5 hours is available:
+- control records compared: 14,400 (trials 0..31, beta main + gamma held-out);
+- all 4,800 gamma held-out records matched;
+- 42 of 4,800 beta records differed, only in `adaptive` (15 records: trials
+  3, 16, 26), `adaptive-cost-aware` (9 records: trials 3, 16), and
+  `adaptive-cost-aware-family` (18 records: trials 16, 26).
+
+Root cause (detailed in `docs/quality/protocol-236-control-failure.md`):
+the policy RNG is shared across the alpha and beta episodes of a trial, and
+Python's `betavariate` acceptance-rejection sampling consumes a
+parameter-dependent number of RNG draws. Alpha posterior updates caused by the
+registered margin change therefore shift the RNG state entering beta,
+changing adaptive-arm beta selections. This is deterministic policy/seed-path
+coupling, not ML nondeterminism or a workload-gating difference.
+
+Under spec §4/§5 the comparison is **void**. The complete raw run is preserved
+unchanged (checksums still verify) at
+`implementation/algolab/experiments/_void/protocol-236-v1-2026-12-25/` with
+a `VOID.md` marker and `machinery-control.json`. Its `statistics.json` and
+`report.md` must not be cited as evidence. The canonical
+`experiments/protocol-236-v1/` path is left unused so a future conformant
+amendment can occupy it.
+
+The original reproduction commands are retained for audit; a fresh identical
+run is expected to reproduce the same control failure and must not be treated
+as evidence:
 
 ```bash
 cd implementation/algolab
@@ -144,5 +170,8 @@ cd implementation/algolab
 .venv/bin/python scripts/check_236_machinery_control.py
 ```
 
-Only after the control passes should the sealed bundle be interpreted via the
-pre-registered decision branches in spec §5.
+A future test of the higher-n promotion question must be a fresh
+pre-registration/amendment that freezes episode-scoped RNG derivation (or
+another explicit stream scheme) and acknowledges that policy trajectories
+will differ from 235. The existing Protocol 236 implementation and tests
+continue to pin the registered lever itself.
