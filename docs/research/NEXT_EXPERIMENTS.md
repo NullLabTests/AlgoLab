@@ -1,22 +1,26 @@
 # Next Experiments — Prioritized, Preregistered Designs
 
 - **Date:** 2026-12-25
-- **Status:** planning/design document; no experiment in this file has been
-  run or is claimed as evidence. Any confirmatory test listed here must be
-  frozen in its own specification before execution.
+- **Status:** planning/design document. The completed Protocol 236 run
+  (void) and Protocol 237 run (sealed registered negative) are recorded here
+  as status; no proposed future experiment in this file has been run or is
+  claimed as evidence. Any confirmatory test listed here must be frozen in
+  its own specification before execution.
 
 ## 0. Ordered priorities
 
 1. **Freeze a Protocol 236 revision with episode-scoped RNG** (the executed
-   full frozen 236 run is void: its pre-registered machinery control failed; 
+   full frozen 236 run is void: its pre-registered machinery control failed;
    high value, but requires a new preregistration before re-running).
-2. **Execute Protocol 237** (frozen S2 grid; ~30 min order; second substrate).
-3. **Instrumented real-workload transfer diagnostics** (new preregistered
+2. **Instrumented real-workload transfer diagnostics** (new preregistered
    protocol; causal mechanism for the 243→244 gap).
-4. **Only then**: preregister and test context-conditioned, robust, and
+3. **Only then**: preregister and test context-conditioned, robust, and
    confidence-aware meta-policy proposals.
-5. **Bounded recursive-improvement protocol** (iterative versioned policy
+4. **Bounded recursive-improvement protocol** (iterative versioned policy
    improvement with independent confirmation and rollback).
+
+*Protocol 237 is complete and sealed as a registered negative on S2; it is
+not a remaining execution priority and must not be rerun as confirmatory.*
 
 ## 1. Priority 0 — Resolve Protocol 236 RNG coupling under a fresh registration
 
@@ -39,34 +43,36 @@
 - **Resource:** ≈57,640 attempts; scale from 235's measured 1,792.53 operator
   seconds gives ≈5,378 s (~90 min) single-core; no n reduction permitted.
 
-## 2. Priority 1 — Execute Protocol 237 (ready)
+## 2. Completed — Protocol 237 (sealed registered negative, not a remaining priority)
 
 - **Spec:** `spec/research/237_SECOND_SUBSTRATE_TRANSFER.md`.
-- **Status:** substrate implemented; exact-grid driver added; no
-  `protocol-237-v1` bundle yet.
-- **Exact frozen grid:** workload `s2` (alpha=iris, beta=digits-300,
+- **Status:** full frozen 32-trial grid executed 2026-12-25 and sealed at
+  `experiments/protocol-237-v1/` (19,240 attempts; 1,302.25 measured operator
+  seconds). Registered **H1 NOT met**: beta C+>static Δ = +0.008750,
+  CI [+0.000625, +0.018125], adjusted p = 0.073463; alpha both comparisons
+  pass and beta C+>B passes. H2 PASS, H3 PASS, H4 FAIL. Documented negative
+  scoped to S2; no promotion claim. Full audit:
+  `docs/quality/protocol-237-result.md`.
+- **Frozen grid (preserved):** workload `s2` (alpha=iris, beta=digits-300,
   gamma=held-out wine), trials 32, episodes 2, budget 150, prior 20, same
   seeds `101/11/7`, `top_k=3`, same 10 arms, `ablations=()`; **all margins
   0.005**; workload/task/gate versions 1.0.0.
-- **Run:**
+- **Reproduction:**
   ```bash
   cd implementation/algolab
-  .venv/bin/python scripts/run_protocol_237.py --force --db /tmp/algolab-237.sqlite3
   .venv/bin/python scripts/verify_bundle.py experiments/protocol-237-v1
   ```
-- **Why a driver:** generic `search-run` CLI defaults did not match the
-  registered grid and could not express `ablations=()`. The `--ablations` flag
-  plus `verify_bundle.py` manifest reconstruction fix make the sealed grid
-  reproducible without changing the specification.
-- **Prospective safeguards to audit before sealing:** verify held-out wine
-  never enters prior/selection (workload code encodes this); confirm no
-  knowledge carries over from protocol 235 (separate workload and fresh
-  scratch DB); confirm `environment.json` records S2 dataset metadata and
-  margins; confirm manifests/checksums are frozen before execution.
-- **Resource:** 19,240 attempts (same shape as 235) → order 30 min single-core,
-  likely differing with dataset cost; measure actual in bundle.
+- **Completed checks:** checksums verify for all 50 sealed files; held-out
+  raw streams contain gamma only and training streams alpha/beta only;
+  environment records S2 shapes; no protocol-235 knowledge carries over
+  (separate workload and fresh scratch DB). Independent clean-process
+  reproduction (`reproduction-verification.json`) passed: integrity 50 files
+  PASS, re-execution 50 artifacts compared PASS, byte-exact report/streams,
+  verdict **REPRODUCED**. The generic report banner's "H1 supported" is not
+  the registered per-family rule; `claim_readiness` is false.
+- **Resource observed:** 19,240 attempts; 1,302.25 measured operator seconds.
 
-## 3. Priority 2 — Instrumented meta-search transfer diagnostics
+## 3. Priority 1 — Instrumented meta-search transfer diagnostics
 
 The causal analysis (`META_SEARCH_GENERALIZATION_ANALYSIS.md`) identifies
 missing per-attempt logs as the main obstacle to distinguishing low power
@@ -312,11 +318,12 @@ wins without improving the improvement rate is not evidence of RSI.
 
 ## 7. Immediate next scientific bottleneck
 
-Before new policy families, the highest-value unresolved bottleneck is
-**execution and verification of the two already-frozen real-workload
-protocols**: Protocol 236's higher-n HPO test and Protocol 237's S2 transfer
-test. In parallel/afterward, the causal analysis requires **instrumented
-per-attempt logs** for real meta-transfer to separate power, operator-signal,
-cost/horizon and policy-prior explanations. Only with that diagnostic
-evidence should context-conditioned, robust, confidence-aware or recursive-
-improvement protocols be preregistered.
+Protocol 237 is now sealed as a registered negative on S2, and Protocol 236's
+2026-12-25 run is void under its failed machinery-invariant control. The
+highest-value unresolved bottleneck is therefore a **fresh Protocol 236
+amendment** with preregistered episode-scoped RNG isolation and a new
+machinery-invariant control, followed by **instrumented per-attempt logs** for
+real meta-transfer to separate power, operator-signal, cost/horizon and
+policy-prior explanations. Only with that diagnostic evidence should
+context-conditioned, robust, confidence-aware or recursive-improvement
+protocols be preregistered; Protocol 237 must not be rerun as confirmatory.

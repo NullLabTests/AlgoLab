@@ -1,0 +1,711 @@
+{
+  "ablations": [],
+  "comparisons": [
+    {
+      "adjusted_p": 0.2404252419244923,
+      "base": "static",
+      "base_mean": 0.014479166666666668,
+      "candidate": "knowledge-informed",
+      "candidate_mean": 0.011979166666666666,
+      "ci_high": 0.0011458333333333325,
+      "ci_low": -0.006041666666666667,
+      "delta": -0.0025000000000000022,
+      "effect_size": -0.21380242519995243,
+      "p_value": 0.1889055472263868,
+      "relative_delta": -0.17266187050359727
+    },
+    {
+      "adjusted_p": 0.0007773890832361597,
+      "base": "static",
+      "base_mean": 0.014479166666666668,
+      "candidate": "adaptive",
+      "candidate_mean": 0.03322916666666667,
+      "ci_high": 0.025625000000000002,
+      "ci_low": 0.012604166666666666,
+      "delta": 0.018750000000000003,
+      "effect_size": 1.0192854208660251,
+      "p_value": 0.0004997501249375312,
+      "relative_delta": 1.2949640287769786
+    },
+    {
+      "adjusted_p": 0.0007773890832361597,
+      "base": "knowledge-informed",
+      "base_mean": 0.011979166666666666,
+      "candidate": "adaptive",
+      "candidate_mean": 0.03322916666666667,
+      "ci_high": 0.026354166666666668,
+      "ci_low": 0.01635416666666667,
+      "delta": 0.021250000000000005,
+      "effect_size": 1.0585502546916057,
+      "p_value": 0.0004997501249375312,
+      "relative_delta": 1.7739130434782615
+    },
+    {
+      "adjusted_p": 0.0007773890832361597,
+      "base": "static",
+      "base_mean": 0.014479166666666668,
+      "candidate": "adaptive-cost-aware",
+      "candidate_mean": 0.029583333333333333,
+      "ci_high": 0.021979166666666668,
+      "ci_low": 0.008541666666666666,
+      "delta": 0.015104166666666665,
+      "effect_size": 0.8289133235085109,
+      "p_value": 0.0004997501249375312,
+      "relative_delta": 1.043165467625899
+    },
+    {
+      "adjusted_p": 0.0007773890832361597,
+      "base": "knowledge-informed",
+      "base_mean": 0.011979166666666666,
+      "candidate": "adaptive-cost-aware",
+      "candidate_mean": 0.029583333333333333,
+      "ci_high": 0.022187500000000002,
+      "ci_low": 0.013020833333333334,
+      "delta": 0.017604166666666667,
+      "effect_size": 0.8839351429001151,
+      "p_value": 0.0004997501249375312,
+      "relative_delta": 1.4695652173913045
+    },
+    {
+      "adjusted_p": 0.021689155422288855,
+      "base": "adaptive",
+      "base_mean": 0.03322916666666667,
+      "candidate": "adaptive-cost-aware",
+      "candidate_mean": 0.029583333333333333,
+      "ci_high": -0.0009375000000000001,
+      "ci_low": -0.006458333333333334,
+      "delta": -0.0036458333333333377,
+      "effect_size": -0.14905283923411533,
+      "p_value": 0.015492253873063468,
+      "relative_delta": -0.10971786833855811
+    },
+    {
+      "adjusted_p": 0.0007773890832361597,
+      "base": "knowledge-informed",
+      "base_mean": 0.011979166666666666,
+      "candidate": "knowledge-informed-family",
+      "candidate_mean": 0.03229166666666667,
+      "ci_high": 0.024479166666666666,
+      "ci_low": 0.015625,
+      "delta": 0.020312500000000004,
+      "effect_size": 1.2563576937027043,
+      "p_value": 0.0004997501249375312,
+      "relative_delta": 1.695652173913044
+    },
+    {
+      "adjusted_p": 1.0,
+      "base": "knowledge-informed-family",
+      "base_mean": 0.03229166666666667,
+      "candidate": "knowledge-informed-family-cost-rank",
+      "candidate_mean": 0.03229166666666667,
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "delta": 0.0,
+      "effect_size": 0.0,
+      "p_value": 1.0,
+      "relative_delta": 0.0
+    },
+    {
+      "adjusted_p": 0.44719307013160087,
+      "base": "knowledge-informed-family-cost-rank",
+      "base_mean": 0.03229166666666667,
+      "candidate": "adaptive-cost-aware",
+      "candidate_mean": 0.029583333333333333,
+      "ci_high": 0.0031250000000000006,
+      "ci_low": -0.008229166666666666,
+      "delta": -0.002708333333333337,
+      "effect_size": -0.12673236703103474,
+      "p_value": 0.38330834582708645,
+      "relative_delta": -0.08387096774193559
+    },
+    {
+      "adjusted_p": 0.0007773890832361597,
+      "base": "adaptive-cost-aware",
+      "base_mean": 0.029583333333333333,
+      "candidate": "adaptive-cost-aware-family",
+      "candidate_mean": 0.05479166666666667,
+      "ci_high": 0.0309375,
+      "ci_low": 0.018958333333333334,
+      "delta": 0.025208333333333336,
+      "effect_size": 0.9691280964306673,
+      "p_value": 0.0004997501249375312,
+      "relative_delta": 0.8521126760563381
+    },
+    {
+      "adjusted_p": 0.0007773890832361597,
+      "base": "knowledge-informed-family-cost-rank",
+      "base_mean": 0.03229166666666667,
+      "candidate": "knowledge-informed-family-commit",
+      "candidate_mean": 0.05625,
+      "ci_high": 0.03281250000000001,
+      "ci_low": 0.01510416666666667,
+      "delta": 0.02395833333333333,
+      "effect_size": 0.8547121076042188,
+      "p_value": 0.0004997501249375312,
+      "relative_delta": 0.7419354838709676
+    },
+    {
+      "adjusted_p": 0.5575673701610733,
+      "base": "knowledge-informed-family-commit",
+      "base_mean": 0.05625,
+      "candidate": "adaptive-cost-aware-family",
+      "candidate_mean": 0.05479166666666667,
+      "ci_high": 0.0031249999999999993,
+      "ci_low": -0.005833333333333336,
+      "delta": -0.0014583333333333323,
+      "effect_size": -0.04598744226857736,
+      "p_value": 0.5177411294352824,
+      "relative_delta": -0.025925925925925908
+    },
+    {
+      "adjusted_p": 0.0007773890832361597,
+      "base": "knowledge-informed-family-cost-rank",
+      "base_mean": 0.03229166666666667,
+      "candidate": "knowledge-informed-family-alloc",
+      "candidate_mean": 0.024791666666666667,
+      "ci_high": -0.005416666666666667,
+      "ci_low": -0.009583333333333333,
+      "delta": -0.007500000000000003,
+      "effect_size": -0.4657808374025777,
+      "p_value": 0.0004997501249375312,
+      "relative_delta": -0.2322580645161291
+    },
+    {
+      "adjusted_p": 0.0007773890832361597,
+      "base": "knowledge-informed-family-alloc",
+      "base_mean": 0.024791666666666667,
+      "candidate": "adaptive-cost-aware-family",
+      "candidate_mean": 0.05479166666666667,
+      "ci_high": 0.035208333333333335,
+      "ci_low": 0.024479166666666666,
+      "delta": 0.030000000000000002,
+      "effect_size": 1.3704965777283862,
+      "p_value": 0.0004997501249375312,
+      "relative_delta": 1.2100840336134455
+    }
+  ],
+  "interpretation": {
+    "outcome": 1,
+    "verdict": "H1 supported in this environment: C > B > A"
+  },
+  "per_condition": {
+    "adaptive": {
+      "attempts": 960,
+      "compute_credits": 9600.0,
+      "discoveries_per_credit": 0.033229,
+      "validated_discoveries": 319
+    },
+    "adaptive-cost-aware": {
+      "attempts": 960,
+      "compute_credits": 9600.0,
+      "discoveries_per_credit": 0.029583,
+      "validated_discoveries": 284
+    },
+    "adaptive-cost-aware-family": {
+      "attempts": 960,
+      "compute_credits": 9600.0,
+      "discoveries_per_credit": 0.054792,
+      "validated_discoveries": 526
+    },
+    "knowledge-informed": {
+      "attempts": 960,
+      "compute_credits": 9600.0,
+      "discoveries_per_credit": 0.011979,
+      "validated_discoveries": 115
+    },
+    "knowledge-informed-family": {
+      "attempts": 960,
+      "compute_credits": 9600.0,
+      "discoveries_per_credit": 0.032292,
+      "validated_discoveries": 310
+    },
+    "knowledge-informed-family-alloc": {
+      "attempts": 960,
+      "compute_credits": 9600.0,
+      "discoveries_per_credit": 0.024792,
+      "validated_discoveries": 238
+    },
+    "knowledge-informed-family-commit": {
+      "attempts": 960,
+      "compute_credits": 9600.0,
+      "discoveries_per_credit": 0.05625,
+      "validated_discoveries": 540
+    },
+    "knowledge-informed-family-cost-rank": {
+      "attempts": 960,
+      "compute_credits": 9600.0,
+      "discoveries_per_credit": 0.032292,
+      "validated_discoveries": 310
+    },
+    "random": {
+      "attempts": 960,
+      "compute_credits": 9600.0,
+      "discoveries_per_credit": 0.016458,
+      "validated_discoveries": 158
+    },
+    "static": {
+      "attempts": 960,
+      "compute_credits": 9600.0,
+      "discoveries_per_credit": 0.014479,
+      "validated_discoveries": 139
+    }
+  },
+  "per_family": {
+    "alpha": {
+      "comparisons": [
+        {
+          "adjusted_p": 0.004372813593203398,
+          "base": "static",
+          "base_mean": 0.01,
+          "candidate": "knowledge-informed",
+          "candidate_mean": 0.01875,
+          "ci_high": 0.013749999999999998,
+          "ci_low": 0.004166666666666666,
+          "delta": 0.008749999999999999,
+          "effect_size": 0.43715738093978457,
+          "p_value": 0.0024987506246876563,
+          "relative_delta": 0.8749999999999999
+        },
+        {
+          "adjusted_p": 0.0011660836248542396,
+          "base": "static",
+          "base_mean": 0.01,
+          "candidate": "adaptive",
+          "candidate_mean": 0.03270833333333333,
+          "ci_high": 0.03145833333333333,
+          "ci_low": 0.014166666666666666,
+          "delta": 0.02270833333333333,
+          "effect_size": 0.821968005503951,
+          "p_value": 0.0004997501249375312,
+          "relative_delta": 2.270833333333333
+        },
+        {
+          "adjusted_p": 0.0011660836248542396,
+          "base": "knowledge-informed",
+          "base_mean": 0.01875,
+          "candidate": "adaptive",
+          "candidate_mean": 0.03270833333333333,
+          "ci_high": 0.019375,
+          "ci_low": 0.00875,
+          "delta": 0.013958333333333333,
+          "effect_size": 0.44067627722294705,
+          "p_value": 0.0004997501249375312,
+          "relative_delta": 0.7444444444444445
+        },
+        {
+          "adjusted_p": 0.0011660836248542396,
+          "base": "static",
+          "base_mean": 0.01,
+          "candidate": "adaptive-cost-aware",
+          "candidate_mean": 0.03145833333333333,
+          "ci_high": 0.031041666666666665,
+          "ci_low": 0.012291666666666666,
+          "delta": 0.02145833333333333,
+          "effect_size": 0.7653938386336985,
+          "p_value": 0.0004997501249375312,
+          "relative_delta": 2.145833333333333
+        },
+        {
+          "adjusted_p": 0.0011660836248542396,
+          "base": "knowledge-informed",
+          "base_mean": 0.01875,
+          "candidate": "adaptive-cost-aware",
+          "candidate_mean": 0.03145833333333333,
+          "ci_high": 0.018125000000000002,
+          "ci_low": 0.0075,
+          "delta": 0.012708333333333332,
+          "effect_size": 0.39673793493714027,
+          "p_value": 0.0004997501249375312,
+          "relative_delta": 0.6777777777777777
+        },
+        {
+          "adjusted_p": 0.45010827919373647,
+          "base": "adaptive",
+          "base_mean": 0.03270833333333333,
+          "candidate": "adaptive-cost-aware",
+          "candidate_mean": 0.03145833333333333,
+          "ci_high": 0.001458333333333333,
+          "ci_low": -0.0043749999999999995,
+          "delta": -0.0012500000000000011,
+          "effect_size": -0.03354372491068956,
+          "p_value": 0.38580709645177413,
+          "relative_delta": -0.03821656050955417
+        },
+        {
+          "adjusted_p": 1.0,
+          "base": "knowledge-informed",
+          "base_mean": 0.01875,
+          "candidate": "knowledge-informed-family",
+          "candidate_mean": 0.01875,
+          "ci_high": 0.0,
+          "ci_low": 0.0,
+          "delta": 0.0,
+          "effect_size": 0.0,
+          "p_value": 1.0,
+          "relative_delta": 0.0
+        },
+        {
+          "adjusted_p": 1.0,
+          "base": "knowledge-informed-family",
+          "base_mean": 0.01875,
+          "candidate": "knowledge-informed-family-cost-rank",
+          "candidate_mean": 0.01875,
+          "ci_high": 0.0,
+          "ci_low": 0.0,
+          "delta": 0.0,
+          "effect_size": 0.0,
+          "p_value": 1.0,
+          "relative_delta": 0.0
+        },
+        {
+          "adjusted_p": 0.0011660836248542396,
+          "base": "knowledge-informed-family-cost-rank",
+          "base_mean": 0.01875,
+          "candidate": "adaptive-cost-aware",
+          "candidate_mean": 0.03145833333333333,
+          "ci_high": 0.018125000000000002,
+          "ci_low": 0.0075,
+          "delta": 0.012708333333333332,
+          "effect_size": 0.39673793493714027,
+          "p_value": 0.0004997501249375312,
+          "relative_delta": 0.6777777777777777
+        },
+        {
+          "adjusted_p": 0.14120212620962247,
+          "base": "adaptive-cost-aware",
+          "base_mean": 0.03145833333333333,
+          "candidate": "adaptive-cost-aware-family",
+          "candidate_mean": 0.034791666666666665,
+          "ci_high": 0.006875,
+          "ci_low": -0.0002083333333333333,
+          "delta": 0.003333333333333334,
+          "effect_size": 0.0864923154729844,
+          "p_value": 0.10294852573713144,
+          "relative_delta": 0.10596026490066228
+        },
+        {
+          "adjusted_p": 0.0029985007496251873,
+          "base": "knowledge-informed-family-cost-rank",
+          "base_mean": 0.01875,
+          "candidate": "knowledge-informed-family-commit",
+          "candidate_mean": 0.040625,
+          "ci_high": 0.03333333333333334,
+          "ci_low": 0.011458333333333336,
+          "delta": 0.021875000000000002,
+          "effect_size": 0.5529033791635921,
+          "p_value": 0.0014992503748125937,
+          "relative_delta": 1.1666666666666667
+        },
+        {
+          "adjusted_p": 0.14120212620962247,
+          "base": "knowledge-informed-family-commit",
+          "base_mean": 0.040625,
+          "candidate": "adaptive-cost-aware-family",
+          "candidate_mean": 0.034791666666666665,
+          "ci_high": 0.0018749999999999982,
+          "ci_low": -0.012500000000000002,
+          "delta": -0.005833333333333336,
+          "effect_size": -0.12964540672433816,
+          "p_value": 0.11094452773613193,
+          "relative_delta": -0.14358974358974366
+        },
+        {
+          "adjusted_p": 0.02409906158032095,
+          "base": "knowledge-informed-family-cost-rank",
+          "base_mean": 0.01875,
+          "candidate": "knowledge-informed-family-alloc",
+          "candidate_mean": 0.015625,
+          "ci_high": -0.0010416666666666662,
+          "ci_low": -0.005416666666666666,
+          "delta": -0.0031249999999999993,
+          "effect_size": -0.1377357100047865,
+          "p_value": 0.015492253873063468,
+          "relative_delta": -0.16666666666666663
+        },
+        {
+          "adjusted_p": 0.0011660836248542396,
+          "base": "knowledge-informed-family-alloc",
+          "base_mean": 0.015625,
+          "candidate": "adaptive-cost-aware-family",
+          "candidate_mean": 0.034791666666666665,
+          "ci_high": 0.026875,
+          "ci_low": 0.011666666666666665,
+          "delta": 0.019166666666666665,
+          "effect_size": 0.61414921890008,
+          "p_value": 0.0004997501249375312,
+          "relative_delta": 1.2266666666666666
+        }
+      ],
+      "per_condition": {
+        "adaptive": {
+          "efficiency_mean": 0.03270833333333333,
+          "trials": 32
+        },
+        "adaptive-cost-aware": {
+          "efficiency_mean": 0.03145833333333333,
+          "trials": 32
+        },
+        "adaptive-cost-aware-family": {
+          "efficiency_mean": 0.034791666666666665,
+          "trials": 32
+        },
+        "knowledge-informed": {
+          "efficiency_mean": 0.01875,
+          "trials": 32
+        },
+        "knowledge-informed-family": {
+          "efficiency_mean": 0.01875,
+          "trials": 32
+        },
+        "knowledge-informed-family-alloc": {
+          "efficiency_mean": 0.015625,
+          "trials": 32
+        },
+        "knowledge-informed-family-commit": {
+          "efficiency_mean": 0.040625,
+          "trials": 32
+        },
+        "knowledge-informed-family-cost-rank": {
+          "efficiency_mean": 0.01875,
+          "trials": 32
+        },
+        "random": {
+          "efficiency_mean": 0.011458333333333334,
+          "trials": 32
+        },
+        "static": {
+          "efficiency_mean": 0.01,
+          "trials": 32
+        }
+      }
+    },
+    "beta": {
+      "comparisons": [
+        {
+          "adjusted_p": 0.0009995002498750624,
+          "base": "static",
+          "base_mean": 0.018958333333333334,
+          "candidate": "knowledge-informed",
+          "candidate_mean": 0.005208333333333333,
+          "ci_high": -0.009166666666666668,
+          "ci_low": -0.017916666666666668,
+          "delta": -0.013750000000000002,
+          "effect_size": -1.1058018537629468,
+          "p_value": 0.0004997501249375312,
+          "relative_delta": -0.7252747252747254
+        },
+        {
+          "adjusted_p": 0.002798600699650175,
+          "base": "static",
+          "base_mean": 0.018958333333333334,
+          "candidate": "adaptive",
+          "candidate_mean": 0.03375,
+          "ci_high": 0.02395833333333333,
+          "ci_low": 0.007083333333333333,
+          "delta": 0.014791666666666668,
+          "effect_size": 0.6041944430899182,
+          "p_value": 0.001999000499750125,
+          "relative_delta": 0.7802197802197802
+        },
+        {
+          "adjusted_p": 0.0009995002498750624,
+          "base": "knowledge-informed",
+          "base_mean": 0.005208333333333333,
+          "candidate": "adaptive",
+          "candidate_mean": 0.03375,
+          "ci_high": 0.036250000000000004,
+          "ci_low": 0.020833333333333336,
+          "delta": 0.02854166666666667,
+          "effect_size": 1.1691658335676713,
+          "p_value": 0.0004997501249375312,
+          "relative_delta": 5.480000000000001
+        },
+        {
+          "adjusted_p": 0.07346326836581708,
+          "base": "static",
+          "base_mean": 0.018958333333333334,
+          "candidate": "adaptive-cost-aware",
+          "candidate_mean": 0.027708333333333335,
+          "ci_high": 0.018125,
+          "ci_low": 0.0006249999999999995,
+          "delta": 0.00875,
+          "effect_size": 0.3652846674365494,
+          "p_value": 0.06296851574212893,
+          "relative_delta": 0.46153846153846156
+        },
+        {
+          "adjusted_p": 0.0009995002498750624,
+          "base": "knowledge-informed",
+          "base_mean": 0.005208333333333333,
+          "candidate": "adaptive-cost-aware",
+          "candidate_mean": 0.027708333333333335,
+          "ci_high": 0.029791666666666668,
+          "ci_low": 0.015625,
+          "delta": 0.022500000000000003,
+          "effect_size": 0.9421029293360224,
+          "p_value": 0.0004997501249375312,
+          "relative_delta": 4.320000000000001
+        },
+        {
+          "adjusted_p": 0.05279178592521921,
+          "base": "adaptive",
+          "base_mean": 0.03375,
+          "candidate": "adaptive-cost-aware",
+          "candidate_mean": 0.027708333333333335,
+          "ci_high": -0.0008333333333333334,
+          "ci_low": -0.01125,
+          "delta": -0.006041666666666667,
+          "effect_size": -0.18962599006849257,
+          "p_value": 0.04147926036981509,
+          "relative_delta": -0.17901234567901236
+        },
+        {
+          "adjusted_p": 0.0009995002498750624,
+          "base": "knowledge-informed",
+          "base_mean": 0.005208333333333333,
+          "candidate": "knowledge-informed-family",
+          "candidate_mean": 0.04583333333333333,
+          "ci_high": 0.04895833333333333,
+          "ci_low": 0.03125,
+          "delta": 0.040624999999999994,
+          "effect_size": 1.8227355026207426,
+          "p_value": 0.0004997501249375312,
+          "relative_delta": 7.799999999999999
+        },
+        {
+          "adjusted_p": 1.0,
+          "base": "knowledge-informed-family",
+          "base_mean": 0.04583333333333333,
+          "candidate": "knowledge-informed-family-cost-rank",
+          "candidate_mean": 0.04583333333333333,
+          "ci_high": 0.0,
+          "ci_low": 0.0,
+          "delta": 0.0,
+          "effect_size": 0.0,
+          "p_value": 1.0,
+          "relative_delta": 0.0
+        },
+        {
+          "adjusted_p": 0.0015547781664723194,
+          "base": "knowledge-informed-family-cost-rank",
+          "base_mean": 0.04583333333333333,
+          "candidate": "adaptive-cost-aware",
+          "candidate_mean": 0.027708333333333335,
+          "ci_high": -0.009166666666666665,
+          "ci_low": -0.02625,
+          "delta": -0.018124999999999995,
+          "effect_size": -0.5988905841329882,
+          "p_value": 0.0009995002498750624,
+          "relative_delta": -0.3954545454545454
+        },
+        {
+          "adjusted_p": 0.0009995002498750624,
+          "base": "adaptive-cost-aware",
+          "base_mean": 0.027708333333333335,
+          "candidate": "adaptive-cost-aware-family",
+          "candidate_mean": 0.07479166666666667,
+          "ci_high": 0.058958333333333335,
+          "ci_low": 0.03375,
+          "delta": 0.04708333333333334,
+          "effect_size": 1.387790123246442,
+          "p_value": 0.0004997501249375312,
+          "relative_delta": 1.699248120300752
+        },
+        {
+          "adjusted_p": 0.0015547781664723194,
+          "base": "knowledge-informed-family-cost-rank",
+          "base_mean": 0.04583333333333333,
+          "candidate": "knowledge-informed-family-commit",
+          "candidate_mean": 0.07187500000000001,
+          "ci_high": 0.037500000000000006,
+          "ci_low": 0.014583333333333337,
+          "delta": 0.026041666666666678,
+          "effect_size": 0.6804951239845373,
+          "p_value": 0.0009995002498750624,
+          "relative_delta": 0.5681818181818185
+        },
+        {
+          "adjusted_p": 0.48921692999654015,
+          "base": "knowledge-informed-family-commit",
+          "base_mean": 0.07187500000000001,
+          "candidate": "adaptive-cost-aware-family",
+          "candidate_mean": 0.07479166666666667,
+          "ci_high": 0.009791666666666666,
+          "ci_low": -0.003125000000000001,
+          "delta": 0.0029166666666666646,
+          "effect_size": 0.070747948211172,
+          "p_value": 0.4542728635682159,
+          "relative_delta": 0.040579710144927505
+        },
+        {
+          "adjusted_p": 0.0009995002498750624,
+          "base": "knowledge-informed-family-cost-rank",
+          "base_mean": 0.04583333333333333,
+          "candidate": "knowledge-informed-family-alloc",
+          "candidate_mean": 0.03395833333333333,
+          "ci_high": -0.008124999999999999,
+          "ci_low": -0.016041666666666666,
+          "delta": -0.011874999999999997,
+          "effect_size": -0.47490638968672805,
+          "p_value": 0.0004997501249375312,
+          "relative_delta": -0.25909090909090904
+        },
+        {
+          "adjusted_p": 0.0009995002498750624,
+          "base": "knowledge-informed-family-alloc",
+          "base_mean": 0.03395833333333333,
+          "candidate": "adaptive-cost-aware-family",
+          "candidate_mean": 0.07479166666666667,
+          "ci_high": 0.04750000000000001,
+          "ci_low": 0.033125,
+          "delta": 0.04083333333333334,
+          "effect_size": 1.3921222929279262,
+          "p_value": 0.0004997501249375312,
+          "relative_delta": 1.2024539877300615
+        }
+      ],
+      "per_condition": {
+        "adaptive": {
+          "efficiency_mean": 0.03375,
+          "trials": 32
+        },
+        "adaptive-cost-aware": {
+          "efficiency_mean": 0.027708333333333335,
+          "trials": 32
+        },
+        "adaptive-cost-aware-family": {
+          "efficiency_mean": 0.07479166666666667,
+          "trials": 32
+        },
+        "knowledge-informed": {
+          "efficiency_mean": 0.005208333333333333,
+          "trials": 32
+        },
+        "knowledge-informed-family": {
+          "efficiency_mean": 0.04583333333333333,
+          "trials": 32
+        },
+        "knowledge-informed-family-alloc": {
+          "efficiency_mean": 0.03395833333333333,
+          "trials": 32
+        },
+        "knowledge-informed-family-commit": {
+          "efficiency_mean": 0.07187500000000001,
+          "trials": 32
+        },
+        "knowledge-informed-family-cost-rank": {
+          "efficiency_mean": 0.04583333333333333,
+          "trials": 32
+        },
+        "random": {
+          "efficiency_mean": 0.021458333333333333,
+          "trials": 32
+        },
+        "static": {
+          "efficiency_mean": 0.018958333333333334,
+          "trials": 32
+        }
+      }
+    }
+  }
+}

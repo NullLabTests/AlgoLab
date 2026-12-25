@@ -1,0 +1,50 @@
+{
+  "discovery_gate_version": "1.0.0",
+  "environment_version": "1.0.0",
+  "families": [
+    "alpha",
+    "beta",
+    "gamma"
+  ],
+  "ground_truth": null,
+  "held_out_family": "gamma",
+  "operators": [
+    "k1",
+    "k3",
+    "k11",
+    "k21",
+    "dist-weight",
+    "manhattan",
+    "chebyshev"
+  ],
+  "promotion_threshold": 0.005,
+  "task_suite_version": "1.0.0",
+  "workload_metadata": {
+    "base_estimator": "StandardScaler->KNeighborsClassifier",
+    "baseline_params": {
+      "n_neighbors": 5
+    },
+    "dataset_shapes": {
+      "alpha": {
+        "n_features": 4,
+        "n_rows": 150
+      },
+      "beta": {
+        "n_features": 64,
+        "n_rows": 300
+      },
+      "gamma": {
+        "n_features": 13,
+        "n_rows": 178
+      }
+    },
+    "discovery_margin_absolute": 0.005,
+    "measured_attempts": 19240,
+    "measured_operator_seconds": 1302.25,
+    "name": "s2",
+    "nominal_costs_flat": true,
+    "numpy_version": "2.5.2",
+    "python_version": "3.14.4",
+    "sklearn_version": "1.9.0"
+  }
+}

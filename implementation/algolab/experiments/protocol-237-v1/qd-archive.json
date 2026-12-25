@@ -1,0 +1,244 @@
+{
+  "cells": [
+    {
+      "cell": [
+        1,
+        [
+          0.25,
+          0.2
+        ],
+        [
+          0.142857,
+          5.0
+        ]
+      ],
+      "descriptor": [
+        1,
+        [
+          0.25,
+          0.2
+        ],
+        [
+          0.142857,
+          5.0
+        ]
+      ],
+      "entry_id": "chebyshev",
+      "metadata": {
+        "operator": "chebyshev",
+        "phase": "prior"
+      },
+      "novelty": 0.4951066554056813,
+      "payload": {
+        "operator": "chebyshev"
+      },
+      "quality": 0.014285714285714285
+    },
+    {
+      "cell": [
+        1,
+        [
+          0.166667,
+          0.666667
+        ],
+        [
+          0.285714,
+          5.0
+        ]
+      ],
+      "descriptor": [
+        1,
+        [
+          0.166667,
+          0.666667
+        ],
+        [
+          0.285714,
+          5.0
+        ]
+      ],
+      "entry_id": "dist-weight",
+      "metadata": {
+        "operator": "dist-weight",
+        "phase": "prior"
+      },
+      "novelty": 1.0930361229104004,
+      "payload": {
+        "operator": "dist-weight"
+      },
+      "quality": 0.02857142857142857
+    },
+    {
+      "cell": [
+        1,
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0.166667,
+          4.0
+        ]
+      ],
+      "descriptor": [
+        1,
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0.166667,
+          4.0
+        ]
+      ],
+      "entry_id": "k1",
+      "metadata": {
+        "operator": "k1",
+        "phase": "prior"
+      },
+      "novelty": 1.0,
+      "payload": {
+        "operator": "k1"
+      },
+      "quality": 0.016666666666666666
+    },
+    {
+      "cell": [
+        1,
+        [
+          0.8,
+          0.2
+        ],
+        [
+          0.5,
+          6.0
+        ]
+      ],
+      "descriptor": [
+        1,
+        [
+          0.8,
+          0.2
+        ],
+        [
+          0.5,
+          6.0
+        ]
+      ],
+      "entry_id": "k11",
+      "metadata": {
+        "operator": "k11",
+        "phase": "prior"
+      },
+      "novelty": 2.101454469858674,
+      "payload": {
+        "operator": "k11"
+      },
+      "quality": 0.05
+    },
+    {
+      "cell": [
+        1,
+        [
+          0.8,
+          0.142857
+        ],
+        [
+          0.4,
+          8.0
+        ]
+      ],
+      "descriptor": [
+        1,
+        [
+          0.8,
+          0.142857
+        ],
+        [
+          0.4,
+          8.0
+        ]
+      ],
+      "entry_id": "k21",
+      "metadata": {
+        "operator": "k21",
+        "phase": "prior"
+      },
+      "novelty": 1.2233756312637587,
+      "payload": {
+        "operator": "k21"
+      },
+      "quality": 0.04
+    },
+    {
+      "cell": [
+        1,
+        [
+          0.166667,
+          0.142857
+        ],
+        [
+          0.090909,
+          9.0
+        ]
+      ],
+      "descriptor": [
+        1,
+        [
+          0.166667,
+          0.142857
+        ],
+        [
+          0.090909,
+          9.0
+        ]
+      ],
+      "entry_id": "k3",
+      "metadata": {
+        "operator": "k3",
+        "phase": "prior"
+      },
+      "novelty": 5.002415745007806,
+      "payload": {
+        "operator": "k3"
+      },
+      "quality": 0.00909090909090909
+    },
+    {
+      "cell": [
+        1,
+        [
+          0.75,
+          0.333333
+        ],
+        [
+          0.6,
+          3.0
+        ]
+      ],
+      "descriptor": [
+        1,
+        [
+          0.75,
+          0.333333
+        ],
+        [
+          0.6,
+          3.0
+        ]
+      ],
+      "entry_id": "manhattan",
+      "metadata": {
+        "operator": "manhattan",
+        "phase": "prior"
+      },
+      "novelty": 1.201965838856496,
+      "payload": {
+        "operator": "manhattan"
+      },
+      "quality": 0.06
+    }
+  ],
+  "novelty_weight": 0.25,
+  "version": "1.0.0"
+}

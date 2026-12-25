@@ -8,9 +8,12 @@ designation was resolved (D-2: 236 = higher-N real workload, S2 = protocol 237)
 grid was executed on 2026-12-25, but its pre-registered machinery-invariant
 control **failed** (42 beta records in three adaptive arms due to shared
 trial RNG across alpha/beta episodes), so the comparison is **void** and its
-raw run is archived non-evidence at `experiments/_void/`. Protocol 237 has an
-exact frozen-grid driver; no `protocol-237-v1` bundle has been sealed yet.
-Entry format: **claim** — substrate, n, register link, evidence bundle.
+raw run is archived non-evidence at `experiments/_void/`. Protocol 237's
+frozen 32-trial grid was then sealed as `experiments/protocol-237-v1/`; its
+registered H1 was **not met** (C+ > static fails BH threshold on beta,
+adjusted p = 0.073), so the 235 ordering is not confirmed on the second
+substrate; H2/H3 pass, H4 fails. Entry format: **claim** — substrate, n,
+register link, evidence bundle.
 
 ## toy substrate (deterministic planted-truth generator)
 
@@ -33,7 +36,7 @@ Entry format: **claim** — substrate, n, register link, evidence bundle.
 
 | # | Claim | n | Spec | Evidence |
 |---|---|---|---|---|
-| 8 | No confirmatory claim. The aborted partial bundle (manifest + prior snapshots only; no conditions/report/checksums) is archived as non-evidence at `experiments/_aborted/protocol-236-v1-2026-09-19/`; no `protocol-237-v1` bundle has been sealed | — | `spec/research/237_SECOND_SUBSTRATE_TRANSFER.md` | *none sealed* |
+| 8 | **Registered negative, H1 NOT met (scoped to S2):** sealed 32-trial grid on iris/digits-300/held-out wine. C+ > static and C+ > knowledge-informed both pass on alpha (adjusted p = 0.00117), but on beta C+ > static misses the 0.05 BH threshold (Δ = +0.008750, CI [0.000625, 0.018125], adjusted p = 0.07346) despite C+ > B passing (adjusted p = 0.001). Held-out directional persistence vs A/B holds. H2 PASS (B-com ≥ B-fam+ both families), H3 PASS (B-fam > pooled B on beta, adjusted p = 0.001), H4 FAIL (`knowledge-informed` 0.005208 < random 0.021458 on beta). No promotion claim. Earlier aborted partial bundle remains archived non-evidence at `experiments/_aborted/protocol-236-v1-2026-09-19/` | 32 trials/family | `spec/research/237_SECOND_SUBSTRATE_TRANSFER.md`, `docs/quality/protocol-237-result.md` | `experiments/protocol-237-v1/` |
 
 ## transform substrate (protocol 239, typed feature-transform selection on real data)
 

@@ -280,6 +280,13 @@ def reconstruct_cli_args(manifest: dict[str, Any], out_dir: Path,
     ]
     if "ablations" in manifest:
         args.extend(["--ablations", ",".join(manifest["ablations"])])
+    if "promotion_threshold" in manifest:
+        args.extend([
+            "--promotion-threshold", str(manifest["promotion_threshold"])])
+    if "producer" in manifest:
+        args.extend(["--producer", str(manifest["producer"])])
+    if "notes" in manifest:
+        args.extend(["--notes", str(manifest["notes"])])
     return args
 
 

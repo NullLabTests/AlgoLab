@@ -4,8 +4,18 @@
 **non-existent** `spec/research/236_SECOND_SUBSTRATE_TRANSFER.md` that was
 referenced by `src/algolab/search/workload_s2.py` and `GREAT_PLAN.md`. It
 records the S2 substrate as actually implemented and freezes its contract
-**before** any `protocol-237-v1` run. No `protocol-237-v1` bundle has been
-sealed.
+before any `protocol-237-v1` run.
+
+**Execution status (updated 2026-12-25):** the full frozen 32-trial grid was
+executed and sealed as `experiments/protocol-237-v1/` (19,240 attempts). The
+registered **H1 was NOT met** (C+ > static on beta missed adjusted p < 0.05:
+Δ = +0.008750, CI [0.000625, 0.018125], adjusted p = 0.07346), so under §6
+the result is a documented negative scoped to this task surface; no promotion
+claim is made. H2 and H3 passed; H4 failed (`knowledge-informed` 0.005208
+< random 0.021458 on beta). The generic
+report banner's “H1 supported” is not the registered per-family decision;
+see `docs/quality/protocol-237-result.md`. Hypotheses and decision rules
+below remain frozen and unchanged.
 
 **Designation (resolved 2026-10-14, D-2):** the number **236** belongs to the
 higher-N real-workload promotion design
@@ -15,8 +25,9 @@ workload was previously mislabelled "236" in code, tests, and docs; it is now
 
 **Provenance of this document:** the contract below is transcribed from the
 implementation (`src/algolab/search/workload_s2.py`), which was written before
-this pre-registration existed. Because no run has been sealed, this remains a
-pre-run registration; it does **not** describe any executed result.
+this pre-registration existed. It was frozen as a pre-run registration and
+does not encode any executed result; the execution status note above is the
+only post-run addition.
 
 ## 1. Motivation
 

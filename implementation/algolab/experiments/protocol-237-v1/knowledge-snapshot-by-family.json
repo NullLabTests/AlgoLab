@@ -1,0 +1,144 @@
+{
+  "alpha": {
+    "attempts": {
+      "chebyshev": 2,
+      "dist-weight": 4,
+      "k1": 2,
+      "k11": 3,
+      "k21": 3,
+      "k3": 4,
+      "manhattan": 2
+    },
+    "credits": {
+      "chebyshev": 20.0,
+      "dist-weight": 40.0,
+      "k1": 20.0,
+      "k11": 30.0,
+      "k21": 30.0,
+      "k3": 40.0,
+      "manhattan": 20.0
+    },
+    "event_range": [
+      "prior-alpha-0",
+      "prior-alpha-1",
+      "prior-alpha-2",
+      "prior-alpha-3",
+      "prior-alpha-4",
+      "prior-alpha-5",
+      "prior-alpha-6",
+      "prior-alpha-7",
+      "prior-alpha-8",
+      "prior-alpha-9",
+      "prior-alpha-10",
+      "prior-alpha-11",
+      "prior-alpha-12",
+      "prior-alpha-13",
+      "prior-alpha-14",
+      "prior-alpha-15",
+      "prior-alpha-16",
+      "prior-alpha-17",
+      "prior-alpha-18",
+      "prior-alpha-19"
+    ],
+    "snapshot_id": "K0-protocol-237-v1-alpha",
+    "successes": {
+      "chebyshev": 0,
+      "dist-weight": 0,
+      "k1": 0,
+      "k11": 3,
+      "k21": 3,
+      "k3": 0,
+      "manhattan": 2
+    },
+    "sum_effect": {
+      "chebyshev": -0.02,
+      "dist-weight": 0.013332,
+      "k1": -0.006666,
+      "k11": 0.039999,
+      "k21": 0.020001,
+      "k3": -0.026668,
+      "manhattan": 0.013334
+    },
+    "sum_effect_sq": {
+      "chebyshev": 0.0002,
+      "dist-weight": 4.4435556e-05,
+      "k1": 2.2217778e-05,
+      "k11": 0.000533306667,
+      "k21": 0.000133346667,
+      "k3": 0.00017779555600000002,
+      "manhattan": 8.889777800000001e-05
+    },
+    "version": "1.0.0"
+  },
+  "beta": {
+    "attempts": {
+      "chebyshev": 3,
+      "dist-weight": 1,
+      "k1": 2,
+      "k11": 3,
+      "k21": 5,
+      "k3": 5,
+      "manhattan": 1
+    },
+    "credits": {
+      "chebyshev": 30.0,
+      "dist-weight": 10.0,
+      "k1": 20.0,
+      "k11": 30.0,
+      "k21": 50.0,
+      "k3": 50.0,
+      "manhattan": 10.0
+    },
+    "event_range": [
+      "prior-beta-0",
+      "prior-beta-1",
+      "prior-beta-2",
+      "prior-beta-3",
+      "prior-beta-4",
+      "prior-beta-5",
+      "prior-beta-6",
+      "prior-beta-7",
+      "prior-beta-8",
+      "prior-beta-9",
+      "prior-beta-10",
+      "prior-beta-11",
+      "prior-beta-12",
+      "prior-beta-13",
+      "prior-beta-14",
+      "prior-beta-15",
+      "prior-beta-16",
+      "prior-beta-17",
+      "prior-beta-18",
+      "prior-beta-19"
+    ],
+    "snapshot_id": "K0-protocol-237-v1-beta",
+    "successes": {
+      "chebyshev": 0,
+      "dist-weight": 1,
+      "k1": 0,
+      "k11": 0,
+      "k21": 0,
+      "k3": 0,
+      "manhattan": 0
+    },
+    "sum_effect": {
+      "chebyshev": -0.459999,
+      "dist-weight": 0.011667,
+      "k1": 0.026666,
+      "k11": -0.045,
+      "k21": -0.3,
+      "k3": 0.0,
+      "manhattan": 0.003333
+    },
+    "sum_effect_sq": {
+      "chebyshev": 0.070533026667,
+      "dist-weight": 0.000136118889,
+      "k1": 0.000355537778,
+      "k11": 0.000675,
+      "k21": 0.018,
+      "k3": 0.0,
+      "manhattan": 1.1108889e-05
+    },
+    "version": "1.0.0"
+  }
+}

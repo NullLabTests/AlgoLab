@@ -75,16 +75,16 @@ substrate.
 | 230–234 | planted-truth toy discovery | Delivered (findings 1–5 below) |
 | 235 | real workload — KNN micro-HPO | Delivered at n=32 (finding 6); promotion bar honestly not met |
 | 236 | real workload — KNN micro-HPO, higher n | **Executed; comparison void** — full frozen 96-trial grid run 2026-12-25, but pre-registered machinery-invariant control failed (cross-episode RNG coupling in adaptive arms; 42 beta records differ); raw artifacts archived non-evidence (`docs/quality/protocol-236-control-failure.md`) |
-| 237 | second substrate (S2) — KNN on a shifted sklearn suite | Pre-registered (`spec/research/237_SECOND_SUBSTRATE_TRANSFER.md`); **not run** — exact-grid driver `scripts/run_protocol_237.py` ready; CLI-reachable as `search-run --workload s2` |
+| 237 | second substrate (S2) — KNN on a shifted sklearn suite | **Executed; registered negative** — sealed `protocol-237-v1` bundle (32 trials/family, 19,240 attempts); **H1 NOT met** (C+>static fails BH threshold on beta, adjusted p = 0.073), H2/H3 pass, H4 fails; no promotion claim (`docs/quality/protocol-237-result.md`) |
 
-## What we learned (knowledge-loop protocols 230–235; scoped by substrate)
+## What we learned (knowledge-loop protocols 230–237; scoped by substrate)
 
 All results come from pre-registered, checksummed experiments; every claim
 below is scoped to its substrate. Artifacts:
 `implementation/algolab/experiments/`, specs: `spec/research/23{0..7}_*.md`.
 
 Findings 1–5 are on the planted-truth toy substrate; finding 6 is on the
-real KNN micro-HPO workload.
+real KNN micro-HPO workload; finding 7 is the second-substrate test.
 
 1. **The knowledge loop is real — but only with the right selector
    objective.** Plain Thompson-sampling adaptation (C) beat static and
@@ -139,6 +139,19 @@ real KNN micro-HPO workload.
    empirically priced: an in-domain premium that buys survival under
    distribution shift (`spec/research/235_REAL_WORKLOAD_BRIDGE.md`,
    `experiments/protocol-235-v1/`).
+
+**Second substrate S2 (protocol 237; iris / digits-300 / held-out wine):**
+
+7. **The 235 HPO ordering did not promote on the shifted substrate.** The
+   full frozen 32-trial grid reproduced the format advantages (B-com ≥
+   B-fam+ on both families; B-fam > pooled B on beta), and C+ stayed
+   directionally above static and B on held-out wine. But C+ > static
+   missed the BH-adjusted threshold on beta (Δ = +0.00875, CI
+   [0.000625, 0.018125], adjusted p = 0.073), so registered H1 was **not
+   met**; H4 also failed because pooled knowledge underperformed random on
+   beta. No promotion claim; the result is scoped to S2
+   (`spec/research/237_SECOND_SUBSTRATE_TRANSFER.md`,
+   `experiments/protocol-237-v1/`, `docs/quality/protocol-237-result.md`).
 
 **Design conclusions carried forward:** store family-tagged aggregates;
 the consumer's decision rule is a first-order lever — never ship a top-K

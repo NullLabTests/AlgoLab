@@ -74,3 +74,29 @@ class TestProtocol237Contract:
         assert manifest["ablations"] == []
         stats = json.loads((out / "statistics.json").read_text())
         assert set(stats["per_condition"]) == {"static"}
+
+    def test_cli_propagates_manifest_provenance_flags(
+            self, tmp_path: Path) -> None:
+        db = tmp_path / "s2-provenance.db"
+        out = tmp_path / "s2-provenance-artifacts"
+        code = cli_main([
+            "search-run", "protocol-237-provenance",
+            "--path", str(db),
+            "--dir", str(out),
+            "--workload", "s2",
+            "--trials", "1",
+            "--episodes", "1",
+            "--prior-attempts", "1",
+            "--arms", "static",
+            "--ablations", "",
+            "--promotion-threshold", "0.005",
+            "--producer", "research",
+            "--notes", "protocol 237 second substrate",
+        ])
+        assert code == 0
+        manifest = json.loads((out / "manifest.json").read_text())
+        assert manifest["promotion_threshold"] == 0.005
+        assert manifest["producer"] == "research"
+        assert manifest["notes"] == "protocol 237 second substrate"
+        environment = json.loads((out / "environment.json").read_text())
+        assert environment["promotion_threshold"] == 0.005

@@ -31,12 +31,12 @@ SRC = REPO_ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+from algolab.adaptive_skills.audit import validate_evidence_bundle  # noqa: E402
 from algolab.adaptive_skills.evaluation import (  # noqa: E402
     DEFAULT_BUDGET_PER_TASK,
     DEFAULT_TRIAL_SEEDS,
     run_adaptive_skills_evaluation,
 )
-from algolab.adaptive_skills.audit import validate_evidence_bundle  # noqa: E402
 
 DEFAULT_TIMESTAMP = "2026-12-19T00:00:00+00:00"
 

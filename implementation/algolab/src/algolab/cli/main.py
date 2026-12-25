@@ -263,6 +263,25 @@ def _build_parser() -> argparse.ArgumentParser:
              "(default: permuted,shuffled)",
     )
     p_search.add_argument(
+        "--promotion-threshold",
+        type=float,
+        default=None,
+        help="promotion/decision threshold recorded in the manifest "
+             "(default: harness default 0.15)",
+    )
+    p_search.add_argument(
+        "--producer",
+        type=str,
+        default=None,
+        help="producer label recorded in the manifest (default: config producer)",
+    )
+    p_search.add_argument(
+        "--notes",
+        type=str,
+        default=None,
+        help="free-form notes recorded in the manifest (default: empty)",
+    )
+    p_search.add_argument(
         "--force", action="store_true", help="reuse an existing artifact directory"
     )
     p_search.add_argument(
@@ -781,6 +800,7 @@ def cmd_search_run(args: argparse.Namespace) -> int:
         DEFAULT_PRIOR_ATTEMPTS_PER_FAMILY,
         DEFAULT_TRIALS,
     )
+    from algolab.search.toy import PROMOTION_THRESHOLD
 
     conn, config = _open(args.config, args.path)
     artifact_dir = args.dir or config.storage.artifacts_dir / args.experiment_id
@@ -797,7 +817,15 @@ def cmd_search_run(args: argparse.Namespace) -> int:
         analysis_seed=args.analysis_seed or 11,
         seed_base=args.seed_base or 7,
         top_k=args.top_k or 3,
-        producer=config.producer,
+        promotion_threshold=(
+            args.promotion_threshold
+            if args.promotion_threshold is not None
+            else PROMOTION_THRESHOLD
+        ),
+        producer=(
+            args.producer if args.producer is not None else config.producer
+        ),
+        notes=args.notes if args.notes is not None else "",
         workload=args.workload,
         arms=tuple(a.strip() for a in args.arms.split(","))
         if args.arms

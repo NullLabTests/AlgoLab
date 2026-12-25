@@ -192,6 +192,26 @@ class TestReproductionEnvironment:
         index = args.index("--ablations")
         assert args[index + 1] == "permuted,shuffled"
 
+    def test_reconstruct_cli_args_preserves_manifest_provenance_fields(
+            self) -> None:
+        manifest = {
+            "experiment_id": "test", "workload": "s2", "arms": ["static"],
+            "trials": 1, "episodes_per_trial": 2,
+            "prior_attempts_per_family": 1, "budget_credits": 150,
+            "prior_seed": 101, "analysis_seed": 11, "seed_base": 7,
+            "top_k": 3, "ablations": [],
+            "promotion_threshold": 0.005, "producer": "research",
+            "notes": "protocol 237 second substrate",
+        }
+        args = verify.reconstruct_cli_args(
+            manifest, Path("/tmp/out"), Path("/tmp/db"))
+        threshold = args.index("--promotion-threshold")
+        assert args[threshold + 1] == "0.005"
+        producer = args.index("--producer")
+        assert args[producer + 1] == "research"
+        notes = args.index("--notes")
+        assert args[notes + 1] == "protocol 237 second substrate"
+
     def test_blas_kernel_and_threads_are_pinned(self, tmp_path,
                                                  monkeypatch) -> None:
         """Byte-exact replay must not depend on host AVX dispatch or threads."""
