@@ -256,6 +256,13 @@ def _build_parser() -> argparse.ArgumentParser:
         help="comma-separated policy arms (default: procedural set)",
     )
     p_search.add_argument(
+        "--ablations",
+        type=str,
+        default=None,
+        help="comma-separated ablations; empty string disables ablations "
+             "(default: permuted,shuffled)",
+    )
+    p_search.add_argument(
         "--force", action="store_true", help="reuse an existing artifact directory"
     )
     p_search.add_argument(
@@ -768,6 +775,7 @@ def cmd_search_run(args: argparse.Namespace) -> int:
     from algolab.search import ExperimentConfig, HarnessError
     from algolab.search import main as run_search
     from algolab.search.harness import (
+        DEFAULT_ABLATIONS,
         DEFAULT_BUDGET_CREDITS,
         DEFAULT_EPISODES_PER_TRIAL,
         DEFAULT_PRIOR_ATTEMPTS_PER_FAMILY,
@@ -794,6 +802,11 @@ def cmd_search_run(args: argparse.Namespace) -> int:
         arms=tuple(a.strip() for a in args.arms.split(","))
         if args.arms
         else ("static", "knowledge-informed", "adaptive", "random"),
+        ablations=(
+            tuple(a.strip() for a in args.ablations.split(",") if a.strip())
+            if args.ablations is not None
+            else DEFAULT_ABLATIONS
+        ),
     )
     try:
         if cfg.workload == "compose":

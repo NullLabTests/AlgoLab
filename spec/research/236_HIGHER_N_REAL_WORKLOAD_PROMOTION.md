@@ -13,11 +13,14 @@ and docs had also labelled 236 — is **re-designated protocol 237**; see
 `docs/quality/protocol-236-conflict.md`. The number 236 denotes only the
 higher-N design below.
 
-**Implementation status (honest):** the registered alpha-margin recalibration
-(§3) is **not yet implemented** — `workload_hpo` still ships 1.1.0 / 0.005 /
-gate 1.0.0 and the harness gate is not family-keyed. No `protocol-236-v1`
-bundle may be sealed until the lever is implemented and the machinery-invariant
-control (§4) is checked.
+**Implementation status (updated 2026-12-25):** the registered alpha-margin
+recalibration (§3) is now implemented (`workload_hpo`: family-keyed margins
+alpha 0.0035 / beta/gamma 0.005, versions 1.2.0 / gate 1.1.0; tests and
+`scripts/check_236_machinery_control.py` in place; see
+`docs/quality/protocol-236-implementation-note.md`). The experiment is **not
+executed yet** — no `protocol-236-v1` bundle has been sealed, and any sealed
+bundle must still pass the machinery-invariant control (§4) before
+interpretation.
 
 **Amendment discipline:** this is the smallest pre-registered 235§6 next
 step, executed with everything else frozen. The single registered lever is

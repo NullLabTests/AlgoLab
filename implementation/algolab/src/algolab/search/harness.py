@@ -139,7 +139,7 @@ def _hpo_view() -> WorkloadView:
         display_name="knn-micro-hpo",
         environment_version=workload_hpo.HPO_WORKLOAD_VERSION,
         task_suite_version=workload_hpo.HPO_TASK_SUITE_VERSION,
-        discovery_gate_version="1.0.0",
+        discovery_gate_version=workload_hpo.DISCOVERY_GATE_VERSION,
         families=tuple(workload_hpo.TASK_FAMILIES),
         held_out_family=workload_hpo.HELD_OUT_FAMILY,
         operators=workload_hpo.operators(),
@@ -354,6 +354,7 @@ DEFAULT_BUDGET_CREDITS = 150.0
 DEFAULT_EPISODES_PER_TRIAL = 10
 DEFAULT_TRIALS = 8
 DEFAULT_PRIOR_ATTEMPTS_PER_FAMILY = 60
+DEFAULT_ABLATIONS: tuple[str, ...] = ("permuted", "shuffled")
 
 PRIOR_POLICY_LABEL = "prior-uniform"
 
@@ -399,7 +400,7 @@ class ExperimentConfig:
     seed_base: int = 7
     top_k: int = 3
     arms: tuple[str, ...] = ARMS_PROCEDURAL
-    ablations: tuple[str, ...] = ("permuted", "shuffled")
+    ablations: tuple[str, ...] = DEFAULT_ABLATIONS
     promotion_threshold: float = PROMOTION_THRESHOLD
     producer: str = "research"
     notes: str = ""

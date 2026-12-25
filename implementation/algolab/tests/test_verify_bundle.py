@@ -173,6 +173,25 @@ class TestNumericComparison:
 
 
 class TestReproductionEnvironment:
+    def test_reconstruct_cli_args_preserves_manifest_ablations(self) -> None:
+        manifest = {
+            "experiment_id": "test", "workload": "s2", "arms": ["static"],
+            "trials": 1, "episodes_per_trial": 2,
+            "prior_attempts_per_family": 1, "budget_credits": 150,
+            "prior_seed": 101, "analysis_seed": 11, "seed_base": 7,
+            "top_k": 3, "ablations": [],
+        }
+        args = verify.reconstruct_cli_args(
+            manifest, Path("/tmp/out"), Path("/tmp/db"))
+        index = args.index("--ablations")
+        assert args[index + 1] == ""
+
+        manifest["ablations"] = ["permuted", "shuffled"]
+        args = verify.reconstruct_cli_args(
+            manifest, Path("/tmp/out"), Path("/tmp/db"))
+        index = args.index("--ablations")
+        assert args[index + 1] == "permuted,shuffled"
+
     def test_blas_kernel_and_threads_are_pinned(self, tmp_path,
                                                  monkeypatch) -> None:
         """Byte-exact replay must not depend on host AVX dispatch or threads."""

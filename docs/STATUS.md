@@ -1,10 +1,12 @@
 # STATUS — proven claims, substrates, sample sizes, evidence links
 
-Updated: 2026-11-22 — protocols 239 (transform) and 240 (compose) remain
+Updated: 2026-12-25 — protocols 239 (transform) and 240 (compose) remain
 independently reproduced; the meta-search line now includes protocol 244, a
 preregistered **negative transfer** result on real workloads. The protocol-236
 designation was resolved (D-2: 236 = higher-N real workload, S2 = protocol 237)
-— see `docs/quality/protocol-236-conflict.md`. Entry format: **claim** —
+— see `docs/quality/protocol-236-conflict.md`. As of 2026-12-25 the registered
+Protocol 236 alpha-margin lever is implemented and tested, and Protocol 237 has
+an exact frozen-grid driver; neither bundle has been sealed yet. Entry format: **claim** —
 substrate, n, register link, evidence bundle.
 
 ## toy substrate (deterministic planted-truth generator)
@@ -22,7 +24,7 @@ substrate, n, register link, evidence bundle.
 | # | Claim | n | Spec | Evidence |
 |---|---|---|---|---|
 | 6 | On real KNN hyperparameter search, static < B < C ≈ C+ ordering reproduces on beta; held-out gamma shows the adaptive loop surviving knob inversion (k21 29%→0% for frozen commitment); **strict ≥2-family promotion bar NOT met at n=32** | 32 | `spec/research/235_REAL_WORKLOAD_BRIDGE.md` | `experiments/protocol-235-v1/` |
-| 7 | *UNRESOLVED-POWER* — powered higher-n replication of finding 6 (protocol 236: trials 32→96, alpha margin 0.005→0.0035) is pre-registered but not performed; the alpha-margin lever is not yet implemented | — | `spec/research/236_HIGHER_N_REAL_WORKLOAD_PROMOTION.md` | *no bundle* |
+| 7 | *UNRESOLVED-POWER* — powered higher-n replication of finding 6 (protocol 236: trials 32→96, alpha margin 0.005→0.0035) is pre-registered with its alpha-margin lever now implemented and tested (workload/gate versions 1.2.0/1.1.0), but not executed; no bundle sealed | — | `spec/research/236_HIGHER_N_REAL_WORKLOAD_PROMOTION.md` | *no bundle* |
 
 ## s2 substrate (protocol 237, second-substrate transfer; KNN on a shifted sklearn suite)
 

@@ -74,8 +74,8 @@ substrate.
 |---|---|---|
 | 230–234 | planted-truth toy discovery | Delivered (findings 1–5 below) |
 | 235 | real workload — KNN micro-HPO | Delivered at n=32 (finding 6); promotion bar honestly not met |
-| 236 | real workload — KNN micro-HPO, higher n | Pre-registered (`spec/research/236_HIGHER_N_REAL_WORKLOAD_PROMOTION.md`); **not run** — alpha-margin lever not yet implemented |
-| 237 | second substrate (S2) — KNN on a shifted sklearn suite | Pre-registered (`spec/research/237_SECOND_SUBSTRATE_TRANSFER.md`); **not run** — CLI-reachable as `search-run --workload s2` |
+| 236 | real workload — KNN micro-HPO, higher n | Pre-registered (`spec/research/236_HIGHER_N_REAL_WORKLOAD_PROMOTION.md`); **not run** — alpha-margin lever implemented and tested (workload/gate 1.2.0/1.1.0; see `docs/quality/protocol-236-implementation-note.md`) |
+| 237 | second substrate (S2) — KNN on a shifted sklearn suite | Pre-registered (`spec/research/237_SECOND_SUBSTRATE_TRANSFER.md`); **not run** — exact-grid driver `scripts/run_protocol_237.py` ready; CLI-reachable as `search-run --workload s2` |
 
 ## What we learned (knowledge-loop protocols 230–235; scoped by substrate)
 
@@ -162,6 +162,11 @@ no policy source is self-modified and no paid API is required.
 - Run: `algolab meta-search-run --dir experiments/protocol-243-v1` (or
   `algolab meta-transfer-run --dir experiments/protocol-244-v1`), then
   `algolab meta-verify --dir <bundle>`
+- Mission audit / causal analysis / results / next experiments:
+  `docs/research/RESEARCH_MISSION_AUDIT.md`,
+  `docs/research/META_SEARCH_GENERALIZATION_ANALYSIS.md`,
+  `docs/research/RESEARCH_MISSION_RESULTS.md`,
+  `docs/research/NEXT_EXPERIMENTS.md`
 - Results: protocol 241 pilot was **mis-scaled and uninformative**; protocol
   242 screen found positive effects that failed BH-FDR; protocol 243
   **promoted** the evolved policy on fresh seeds (toy substrate only):

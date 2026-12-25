@@ -278,6 +278,8 @@ def reconstruct_cli_args(manifest: dict[str, Any], out_dir: Path,
         "--arms", arms,
         "--force",
     ]
+    if "ablations" in manifest:
+        args.extend(["--ablations", ",".join(manifest["ablations"])])
     return args
 
 

@@ -23,9 +23,10 @@ number and a written pre-registration is safe.
 Changes made under this decision:
 
 - **New spec:** `spec/research/237_SECOND_SUBSTRATE_TRANSFER.md`.
-- **236 spec:** marked authoritative; a note records that the registered
-  alpha-margin lever is **not yet implemented** (so no `protocol-236-v1`
-  bundle may be sealed).
+- **236 spec:** marked authoritative; a note recorded that the registered
+  alpha-margin lever was **not yet implemented** as of 2026-10-14 (so no
+  `protocol-236-v1` bundle could be sealed then; implemented since 2026-12-25
+  — see the status note at the top).
 - **Code:** `src/algolab/search/workload_s2.py` docstring now names protocol
   237 and the real spec; the module/harness key stays the neutral `s2`.
 - **CLI:** `search-run --workload s2` is now reachable (WP-6, previously
@@ -33,15 +34,19 @@ Changes made under this decision:
   `tests/test_search.py::test_cli_search_run_s2_workload_is_reachable`.
 - **Tests:** `tests/test_protocol_236.py` → `tests/test_rules_library.py`
   (it tests the rules library + frozen 235 substrate, not protocol 236).
-- **Driver:** `scripts/run_protocol_236.py` docstring/notes now state it is
-  **not yet conformant** (only the trials lever is implemented) and it prints
-  a warning before sealing.
+- **Driver:** `scripts/run_protocol_236.py` docstring/notes originally stated
+  it was **not yet conformant** (only the trials lever implemented) and printed
+  a warning before sealing; updated 2026-12-25 to the conformant frozen-grid
+  driver after the registered lever implementation.
 - **Docs:** root `README.md`, `docs/STATUS.md`, and
   `implementation/algolab/GREAT_PLAN.md` updated (236 = higher-N; 237 = S2).
 
-**Still open (not a naming issue):** implementing the registered 236
-alpha-margin recalibration and sealing a conformant `protocol-236-v1` bundle
-(requires authorization + compute; see D-2 §4 and the 236 spec §3).
+**Status (updated 2026-12-25):** the naming conflict is resolved, and the
+registered 236 alpha-margin recalibration is now implemented and tested (see
+`docs/quality/protocol-236-implementation-note.md`). **Still open:** sealing a
+conformant `protocol-236-v1` bundle on the frozen 96-trial grid with a passing
+machinery-invariant control (requires compute; see D-2 §4 and the 236 spec
+§3–§4).
 
 ---
 

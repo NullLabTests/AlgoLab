@@ -1,15 +1,12 @@
-"""Rules-library and frozen-235-substrate tests.
+"""Rules-library and registered-hpo-substrate tests.
 
 The knowledge-loop discovery gate is a reusable, substrate-agnostic rules
-library (``algolab.search.rules``). All families keep the byte-frozen
-protocol-235-v1 metric — an absolute CV-accuracy improvement of 0.005 per
-replicate seed on *every* family, 235-v1 byte-identical, discovery-gate
-version frozen at 1.0.0. The second-substrate (S2) workload is a distinct
-protocol (237); its contract and margins are registered in
-``spec/research/237_SECOND_SUBSTRATE_TRANSFER.md`` and the S2 module.
-
-(Previously named ``test_protocol_236.py``; renamed when D-2 was resolved —
-protocol 236 is the higher-N real-workload design, not the S2 substrate.)
+library (``algolab.search.rules``). Protocol 235 froze one global 0.005 margin;
+protocol 236 (higher-N real-workload promotion) recalibrates alpha to 0.0035
+while beta/gamma stay at 0.005, bumps workload/task-suite versions to 1.2.0
+and discovery-gate version to 1.1.0
+(``spec/research/236_HIGHER_N_REAL_WORKLOAD_PROMOTION.md``). The second
+substrate (S2) is protocol 237 (``spec/research/237_SECOND_SUBSTRATE_TRANSFER.md``).
 """
 
 from __future__ import annotations
@@ -37,15 +34,18 @@ class TestRulesLibrary:
                      "phrase_discovery_gate"):
             assert hasattr(rl, name)
 
-    def test_family_margins_byte_frozen(self) -> None:
-        # All families resolve to the registered 235-v1 margin (0.005): no
-        # alpha recalibration exists in the canonical re-scope.
+    def test_family_margins_match_protocol_236_table(self) -> None:
+        # Protocol 236 registered per-family margins: alpha 0.0035,
+        # beta/gamma 0.005 (global default remains 0.005).
+        assert hpo.discovery_margin("alpha") == pytest.approx(0.0035)
+        assert hpo.discovery_margin("beta") == pytest.approx(0.005)
+        assert hpo.discovery_margin("gamma") == pytest.approx(0.005)
         table = rl.FamilyMarginTable(
             default_margin=hpo.DISCOVERY_MARGIN,
-            margins={},
+            margins=hpo.FAMILY_DISCOVERY_MARGINS,
         )
-        for fam in ("alpha", "beta", "gamma"):
-            assert table.for_family(fam) == pytest.approx(0.005)
+        assert table.for_family("alpha") == pytest.approx(0.0035)
+        assert table.for_family("beta") == pytest.approx(0.005)
 
     def test_normalize_success_per_credit_math(self) -> None:
         # 4 successes out of 8 attempts, flat 10.0 cost => 0.05 success/credit.
@@ -55,15 +55,15 @@ class TestRulesLibrary:
         assert rl.normalize_success_per_credit(0.0, 0.0, 10.0) == 0.0
 
 
-class TestSubstrateFrozen:
-    def test_hpo_workload_still_1_1_0_metrics_0_005(self) -> None:
-        assert hpo.HPO_WORKLOAD_VERSION == "1.1.0"
-        assert hpo.HPO_TASK_SUITE_VERSION == "1.1.0"
+class TestSubstrateRegistered:
+    def test_hpo_workload_is_protocol_236_versions(self) -> None:
+        assert hpo.HPO_WORKLOAD_VERSION == "1.2.0"
+        assert hpo.HPO_TASK_SUITE_VERSION == "1.2.0"
         assert hpo.DISCOVERY_MARGIN == 0.005
         view = resolve_workload("hpo")
-        assert view.environment_version == "1.1.0"
-        assert view.task_suite_version == "1.1.0"
-        assert view.discovery_gate_version == "1.0.0"
+        assert view.environment_version == "1.2.0"
+        assert view.task_suite_version == "1.2.0"
+        assert view.discovery_gate_version == "1.1.0"
 
     def test_deterministic_given_seeds(self) -> None:
         a1 = hpo.run_attempt("alpha", "k1", seed_base=7, trial=0,
@@ -106,6 +106,6 @@ class TestHpoEndToEnd:
         manifest = json.loads((d / "manifest.json").read_text())
         assert manifest["workload"] == "hpo"
         env = json.loads((d / "environment.json").read_text())
-        assert env["environment_version"] == "1.1.0"
+        assert env["environment_version"] == "1.2.0"
         stats_data = json.loads((d / "statistics.json").read_text())
         assert set(stats_data["per_family"]) == {"alpha", "beta"}
